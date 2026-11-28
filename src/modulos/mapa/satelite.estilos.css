@@ -45,13 +45,18 @@
   gap: var(--espacio-2);
 }
 
-.mapa-satelite__marco {
-  position: relative;
-  overflow: hidden;
+/* El marco del mapa y la cubierta que lo tapa mientras carga comparten la misma caja */
+.mapa-satelite__marco,
+.vista-mapa__cubierta {
   min-block-size: var(--mapa-alto-reserva);
   block-size: var(--mapa-alto-maximo);
   border-radius: var(--radio-tarjeta);
   background: var(--color-superficie);
+}
+
+.mapa-satelite__marco {
+  position: relative;
+  overflow: hidden;
 }
 
 /* Más específico que la clase de MapLibre (.maplibregl-map pone position: relative) */
@@ -76,7 +81,7 @@
 }
 
 @media (max-width: 55.99rem) {
-  .vista-mapa--con-sector .mapa-satelite__marco {
+  .vista-mapa--con-sector :is(.mapa-satelite__marco, .vista-mapa__cubierta) {
     block-size: var(--mapa-alto-reserva);
   }
 }
