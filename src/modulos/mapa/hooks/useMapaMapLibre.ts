@@ -78,6 +78,7 @@ export function useMapaMapLibre({
     let reintentoPendiente: ReturnType<typeof setTimeout> | undefined
     let cargado = false
     let publicado = false
+    let sinMasReintentos = false
     const teselas = { buenas: 0, rechazadas: 0, pasajeras: 0, reintentos: 0 }
 
     // Quita todo lo que el mapa dejó andando; se puede llamar más de una vez
@@ -155,19 +156,27 @@ export function useMapaMapLibre({
     creado.on('error', (evento) => {
       if (!vivo) return
       if (!esDeTeselaBase(evento)) {
-        // Antes de mostrarse, un error que no es de una tesela es el estilo que no carga
+        // Antes de mostrarse, un error que no es de una tesela es el estilo que no carga. Con el
+        // mapa ya a la vista se ignora a propósito: no vale tumbar un mapa que se está usando.
         if (!publicado) fallar('otro')
         return
       }
       if (clasificarFalloDeTesela(evento.error) === 'rechazada') {
+        // Solo se cuenta: volver a pedirla no la arregla, y si todas terminan así lo decide «load».
+        // Con el mapa ya a la vista, una tesela rechazada suelta queda como un hueco.
         teselas.rechazadas += 1
         return
       }
       teselas.pasajeras += 1
-      if (reintentoPendiente !== undefined) return
+      if (reintentoPendiente !== undefined || sinMasReintentos) return
       if (teselas.reintentos >= SATELITE_REINTENTOS_TESELAS) {
-        // Sin reintentos y sin una sola tesela: no hay conexión que aguante
-        if (teselas.buenas === 0) fallar('sin-conexion')
+        // No quedan reintentos. El error puede ser de una tesela pedida antes del último: se le da
+        // a ese reintento una espera más para traer algo antes de decir que no hay conexión.
+        sinMasReintentos = true
+        reintentoPendiente = setTimeout(() => {
+          reintentoPendiente = undefined
+          if (teselas.buenas === 0) fallar('sin-conexion')
+        }, esperaDeReintentoMs(0))
         return
       }
       reintentoPendiente = setTimeout(reintentarTeselas, esperaDeReintentoMs(teselas.reintentos))

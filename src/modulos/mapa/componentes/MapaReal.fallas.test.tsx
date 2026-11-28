@@ -174,9 +174,29 @@ describe('MapaReal: fallas de carga', () => {
         expect(alerta()).toBeNull()
         disparar('error', falloDeTesela(0))
       }
+      // El último reintento todavía tiene un momento para traer algo antes del aviso
+      expect(alerta()).toBeNull()
+      avanzar(SATELITE_ESPERA_REINTENTO_MS)
       expect(alerta()).toHaveTextContent(TEXTOS_SATELITE.fallos['sin-conexion'])
       expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('fallo')
       expect(mapasVivos()).toHaveLength(0)
+    })
+
+    it('un error atrasado justo después del último reintento no adelanta el aviso', () => {
+      const { props } = pintar()
+      disparar('error', falloDeTesela(0))
+      for (let reintento = 0; reintento < SATELITE_REINTENTOS_TESELAS; reintento++) {
+        avanzar(SATELITE_ESPERA_REINTENTO_MS * 2 ** reintento)
+        if (reintento < SATELITE_REINTENTOS_TESELAS - 1) disparar('error', falloDeTesela(0))
+      }
+      // Llega tarde el error de una tesela pedida antes del último reintento…
+      disparar('error', falloDeTesela(0))
+      expect(alerta()).toBeNull()
+      // …y enseguida una de las que ese reintento volvió a pedir carga bien
+      disparar('data', TESELA_BUENA)
+      avanzar(SATELITE_ESPERA_REINTENTO_MS * 2)
+      expect(alerta()).toBeNull()
+      expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('listo')
     })
 
     it('si la conexión vuelve durante los reintentos, el mapa termina de cargar', () => {
