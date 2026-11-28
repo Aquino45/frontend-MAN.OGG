@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
@@ -39,6 +39,13 @@ const CONFIG: ConfigMapaReal = {
   },
 }
 
+// Si la carga se demora, el esqueleto muestra los botones de vista deshabilitados: antes de
+// elegir una vista se espera al botón de verdad, que es el que está habilitado.
+async function elegirVista(nombre: string) {
+  await waitFor(() => expect(screen.getByRole('button', { name: nombre })).toBeEnabled())
+  fireEvent.click(screen.getByRole('button', { name: nombre }))
+}
+
 describe('VistaMapa: calles y satélite', () => {
   beforeEach(() => {
     obtenerSectoresFalso.mockResolvedValue(sectoresMock)
@@ -70,7 +77,7 @@ describe('VistaMapa: calles y satélite', () => {
     '«%s» muestra el mapa real con esa base y se vuelve al ilustrado',
     async (base) => {
       render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
-      fireEvent.click(await screen.findByRole('button', { name: TEXTOS_SATELITE[base] }))
+      await elegirVista(TEXTOS_SATELITE[base])
       const mapa = await screen.findByTestId('mapa-real')
       expect(mapa).toHaveAttribute('data-base', base)
       expect(screen.getByRole('button', { name: TEXTOS_SATELITE[base] })).toHaveAttribute(
@@ -87,7 +94,7 @@ describe('VistaMapa: calles y satélite', () => {
 
   it('pasar de calles a satélite cambia la base sin quedarse con la anterior', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
-    fireEvent.click(await screen.findByRole('button', { name: TEXTOS_SATELITE.calles }))
+    await elegirVista(TEXTOS_SATELITE.calles)
     expect(await screen.findByTestId('mapa-real')).toHaveAttribute('data-base', 'calles')
     fireEvent.click(screen.getByRole('button', { name: TEXTOS_SATELITE.satelite }))
     expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-base', 'satelite')
@@ -95,14 +102,14 @@ describe('VistaMapa: calles y satélite', () => {
 
   it('el teñido ya no existe: no hay botón ni preferencia guardada', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
-    fireEvent.click(await screen.findByRole('button', { name: TEXTOS_SATELITE.satelite }))
+    await elegirVista(TEXTOS_SATELITE.satelite)
     await screen.findByTestId('mapa-real')
     expect(screen.queryByRole('button', { name: /teñido/i })).toBeNull()
   })
 
   it('elegir un sector en el mapa real abre su panel', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
-    fireEvent.click(await screen.findByRole('button', { name: TEXTOS_SATELITE.calles }))
+    await elegirVista(TEXTOS_SATELITE.calles)
     fireEvent.click(await screen.findByRole('button', { name: 'elegir sector 1' }))
     expect(await screen.findByRole('region', { name: 'Sector 1' })).toBeInTheDocument()
   })
@@ -111,7 +118,7 @@ describe('VistaMapa: calles y satélite', () => {
     vi.stubEnv('VITE_ESRI_CLAVE', 'clave-del-entorno')
     configsRecibidas.length = 0
     const { rerender } = render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: TEXTOS_SATELITE.satelite }))
+    await elegirVista(TEXTOS_SATELITE.satelite)
     await screen.findByTestId('mapa-real')
     // Cada vez que la vista se vuelve a dibujar, la configuración debe seguir siendo la misma
     rerender(<VistaMapa aleatorio={SIEMPRE_CERO} />)
