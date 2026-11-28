@@ -7,6 +7,7 @@ import { SinDato } from '@/compartido/SinDato'
 import { useEnlaceConTransicion } from '@/compartido/useEnlaceConTransicion'
 import { FILAS_TABLA_DISPERSION, TEXTOS_TABLERO } from '@/config/tablero'
 import { useAnchoMedido } from '../hooks/useAnchoMedido'
+import { useLecturaDeMarca } from '../hooks/useLecturaDeMarca'
 import { escalaLineal, marcasRedondas, radioPorArea } from '../lib/escalas'
 import {
   ALTO_DISPERSION_ANGOSTO_PX,
@@ -23,7 +24,10 @@ import {
 } from '../lib/medidasGraficos'
 import type { FilaEspecie } from '../lib/tablero'
 import type { Dispersion as DatosDispersion, PuntoDispersion } from '../lib/tableroGraficos'
+import { formatearMedida } from '@/lib/formatear'
 import { formatearCo2 } from '../lib/cifrasCo2'
+import { hallazgoDispersion } from '../lib/hallazgos'
+import { LecturaDeMarca } from './LecturaDeMarca'
 import { TarjetaGrafico } from './TarjetaGrafico'
 
 const entero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 })
@@ -39,6 +43,7 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
   const navegar = useNavigate()
   const conTransicion = useEnlaceConTransicion()
   const [referencia, ancho] = useAnchoMedido<HTMLDivElement>(ANCHO_POR_DEFECTO_PX)
+  const { lectura, marca } = useLecturaDeMarca()
   const alto = ancho < ANCHO_ANGOSTO_PX ? ALTO_DISPERSION_ANGOSTO_PX : ALTO_DISPERSION_PX
   const { dominio, puntos } = dispersion
   const ejeX = marcasRedondas(dominio.dapMaximo, MARCAS_EJE_X)
@@ -53,6 +58,14 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
     evento.preventDefault()
     navegar(enlace)
   }
+
+  // El valor exacto del punto, a la vista al pasar el cursor o enfocarlo
+  const lecturaDe = (punto: PuntoDispersion) =>
+    TEXTOS_TABLERO.lectura.punto
+      .replace('{codigo}', punto.codigo)
+      .replace('{especie}', punto.especie ?? TEXTOS_TABLERO.sinDato)
+      .replace('{dap}', formatearMedida(punto.dapCm, 'dapCm') ?? '')
+      .replace('{altura}', formatearMedida(punto.alturaM, 'alturaM') ?? '')
 
   const etiquetaDe = (punto: PuntoDispersion) =>
     textos.etiquetaPunto
@@ -72,6 +85,7 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
   return (
     <TarjetaGrafico
       titulo={textos.titulo}
+      hallazgo={hallazgoDispersion(puntos)}
       descripcion={textos.descripcion}
       clase="tablero-tarjeta--ancha"
       tabla={{
@@ -161,6 +175,7 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
               tabIndex={punto.visible ? 0 : -1}
               aria-hidden={punto.visible ? undefined : true}
               onClick={(evento) => alAbrir(evento, punto.enlace)}
+              {...(punto.visible ? marca(lecturaDe(punto)) : {})}
             >
               <circle
                 cx={x(punto.dapCm)}
@@ -176,6 +191,7 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
           ))}
         </svg>
       </div>
+      <LecturaDeMarca lectura={lectura} />
       <ul className="tablero-apoyo">
         {especies.map((fila) => (
           <li key={fila.clave ?? fila.etiqueta} className="tablero-apoyo__item">

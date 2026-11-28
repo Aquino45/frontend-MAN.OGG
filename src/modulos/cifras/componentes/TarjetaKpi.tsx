@@ -1,5 +1,5 @@
 // Una tarjeta del resumen: su etiqueta, uno o dos valores grandes (campo y ejemplo, nunca sumados sin
-// decirlo), una nota y un mini gráfico.
+// decirlo) y una línea de contexto que dice qué significa la cifra o contra qué se compara.
 import type { ReactNode } from 'react'
 import { TEXTOS_TABLERO } from '@/config/tablero'
 
@@ -18,7 +18,6 @@ interface PropsTarjetaKpi {
   simulado?: boolean
   lineas: readonly LineaKpi[]
   nota?: ReactNode
-  mini?: ReactNode
   clase?: string
 }
 
@@ -27,7 +26,7 @@ const TEXTO_ORIGEN: Record<OrigenDeLinea, string> = {
   ejemplo: TEXTOS_TABLERO.kpis.ejemplo,
 }
 
-export function TarjetaKpi({ etiqueta, simulado, lineas, nota, mini, clase }: PropsTarjetaKpi) {
+export function TarjetaKpi({ etiqueta, simulado, lineas, nota, clase }: PropsTarjetaKpi) {
   return (
     <div className={`tablero-kpi${clase ? ` ${clase}` : ''}`} role="group" aria-label={etiqueta}>
       <p className="tablero-kpi__etiqueta">
@@ -44,7 +43,6 @@ export function TarjetaKpi({ etiqueta, simulado, lineas, nota, mini, clase }: Pr
         ))}
       </div>
       {nota && <p className="tablero-kpi__nota">{nota}</p>}
-      {mini && <div className="tablero-kpi__mini">{mini}</div>}
     </div>
   )
 }
