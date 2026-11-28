@@ -88,6 +88,16 @@ describe('MapaReal: fallas de carga', () => {
       expect(mapasVivos()).toHaveLength(1)
     })
 
+    it('el mapa se muestra con la primera tesela que llega, sin esperar a que terminen todas', () => {
+      const { props } = pintar()
+      expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('cargando')
+      disparar('data', TESELA_BUENA)
+      expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('listo')
+      // Ya a la vista, el plazo de carga deja de correr aunque falten teselas
+      avanzar(SATELITE_PLAZO_CARGA_MS * 2)
+      expect(alerta()).toBeNull()
+    })
+
     it('vuelve a pedir las teselas con una espera que crece, y no más veces que el tope', () => {
       pintar()
       disparar('data', TESELA_BUENA)

@@ -118,11 +118,13 @@ export function useMapaMapLibre({
     }
     const creado = nuevo
 
-    // El mapa se da por cargado cuando ya puede mostrar algo: llegó «load» y, si hubo teselas con
-    // falla, al menos una cargó bien. Mientras tanto sigue la espera (y corre el plazo).
+    // El mapa se muestra en cuanto tiene algo que mostrar: su primera tesela, o «load» si ninguna
+    // falló (no espera a que terminen todas: en una red lenta se va completando a la vista).
+    // Mientras tanto sigue la espera y corre el plazo.
     const publicar = () => {
-      const sinNadaQueMostrar = teselas.buenas === 0 && teselas.rechazadas + teselas.pasajeras > 0
-      if (!vivo || publicado || !cargado || sinNadaQueMostrar) return
+      const hayAlgoQueMostrar =
+        teselas.buenas > 0 || (cargado && teselas.rechazadas + teselas.pasajeras === 0)
+      if (!vivo || publicado || !hayAlgoQueMostrar) return
       publicado = true
       clearTimeout(plazoDeCarga)
       setMapa(creado)
@@ -153,8 +155,8 @@ export function useMapaMapLibre({
     creado.on('error', (evento) => {
       if (!vivo) return
       if (!esDeTeselaBase(evento)) {
-        // Antes de cargar, un error que no es de una tesela es el estilo que no carga
-        if (!cargado) fallar('otro')
+        // Antes de mostrarse, un error que no es de una tesela es el estilo que no carga
+        if (!publicado) fallar('otro')
         return
       }
       if (clasificarFalloDeTesela(evento.error) === 'rechazada') {
