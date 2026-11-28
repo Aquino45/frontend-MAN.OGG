@@ -22,8 +22,14 @@ export function useCargaSinParpadeo(cargando: boolean): FaseDeCarga {
   const fase = ajustarAlInstante(faseGuardada, cargando)
   if (fase !== faseGuardada) setFaseGuardada(fase)
   const mostradoEnMs = useRef(0)
+  const faseAnterior = useRef(fase)
 
   useEffect(() => {
+    // Si otra carga empezó mientras se iba, el esqueleto vuelve y su mínimo se cuenta de nuevo
+    if (fase === 'esqueleto' && faseAnterior.current === 'saliendo') {
+      mostradoEnMs.current = Date.now()
+    }
+    faseAnterior.current = fase
     let plazoMs: number
     let alVencer: () => void
     if (fase === 'espera') {

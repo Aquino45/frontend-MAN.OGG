@@ -97,6 +97,24 @@ describe('useCargaSinParpadeo', () => {
     expect(result.current).toBe('esqueleto')
   })
 
+  it('si otra carga empieza durante el fundido, el esqueleto vuelve y cumple de nuevo su mínimo', () => {
+    const { result, rerender } = renderHook(({ cargando }) => useCargaSinParpadeo(cargando), {
+      initialProps: { cargando: true },
+    })
+    avanzar(MAPA_CARGA.esperaMs + MAPA_CARGA.minimoMs)
+    rerender({ cargando: false })
+    avanzar(0)
+    expect(result.current).toBe('saliendo')
+
+    rerender({ cargando: true })
+    expect(result.current).toBe('esqueleto')
+    rerender({ cargando: false })
+    avanzar(MAPA_CARGA.minimoMs - 1)
+    expect(result.current).toBe('esqueleto')
+    avanzar(1)
+    expect(result.current).toBe('saliendo')
+  })
+
   it('al desmontar no deja temporizadores pendientes', () => {
     const { unmount } = renderHook(() => useCargaSinParpadeo(true))
     unmount()
