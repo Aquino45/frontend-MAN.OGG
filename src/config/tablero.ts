@@ -65,7 +65,7 @@ export const TEXTOS_TABLERO = {
     contextoArboles: 'Con datos de campo: {n} de {total} sectores',
     contextoEspecies: 'La más común: {especie} ({n})',
     contextoDap: 'El DAP medio es de {valor}',
-    contextoCo2: 'Cada año capturan {valor}',
+    contextoCo2: 'Captura anual: {valor}',
   },
   // El título de cada gráfico dice lo que se ve en los datos; sin un hallazgo claro, su nombre
   hallazgos: {

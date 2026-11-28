@@ -14,6 +14,11 @@
   animation-delay: calc(var(--paso, 0) * var(--retraso-escalonado-grafico));
 }
 
+/* El título de un gráfico ahora es una frase: se reparte en renglones parejos */
+.tablero-tarjeta__titulo {
+  text-wrap: balance;
+}
+
 .tablero-seccion__titulo {
   margin: 0;
   font-family: var(--fuente-display);

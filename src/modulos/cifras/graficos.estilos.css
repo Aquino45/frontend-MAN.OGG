@@ -2,8 +2,12 @@
    animan. Vectoriales: nada pixelado. El color sale de tokens y nunca va solo (hay leyenda). */
 
 /* ---------- Mapa de calor ---------- */
+/* No pasa del ancho al que llega el dibujo (su alto máximo): los nombres de los sectores se miden
+   contra este ancho, y en una tarjeta ancha quedaban diminutos */
 .tablero-mapa {
   min-inline-size: 0;
+  max-inline-size: 28rem;
+  margin-inline: auto;
 }
 
 .tablero-mapa__svg {

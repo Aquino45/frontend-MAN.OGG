@@ -47,7 +47,7 @@ describe('VistaCifras: la historia en orden', () => {
     expect(kpi(TEXTOS_TABLERO.kpis.especies)).toHaveTextContent('La más común: Palma real (2)')
     // Campo: DAP de 392 y 75 cm; captura de 40 y 10 kg al año
     expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent('El DAP medio es de 233.5 cm')
-    expect(kpi(TEXTOS_TABLERO.kpis.co2)).toHaveTextContent('Cada año capturan 50.0 kg/año')
+    expect(kpi(TEXTOS_TABLERO.kpis.co2)).toHaveTextContent('Captura anual: 50.0 kg/año')
     expect(document.querySelector('.mini-grafico')).toBeNull()
   })
 
