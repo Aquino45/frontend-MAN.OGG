@@ -30,20 +30,24 @@ export function useCargaSinParpadeo(cargando: boolean): FaseDeCarga {
       mostradoEnMs.current = Date.now()
     }
     faseAnterior.current = fase
+    // Cada reloj solo hace avanzar la fase para la que se puso: si vence tarde, cuando la carga ya
+    // siguió su camino (React limpia el efecto un instante después de dibujar), no pisa nada
+    const pasar = (desde: FaseDeCarga, hacia: FaseDeCarga) =>
+      setFaseGuardada((actual) => (actual === desde ? hacia : actual))
     let plazoMs: number
     let alVencer: () => void
     if (fase === 'espera') {
       plazoMs = MAPA_CARGA.esperaMs
       alVencer = () => {
         mostradoEnMs.current = Date.now()
-        setFaseGuardada('esqueleto')
+        pasar('espera', 'esqueleto')
       }
     } else if (fase === 'esqueleto' && !cargando) {
       plazoMs = Math.max(0, MAPA_CARGA.minimoMs - (Date.now() - mostradoEnMs.current))
-      alVencer = () => setFaseGuardada(pideMenosMovimiento ? 'contenido' : 'saliendo')
+      alVencer = () => pasar('esqueleto', pideMenosMovimiento ? 'contenido' : 'saliendo')
     } else if (fase === 'saliendo') {
       plazoMs = MAPA_CARGA.fundidoMs
-      alVencer = () => setFaseGuardada('contenido')
+      alVencer = () => pasar('saliendo', 'contenido')
     } else {
       return
     }

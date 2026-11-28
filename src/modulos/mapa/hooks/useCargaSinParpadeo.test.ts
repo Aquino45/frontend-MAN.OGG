@@ -115,6 +115,21 @@ describe('useCargaSinParpadeo', () => {
     expect(result.current).toBe('saliendo')
   })
 
+  it('un reloj viejo que vence tarde no trae de vuelta el esqueleto sobre el contenido', () => {
+    // React puede limpiar el efecto un instante después de dibujar. Si en ese hueco vence el reloj
+    // de la espera, no debe pisar el contenido que ya se mostró: aquí la limpieza nunca llega.
+    const sinLimpieza = vi.spyOn(globalThis, 'clearTimeout').mockImplementation(() => {})
+    const { result, rerender } = renderHook(({ cargando }) => useCargaSinParpadeo(cargando), {
+      initialProps: { cargando: true },
+    })
+    avanzar(MAPA_CARGA.esperaMs - 1)
+    rerender({ cargando: false })
+    expect(result.current).toBe('contenido')
+    avanzar(MAPA_CARGA.esperaMs + MAPA_CARGA.minimoMs + MAPA_CARGA.fundidoMs)
+    expect(result.current).toBe('contenido')
+    sinLimpieza.mockRestore()
+  })
+
   it('al desmontar no deja temporizadores pendientes', () => {
     const { unmount } = renderHook(() => useCargaSinParpadeo(true))
     unmount()
