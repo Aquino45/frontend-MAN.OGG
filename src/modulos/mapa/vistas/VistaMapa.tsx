@@ -137,10 +137,12 @@ export function VistaMapa({
               sectores={sectores.sectores}
               sectorSeleccionado={sectorAbierto?.id ?? null}
               arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
+              arbolResaltado={arbolResaltado}
               config={configMapaReal}
               base={vista}
               onSeleccionar={alSeleccionarSector}
               onAbrirArbol={abrirArbol}
+              onResaltarArbol={setArbolResaltado}
             />
           </Suspense>
         ) : (

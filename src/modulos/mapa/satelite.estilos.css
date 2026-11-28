@@ -60,18 +60,6 @@
   inset: 0;
 }
 
-.mapa-satelite__cargando {
-  position: absolute;
-  inset-block-end: var(--espacio-3);
-  inset-inline-start: var(--espacio-3);
-  margin: 0;
-  padding: var(--espacio-1) var(--espacio-2);
-  border-radius: var(--radio-chip);
-  background: var(--color-fondo);
-  color: var(--color-texto);
-  font-size: var(--texto-sm);
-}
-
 .mapa-satelite__atribucion {
   margin: 0;
   font-size: var(--texto-sm);
@@ -113,4 +101,21 @@
   text-shadow:
     0 0 3px var(--texto-lectura),
     0 0 6px var(--texto-lectura);
+}
+
+/* Árboles sobre Calles y Satélite: cada marcador lleva el mismo punto del mapa ilustrado (sus clases
+   y animaciones están en estilos.css y destacados.estilos.css). MapLibre mueve el marcador; lo que
+   se toca es el punto, así el lienzo cuadrado no tapa a sus vecinos. */
+.marcador-arbol,
+.marcador-arbol__lienzo {
+  pointer-events: none;
+}
+
+.marcador-arbol__lienzo {
+  display: block;
+  overflow: visible;
+}
+
+.marcador-arbol .punto-arbol {
+  pointer-events: auto;
 }

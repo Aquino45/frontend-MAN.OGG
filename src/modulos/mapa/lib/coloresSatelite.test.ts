@@ -6,16 +6,12 @@ describe('leerColoresSatelite', () => {
     const valores: Record<string, string> = {
       '--mapa-borde': ' rojo ',
       '--mapa-relleno-resaltado': 'verde',
-      '--punto-relleno': 'azul',
       '--punto-borde': 'negro',
-      '--punto-destacado': 'ambar',
     }
     expect(leerColoresSatelite((nombre) => valores[nombre])).toEqual({
       borde: 'rojo',
       relleno: 'verde',
-      puntoRelleno: 'azul',
-      puntoBorde: 'negro',
-      puntoDestacado: 'ambar',
+      contorno: 'negro',
     })
   })
 })

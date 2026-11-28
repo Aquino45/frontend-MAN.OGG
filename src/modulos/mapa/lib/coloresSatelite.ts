@@ -1,20 +1,16 @@
-// Colores de las capas del mapa satelital. MapLibre no entiende `var(--token)`, así que se leen
+// Colores de las capas de los sectores en Calles y Satélite. MapLibre no entiende `var(--token)`, así que se leen
 // los valores ya resueltos de los tokens en el momento de dibujar (y al cambiar el tema).
 
 export interface ColoresSatelite {
   borde: string
   relleno: string
-  puntoRelleno: string
-  puntoBorde: string
-  puntoDestacado: string
+  contorno: string
 }
 
 const TOKENS_POR_COLOR: Record<keyof ColoresSatelite, string> = {
   borde: '--mapa-borde',
   relleno: '--mapa-relleno-resaltado',
-  puntoRelleno: '--punto-relleno',
-  puntoBorde: '--punto-borde',
-  puntoDestacado: '--punto-destacado',
+  contorno: '--punto-borde',
 }
 
 type LectorDeToken = (nombre: string) => string
