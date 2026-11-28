@@ -44,40 +44,47 @@ describe('VistaCifras: la historia en orden', () => {
     expect(kpi(TEXTOS_TABLERO.kpis.arboles)).toHaveTextContent(
       'Con datos de campo: 1 de 5 sectores',
     )
-    expect(kpi(TEXTOS_TABLERO.kpis.especies)).toHaveTextContent('La más común: Palma real (2)')
+    expect(kpi(TEXTOS_TABLERO.kpis.especies)).toHaveTextContent(
+      'La más común entre los de campo: Palma real (2)',
+    )
     // Campo: DAP de 392 y 75 cm; captura de 40 y 10 kg al año
-    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent('El DAP medio es de 233.5 cm')
-    expect(kpi(TEXTOS_TABLERO.kpis.co2)).toHaveTextContent('Captura anual: 50.0 kg/año')
+    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent(
+      'DAP medio de los de campo: 233.5 cm',
+    )
+    expect(kpi(TEXTOS_TABLERO.kpis.co2)).toHaveTextContent('Captura anual: 50.0 kg/año campo')
     expect(document.querySelector('.mini-grafico')).toBeNull()
   })
 
   it('el título de cada gráfico dice el hallazgo, y su nombre sigue nombrando la región', async () => {
     ver()
     await esperarTablero()
-    expect(tituloDe(TEXTOS_TABLERO.estado.titulo)).toHaveTextContent(
-      '«Bueno» es el estado más común: 2 de 5 árboles',
+    expect(tituloDe(TEXTOS_TABLERO.especies.titulo)).toHaveTextContent(
+      'Palma real es la especie más común entre los árboles de campo: 2 de 3',
     )
     expect(tituloDe(TEXTOS_TABLERO.nativas.titulo)).toHaveTextContent(
-      '2 de cada 3 árboles de campo son nativos (67 %)',
+      '2 de 3 árboles de campo son nativos (67 %)',
     )
+    // El árbol de mayor DAP de todos es de ejemplo (422 cm): el título habla solo de los de campo
     expect(tituloDe(TEXTOS_TABLERO.dispersion.titulo)).toHaveTextContent(
-      'El más grueso mide 422 cm de DAP y el más alto, 12.0 m',
+      'Entre los árboles de campo, el más grueso mide 392 cm de DAP y el más alto, 12.0 m',
     )
     expect(tituloDe(TEXTOS_TABLERO.mapaCalor.titulo)).toHaveTextContent(
-      'Sector 1 tiene más árboles: 3',
+      'Sector 1 tiene más árboles de campo: 3',
     )
   })
 
   it('el hallazgo sigue a los filtros, y sin uno claro el título vuelve al nombre del gráfico', async () => {
     ver()
     await esperarTablero()
-    // Con todos los datos hay un empate entre dos especies: no se afirma nada
+    // En el estado hay un empate entre los árboles de campo: no se afirma nada
+    expect(tituloDe(TEXTOS_TABLERO.estado.titulo)).toHaveTextContent(TEXTOS_TABLERO.estado.titulo)
+    // Con solo los de ejemplo, las dos especies empatan y el título vuelve al nombre del gráfico
+    fireEvent.click(boton(TEXTOS_TABLERO.filtros.datos, TEXTOS_TABLERO.filtros.ejemplo))
     expect(tituloDe(TEXTOS_TABLERO.especies.titulo)).toHaveTextContent(
       TEXTOS_TABLERO.especies.titulo,
     )
-    fireEvent.click(boton(TEXTOS_TABLERO.filtros.datos, TEXTOS_TABLERO.filtros.campo))
-    expect(tituloDe(TEXTOS_TABLERO.especies.titulo)).toHaveTextContent(
-      'Palma real es la especie más común: 2 de 3 árboles',
+    expect(tituloDe(TEXTOS_TABLERO.nativas.titulo)).toHaveTextContent(
+      '1 de 2 árboles de ejemplo son nativos (50 %)',
     )
   })
 })

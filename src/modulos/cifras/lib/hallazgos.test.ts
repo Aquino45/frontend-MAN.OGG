@@ -9,32 +9,48 @@ import {
   hallazgoMapa,
   hallazgoNativas,
   hallazgoTamano,
+  origenDelHallazgo,
   rangoMasComun,
 } from './hallazgos'
 import type { FilaEspecie } from './tablero'
 
-const especie = (clave: string | null, comun: string | null, cantidad: number): FilaEspecie => ({
+const especie = (
+  clave: string | null,
+  comun: string | null,
+  campo: number,
+  ejemplo = 0,
+): FilaEspecie => ({
   clave,
   etiqueta: clave ?? 'Otras',
   comun,
-  cantidad,
-  campo: cantidad,
-  ejemplo: 0,
+  cantidad: campo + ejemplo,
+  campo,
+  ejemplo,
   serie: 0,
 })
 
+describe('origenDelHallazgo', () => {
+  it('se habla de los árboles de campo si hay alguno; si no, de los de ejemplo', () => {
+    expect(origenDelHallazgo(3, 70)).toBe('campo')
+    expect(origenDelHallazgo(0, 70)).toBe('ejemplo')
+    expect(origenDelHallazgo(0, 0)).toBeNull()
+  })
+})
+
 describe('hallazgoEspecies', () => {
-  it('nombra la especie más común con su parte del total', () => {
+  it('nombra la especie más común de campo, sin sumarle los árboles de ejemplo', () => {
     const filas = [
-      especie('Roystonea regia', 'Palma real', 58),
-      especie('Schinus molle', 'Molle', 9),
+      especie('Roystonea regia', 'Palma real', 20, 38),
+      especie('Prosopis pallida', 'Huarango', 9, 60),
     ]
-    expect(hallazgoEspecies(filas)).toBe('Palma real es la especie más común: 58 de 67 árboles')
+    expect(hallazgoEspecies(filas)).toBe(
+      'Palma real es la especie más común entre los árboles de campo: 20 de 29',
+    )
   })
 
-  it('sin nombre común usa el científico', () => {
-    expect(hallazgoEspecies([especie('Ficus benjamina', null, 3)])).toBe(
-      'Ficus benjamina es la especie más común: 3 de 3 árboles',
+  it('si solo hay árboles de ejemplo, lo dice', () => {
+    expect(hallazgoEspecies([especie('Ficus benjamina', null, 0, 3)])).toBe(
+      'Ficus benjamina es la especie más común entre los árboles de ejemplo: 3 de 3',
     )
   })
 
@@ -55,13 +71,13 @@ describe('hallazgoNativas', () => {
 
   it('habla de los árboles de campo cuando los hay', () => {
     expect(hallazgoNativas({ campo: proporcion(21, 34), ejemplo: proporcion(24, 73) })).toBe(
-      '21 de cada 34 árboles de campo son nativos (62 %)',
+      '21 de 34 árboles de campo son nativos (62 %)',
     )
   })
 
   it('si solo hay de ejemplo, lo dice', () => {
     expect(hallazgoNativas({ campo: null, ejemplo: proporcion(1, 2) })).toBe(
-      '1 de cada 2 árboles de ejemplo son nativos (50 %)',
+      '1 de 2 árboles de ejemplo son nativos (50 %)',
     )
   })
 
@@ -72,20 +88,27 @@ describe('hallazgoNativas', () => {
 
 describe('rangoMasComun y hallazgoTamano', () => {
   const rangos = [
-    { desdeCm: 0, hastaCm: 50, campo: 2, ejemplo: 3 },
+    { desdeCm: 0, hastaCm: 50, campo: 2, ejemplo: 90 },
     { desdeCm: 50, hastaCm: 100, campo: 10, ejemplo: 55 },
     { desdeCm: 100, hastaCm: 150, campo: 4, ejemplo: 1 },
   ]
 
-  it('el rango más común es el que junta más árboles, de campo y de ejemplo', () => {
+  it('el rango más común es el de más árboles de campo, aunque otro tenga más de ejemplo', () => {
     expect(rangoMasComun(rangos)).toBe(rangos[1])
     expect(hallazgoTamano({ rangos, sinDap: 0 })).toBe(
-      'Lo más común es medir entre 50 y 100 cm de DAP: 65 de 75 árboles',
+      'Entre los árboles de campo, lo más común es medir entre 50 y 100 cm de DAP: 10 de 16',
+    )
+  })
+
+  it('si solo hay árboles de ejemplo, lo dice', () => {
+    const soloEjemplo = rangos.map((rango) => ({ ...rango, campo: 0 }))
+    expect(hallazgoTamano({ rangos: soloEjemplo, sinDap: 0 })).toBe(
+      'Entre los árboles de ejemplo, lo más común es medir entre 0 y 50 cm de DAP: 90 de 146',
     )
   })
 
   it('con un empate, o sin árboles, no hay rango más común', () => {
-    const empate = [rangos[0], { ...rangos[2], campo: 5, ejemplo: 0 }]
+    const empate = [rangos[0], { ...rangos[2], campo: 2 }]
     expect(rangoMasComun(empate)).toBeNull()
     expect(hallazgoTamano({ rangos: empate, sinDap: 0 })).toBeNull()
     expect(rangoMasComun([{ desdeCm: 0, hastaCm: 50, campo: 0, ejemplo: 0 }])).toBeNull()
@@ -93,54 +116,80 @@ describe('rangoMasComun y hallazgoTamano', () => {
 })
 
 describe('hallazgoDispersion', () => {
-  const punto = (dapCm: number, alturaM: number, visible = true) => ({
+  const punto = (dapCm: number, alturaM: number, ejemplo = false, visible = true) => ({
     codigo: `P-${dapCm}`,
     especie: null,
     dapCm,
     alturaM,
     co2Kg: null,
-    ejemplo: false,
+    ejemplo,
     enlace: '/',
     serie: 0,
     visible,
   })
 
-  it('dice el mayor DAP y la mayor altura de los árboles a la vista', () => {
-    expect(hallazgoDispersion([punto(392, 12), punto(75, 5.5), punto(900, 40, false)])).toBe(
-      'El más grueso mide 392 cm de DAP y el más alto, 12.0 m',
+  it('dice el mayor DAP y la mayor altura de los árboles de campo a la vista', () => {
+    const puntos = [
+      punto(392, 12),
+      punto(75, 5.5),
+      punto(422, 13, true),
+      punto(900, 40, false, false),
+    ]
+    expect(hallazgoDispersion(puntos)).toBe(
+      'Entre los árboles de campo, el más grueso mide 392 cm de DAP y el más alto, 12.0 m',
+    )
+  })
+
+  it('si solo hay puntos de ejemplo a la vista, lo dice', () => {
+    expect(hallazgoDispersion([punto(422, 13, true)])).toBe(
+      'Entre los árboles de ejemplo, el más grueso mide 422 cm de DAP y el más alto, 13.0 m',
     )
   })
 
   it('sin puntos a la vista no afirma nada', () => {
-    expect(hallazgoDispersion([punto(1, 1, false)])).toBeNull()
+    expect(hallazgoDispersion([punto(1, 1, false, false)])).toBeNull()
   })
 })
 
 describe('hallazgoEstado', () => {
-  const fila = (segmentos: [string, number][]) => ({
+  const fila = (segmentos: [string, number, boolean?][]) => ({
     clave: '1',
     etiqueta: 'Sector 1',
     total: segmentos.reduce((suma, [, cantidad]) => suma + cantidad, 0),
-    segmentos: segmentos.map(([estado, cantidad]) => ({
+    segmentos: segmentos.map(([estado, cantidad, ejemplo = false]) => ({
       estado,
       estilo: 'otro',
-      ejemplo: false,
+      ejemplo,
       cantidad,
     })),
   })
 
-  it('suma cada estado en todos los sectores y nombra el más común', () => {
+  it('suma cada estado de los árboles de campo en todos los sectores y nombra el más común', () => {
     const filas = [
       fila([
         ['Bueno', 20],
         ['Regular', 12],
+        ['Malo', 60, true],
       ]),
       fila([
-        ['Bueno', 13],
-        ['Malo', 5],
+        ['Bueno', 1],
+        ['Sin dato', 1],
       ]),
     ]
-    expect(hallazgoEstado(filas)).toBe('«Bueno» es el estado más común: 33 de 50 árboles')
+    expect(hallazgoEstado(filas)).toBe(
+      '«Bueno» es el estado más común entre los árboles de campo: 21 de 34',
+    )
+  })
+
+  it('«Sin dato» no es un estado: de él no se afirma nada', () => {
+    expect(
+      hallazgoEstado([
+        fila([
+          ['Sin dato', 9],
+          ['Bueno', 2],
+        ]),
+      ]),
+    ).toBe('«Bueno» es el estado más común entre los árboles de campo: 2 de 11')
   })
 
   it('con un empate o sin árboles no afirma nada', () => {
@@ -157,32 +206,42 @@ describe('hallazgoEstado', () => {
 })
 
 describe('hallazgoMapa', () => {
-  const sector = (id: number, valor: number | null) => ({
+  const sector = (id: number, valor: number | null, campo = 0, ejemplo = 0) => ({
     id,
     nombre: `Sector ${id}`,
     valor,
-    arbolesCampo: 0,
-    arbolesEjemplo: 0,
+    arbolesCampo: campo,
+    arbolesEjemplo: ejemplo,
   })
 
-  it('nombra el sector con más de lo que mide el mapa', () => {
-    const datos = [sector(1, 34), sector(2, 19), sector(3, null)]
-    expect(hallazgoMapa(datos, METRICAS_MAPA_CALOR.arboles)).toBe('Sector 1 tiene más árboles: 34')
-    expect(hallazgoMapa(datos, METRICAS_MAPA_CALOR.dap)).toBe(
-      'Sector 1 tiene el mayor DAP medio: 34 cm',
+  it('en árboles, cuenta los de campo aunque otro sector tenga más de ejemplo', () => {
+    const datos = [sector(1, 34, 34, 0), sector(2, 60, 0, 60)]
+    expect(hallazgoMapa(datos, METRICAS_MAPA_CALOR.arboles)).toBe(
+      'Sector 1 tiene más árboles de campo: 34',
     )
   })
 
-  it('en CO₂ escribe el valor con su unidad', () => {
-    expect(hallazgoMapa([sector(1, 402_400), sector(2, 100)], METRICAS_MAPA_CALOR.co2)).toMatch(
-      /^Sector 1 guarda más CO₂: 402\.4 t/,
+  it('en CO₂ y en DAP no afirma nada si el mapa mezcla campo y ejemplo', () => {
+    const mezclado = [sector(1, 402_400, 34, 0), sector(2, 100, 0, 19)]
+    expect(hallazgoMapa(mezclado, METRICAS_MAPA_CALOR.co2)).toBeNull()
+    expect(hallazgoMapa(mezclado, METRICAS_MAPA_CALOR.dap)).toBeNull()
+  })
+
+  it('con un solo origen, en CO₂ y en DAP dice el valor con su unidad y de qué datos es', () => {
+    const deCampo = [sector(1, 402_400, 34), sector(2, 100, 3)]
+    expect(hallazgoMapa(deCampo, METRICAS_MAPA_CALOR.co2)).toMatch(
+      /^Sector 1 guarda más CO₂ \(datos de campo\): 402\.4 t/,
+    )
+    const deEjemplo = [sector(1, 80, 0, 5), sector(2, 120, 0, 7)]
+    expect(hallazgoMapa(deEjemplo, METRICAS_MAPA_CALOR.dap)).toBe(
+      'Sector 2 tiene el mayor DAP medio (datos de ejemplo): 120 cm',
     )
   })
 
   it('con un empate o sin datos no afirma nada', () => {
-    expect(hallazgoMapa([sector(1, 5), sector(2, 5)], METRICAS_MAPA_CALOR.arboles)).toBeNull()
+    const empate = [sector(1, 5, 5), sector(2, 5, 5)]
+    expect(hallazgoMapa(empate, METRICAS_MAPA_CALOR.arboles)).toBeNull()
     expect(hallazgoMapa([sector(1, null)], METRICAS_MAPA_CALOR.arboles)).toBeNull()
-    expect(hallazgoMapa([sector(1, 0)], METRICAS_MAPA_CALOR.arboles)).toBeNull()
   })
 })
 

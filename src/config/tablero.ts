@@ -63,20 +63,24 @@ export const TEXTOS_TABLERO = {
     verCartilla: 'Ver la cartilla de {codigo}',
     // Lo que acompaña a cada cifra: qué significa o contra qué se compara
     contextoArboles: 'Con datos de campo: {n} de {total} sectores',
-    contextoEspecies: 'La más común: {especie} ({n})',
-    contextoDap: 'El DAP medio es de {valor}',
-    contextoCo2: 'Captura anual: {valor}',
+    contextoEspecies: 'La más común entre los de {origen}: {especie} ({n})',
+    contextoDap: 'DAP medio de los de {origen}: {valor}',
+    contextoCo2: 'Captura anual: {valores}',
+    valorDeOrigen: '{valor} {origen}',
   },
-  // El título de cada gráfico dice lo que se ve en los datos; sin un hallazgo claro, su nombre
+  // El título de cada gráfico dice lo que se ve en los datos; sin un hallazgo claro, su nombre.
+  // Cada frase dice de qué árboles habla ({origen}: campo o ejemplo): nunca los suma
   hallazgos: {
-    especies: '{especie} es la especie más común: {n} de {total} árboles',
-    nativas: '{n} de cada {total} árboles de {origen} son nativos ({p} %)',
-    tamano: 'Lo más común es medir entre {desde} y {hasta} cm de DAP: {n} de {total} árboles',
-    dispersion: 'El más grueso mide {dap} de DAP y el más alto, {altura}',
-    estado: '«{estado}» es el estado más común: {n} de {total} árboles',
-    mapaArboles: '{sector} tiene más árboles: {valor}',
-    mapaCo2: '{sector} guarda más CO₂: {valor}',
-    mapaDap: '{sector} tiene el mayor DAP medio: {valor}',
+    especies: '{especie} es la especie más común entre los árboles de {origen}: {n} de {total}',
+    nativas: '{n} de {total} árboles de {origen} son nativos ({p} %)',
+    tamano:
+      'Entre los árboles de {origen}, lo más común es medir entre {desde} y {hasta} cm de DAP: {n} de {total}',
+    dispersion:
+      'Entre los árboles de {origen}, el más grueso mide {dap} de DAP y el más alto, {altura}',
+    estado: '«{estado}» es el estado más común entre los árboles de {origen}: {n} de {total}',
+    mapaArboles: '{sector} tiene más árboles de {origen}: {valor}',
+    mapaCo2: '{sector} guarda más CO₂ (datos de {origen}): {valor}',
+    mapaDap: '{sector} tiene el mayor DAP medio (datos de {origen}): {valor}',
   },
   // Lectura del valor exacto de una marca, a la vista al pasar el cursor o enfocarla
   lectura: {

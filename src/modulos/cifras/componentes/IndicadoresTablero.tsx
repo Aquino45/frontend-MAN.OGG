@@ -8,7 +8,7 @@ import { useEnlaceConTransicion } from '@/compartido/useEnlaceConTransicion'
 import { TEXTOS_TABLERO } from '@/config/tablero'
 import { formatearMedida } from '@/lib/formatear'
 import { formatearCo2 } from '../lib/cifrasCo2'
-import { dapMedioCm } from '../lib/hallazgos'
+import { dapMedioCm, origenDelHallazgo } from '../lib/hallazgos'
 import { calcularKpis, especiesPorCantidad, sumarPorSector, type MayorDap } from '../lib/tablero'
 import { TarjetaKpi, type LineaKpi, type OrigenDeLinea } from './TarjetaKpi'
 
@@ -52,12 +52,23 @@ export function IndicadoresTablero({ visibles, porSector, sectores }: PropsIndic
   const sectoresConCampo = sumarPorSector(porSector, sectores, () => 1).filter(
     ({ campo }) => campo > 0,
   ).length
-  const especieMasComun = especiesPorCantidad(visibles)
+  // El contexto de cada cifra habla de los árboles de campo si los hay; si no, de los de ejemplo.
+  // Nunca los suma, y dice de cuáles habla.
+  const origen = origenDelHallazgo(kpis.arboles.campo, kpis.arboles.ejemplo) ?? 'campo'
+  const delOrigen = visibles.filter(({ properties }) => properties.demo === (origen === 'ejemplo'))
+  const especiesDelOrigen = especiesPorCantidad(delOrigen)
   const hayUnaMasComun =
-    especieMasComun.length > 0 &&
-    (especieMasComun.length === 1 || especieMasComun[0].cantidad > especieMasComun[1].cantidad)
-  const dapMedio = formatearMedida(dapMedioCm(visibles), 'dapCm')
-  const capturaTotal = kpis.captura.campo + kpis.captura.ejemplo
+    especiesDelOrigen.length > 0 &&
+    (especiesDelOrigen.length === 1 ||
+      especiesDelOrigen[0].cantidad > especiesDelOrigen[1].cantidad)
+  const dapMedio = formatearMedida(dapMedioCm(delOrigen), 'dapCm')
+  const capturas = origenesPresentes
+    .filter((unOrigen) => kpis.captura[unOrigen] > 0)
+    .map((unOrigen) =>
+      textos.valorDeOrigen
+        .replace('{valor}', formatearCo2(kpis.captura[unOrigen], 'captura'))
+        .replace('{origen}', textos[unOrigen]),
+    )
 
   return (
     <div className="tablero-kpis">
@@ -74,8 +85,9 @@ export function IndicadoresTablero({ visibles, porSector, sectores }: PropsIndic
         nota={
           hayUnaMasComun
             ? textos.contextoEspecies
-                .replace('{especie}', especieMasComun[0].comun ?? especieMasComun[0].etiqueta)
-                .replace('{n}', entero.format(especieMasComun[0].cantidad))
+                .replace('{origen}', textos[origen])
+                .replace('{especie}', especiesDelOrigen[0].comun ?? especiesDelOrigen[0].etiqueta)
+                .replace('{n}', entero.format(especiesDelOrigen[0].cantidad))
             : undefined
         }
       />
@@ -89,15 +101,19 @@ export function IndicadoresTablero({ visibles, porSector, sectores }: PropsIndic
             detalle: mayor ? <DetalleMayorDap mayor={mayor} /> : undefined,
           }
         })}
-        nota={dapMedio ? textos.contextoDap.replace('{valor}', dapMedio) : undefined}
+        nota={
+          dapMedio
+            ? textos.contextoDap.replace('{origen}', textos[origen]).replace('{valor}', dapMedio)
+            : undefined
+        }
       />
       <TarjetaKpi
         etiqueta={textos.co2}
         simulado={kpis.haySimulado}
         lineas={lineasPorOrigen((origen) => co2Valor(kpis.co2[origen], 'almacenado'))}
         nota={
-          capturaTotal > 0
-            ? textos.contextoCo2.replace('{valor}', formatearCo2(capturaTotal, 'captura'))
+          capturas.length > 0
+            ? textos.contextoCo2.replace('{valores}', capturas.join(' · '))
             : undefined
         }
       />
