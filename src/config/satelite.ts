@@ -56,6 +56,18 @@ export const SATELITE_CLASE_MARCADOR_ARBOL = 'marcador-arbol'
 // Lo que el mapa real le avisa a quien lo usa: se está creando, ya cargó o no pudo cargar
 export type EstadoMapaReal = 'cargando' | 'listo' | 'fallo'
 
+// Carga robusta. Plazo máximo para que el mapa llegue a mostrarse; pasado ese tiempo se avisa
+export const SATELITE_PLAZO_CARGA_MS = 20_000
+// Una tesela que falla por algo pasajero se vuelve a pedir: cuántas veces, y la espera del primer
+// reintento (cada uno espera el doble que el anterior)
+export const SATELITE_REINTENTOS_TESELAS = 3
+export const SATELITE_ESPERA_REINTENTO_MS = 1_000
+// Estados HTTP con los que el servicio dice que no acepta la clave: volver a pedir no lo arregla
+export const SATELITE_ESTADOS_CLAVE_RECHAZADA: readonly number[] = [401, 403]
+// Por qué el mapa no pudo cargar (cada causa tiene su texto en TEXTOS_SATELITE.fallos)
+export const FALLOS_MAPA_REAL = ['sin-webgl', 'clave', 'sin-conexion', 'lento', 'otro'] as const
+export type FalloMapaReal = (typeof FALLOS_MAPA_REAL)[number]
+
 // Nombres internos de las fuentes y capas de MapLibre
 export const SATELITE_FUENTE_IMAGEN = 'imagen'
 export const SATELITE_FUENTE_SECTORES = 'sectores'
@@ -83,8 +95,20 @@ export const TEXTOS_SATELITE = {
     calles: 'No pudimos cargar el mapa de calles.',
     satelite: 'No pudimos cargar el mapa satelital.',
   },
-  errorAyuda: 'Vuelve a la vista ilustrada o prueba de nuevo.',
+  // Qué pasó y qué se puede hacer, para alguien que no sabe de mapas ni de redes
+  fallos: {
+    'sin-webgl':
+      'Este navegador o este equipo no puede dibujar este tipo de mapa. El mapa ilustrado funciona igual y muestra los mismos árboles.',
+    clave:
+      'El servicio que nos da las imágenes no aceptó el pedido. No es un problema de tu equipo: avisa a quien administra el sitio y, mientras tanto, usa el mapa ilustrado.',
+    'sin-conexion':
+      'Parece que no hay conexión a internet, o está muy inestable. Revisa tu conexión y prueba de nuevo.',
+    lento:
+      'Está tardando más de lo normal, quizá por una conexión lenta. Prueba de nuevo o usa el mapa ilustrado, que no necesita descargar imágenes.',
+    otro: 'Prueba de nuevo o usa el mapa ilustrado.',
+  },
   reintentar: 'Reintentar',
+  verIlustrado: 'Ver el mapa ilustrado',
   atribucionEtiqueta: 'Mapa base',
   contornos: 'Contornos de los sectores:',
 } as const
