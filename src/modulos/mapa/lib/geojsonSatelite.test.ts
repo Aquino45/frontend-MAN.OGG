@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { ArbolFeature, SectorFeature } from '@/api/cliente'
+import type { SectorFeature } from '@/api/cliente'
 import {
-  coleccionArboles,
   coleccionSectores,
   limitesDeSector,
   limitesDeSectores,
@@ -38,32 +37,6 @@ const SECTOR_DOS = sector(2, [
   [-76.8, -11.85],
   [-76.8, -11.95],
 ])
-
-function arbol(codigo: string, coordenadas: [number, number] | null, demo = false): ArbolFeature {
-  return {
-    type: 'Feature',
-    id: codigo,
-    geometry: coordenadas ? { type: 'Point', coordinates: coordenadas } : null,
-    properties: {
-      codigo,
-      uid: `uid-${codigo}`,
-      sector: 1,
-      nombre_comun: null,
-      nombre_cientifico: null,
-      origen: null,
-      altura_total_m: null,
-      dap_cm: null,
-      estado_general: null,
-      foto_miniatura_url: null,
-      co2_almacenado_kg: null,
-      co2_captura_anual_kg: null,
-      co2_simulado: false,
-      demo,
-      destacado: codigo === 'S01-A001',
-      motivo_destacado: null,
-    },
-  }
-}
 
 describe('limitesDeSectores', () => {
   it('abarca los polígonos de todos los sectores', () => {
@@ -127,19 +100,6 @@ describe('coleccionSectores', () => {
   it('no marca ninguno sin sector activo', () => {
     const coleccion = coleccionSectores([SECTOR_UNO], null)
     expect(coleccion.features[0].properties?.activo).toBe(false)
-  })
-})
-
-describe('coleccionArboles', () => {
-  it('deja fuera los árboles sin posición y copia sus marcas', () => {
-    const coleccion = coleccionArboles([
-      arbol('S01-A001', [-76.85, -11.85]),
-      arbol('S01-A002', null),
-      arbol('S01-A003', [-76.86, -11.86], true),
-    ])
-    expect(coleccion.features.map((f) => f.properties?.codigo)).toEqual(['S01-A001', 'S01-A003'])
-    expect(coleccion.features[0].properties).toMatchObject({ destacado: true, demo: false })
-    expect(coleccion.features[1].properties).toMatchObject({ destacado: false, demo: true })
   })
 })
 

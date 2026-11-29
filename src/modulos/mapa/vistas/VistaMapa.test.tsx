@@ -1,8 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
 import { ErrorApi, obtenerSectores } from '@/api/cliente'
-import { FRASES_CARGA, TEXTOS_ESTADOS, TEXTOS_MAPA } from '@/config/constantes'
+import { FRASES_CARGA, MAPA_CARGA, TEXTOS_ESTADOS, TEXTOS_MAPA } from '@/config/constantes'
 import { sectoresMock } from '@/mocks'
 import { VistaMapa } from './VistaMapa'
 
@@ -20,12 +20,17 @@ describe('VistaMapa', () => {
     invalidarCacheCampus()
   })
 
-  it('mientras carga muestra una frase de carga elegida por peso', () => {
+  it('si la carga se demora muestra, a la vista, una frase de carga elegida por peso', () => {
+    vi.useFakeTimers()
     obtenerSectoresFalso.mockReturnValue(new Promise(() => {}))
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    expect(screen.queryByRole('status')).toBeNull()
+    act(() => vi.advanceTimersByTime(MAPA_CARGA.esperaMs))
     const estado = screen.getByRole('status')
     expect(estado).toHaveTextContent(FRASES_CARGA.contando)
-    expect(estado).toHaveAttribute('aria-busy', 'true')
+    expect(estado).not.toHaveClass('solo-lectores')
+    expect(estado.closest('section')).toHaveAttribute('aria-busy', 'true')
+    vi.useRealTimers()
   })
 
   it('al seleccionar un sector muestra la franja con su nombre y su total', async () => {

@@ -37,42 +37,33 @@ export const SATELITE_MARGEN_CAMPUS_PX = 48
 export const SATELITE_MARGEN_SECTOR_PX = 32
 export const SATELITE_DURACION_VUELO_MS = 800
 
-// Sectores y árboles: igual que el mapa ilustrado, límite continuo si es real y punteado si es provisional
+// Sectores: igual que el mapa ilustrado, límite continuo si es real y punteado si es provisional
 export const SATELITE_OPACIDAD_RELLENO_SECTOR = 0.14
 export const SATELITE_OPACIDAD_RELLENO_ACTIVO = 0.28
-export const SATELITE_OPACIDAD_PUNTO_REAL = 1
-export const SATELITE_OPACIDAD_PUNTO_DEMO = 0.75
 export const SATELITE_GROSOR_BORDE_SECTOR = 2
 export const SATELITE_GROSOR_CONTORNO_EXTRA = 3
 export const SATELITE_GROSOR_BORDE_ACTIVO = 4
 export const SATELITE_TRAZO_PROVISIONAL: number[] = [2, 2]
-export const SATELITE_RADIO_PUNTO_PX = 6
-export const SATELITE_GROSOR_BORDE_PUNTO_PX = 1.5
-// Estrella de los destacados: se dibuja en un lienzo de este lado (en px de pantalla) y a doble densidad
-export const SATELITE_LADO_ESTRELLA_PX = 26
-export const SATELITE_DENSIDAD_ESTRELLA = 2
-export const SATELITE_PUNTAS_ESTRELLA = 5
-export const SATELITE_RADIO_INTERNO_ESTRELLA = 0.42
-export const SATELITE_GROSOR_BORDE_ESTRELLA_PX = 1.5
-// La estrella se baja un poco para que su centro óptico quede en el punto del árbol
-export const SATELITE_DESPLAZAMIENTO_ESTRELLA = 0.06
-// Sin lienzo, el destacado se dibuja como un punto de este tamaño relativo al de los demás
-export const SATELITE_ESCALA_PUNTO_DESTACADO = 1.5
-// Margen alrededor del puntero para acertar a un árbol con el mouse o el dedo, en px de pantalla
-export const SATELITE_TOLERANCIA_CLIC_PX = 8
 
-// Nombres internos de las fuentes, capas e imágenes de MapLibre
+// Árboles: marcadores HTML con el mismo punto del mapa ilustrado. Radio del punto común, en px de
+// pantalla (la estrella del destacado sale de él, con la misma escala que en el ilustrado)
+export const SATELITE_RADIO_PUNTO_PX = 6
+// Margen alrededor del punto para acertar a un árbol con el mouse o el dedo, en px de pantalla
+export const SATELITE_TOLERANCIA_CLIC_PX = 8
+// Clase del elemento de cada marcador de árbol (la misma que usa `satelite.estilos.css`)
+export const SATELITE_CLASE_MARCADOR_ARBOL = 'marcador-arbol'
+
+// Lo que el mapa real le avisa a quien lo usa: se está creando, ya cargó o no pudo cargar
+export type EstadoMapaReal = 'cargando' | 'listo' | 'fallo'
+
+// Nombres internos de las fuentes y capas de MapLibre
 export const SATELITE_FUENTE_IMAGEN = 'imagen'
 export const SATELITE_FUENTE_SECTORES = 'sectores'
-export const SATELITE_FUENTE_ARBOLES = 'arboles'
 export const SATELITE_CAPA_IMAGEN = 'imagen'
 export const SATELITE_CAPA_RELLENO = 'sectores-relleno'
 export const SATELITE_CAPA_BORDE = 'sectores-borde'
 export const SATELITE_CAPA_BORDE_PROVISIONAL = 'sectores-borde-provisional'
 export const SATELITE_CAPA_CONTORNO = 'sectores-contorno'
-export const SATELITE_CAPA_ARBOLES = 'arboles-puntos'
-export const SATELITE_CAPA_ESTRELLAS = 'arboles-estrellas'
-export const SATELITE_IMAGEN_ESTRELLA = 'estrella'
 
 export const TEXTOS_SATELITE = {
   grupoVista: 'Vista del mapa',
