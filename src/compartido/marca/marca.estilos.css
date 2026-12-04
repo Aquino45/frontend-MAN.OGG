@@ -36,17 +36,90 @@
   fill: var(--arbol-tronco);
 }
 
-/* El relleno del tronco: un paso más claro que el fondo en oscuro; en claro, el tronco de la paleta */
+/* Sprites por especie: tonos de follaje y de corteza (ver follaje.tokens.css). S sombra, E medio,
+   L luz, K contorno de la copa, A acento de la especie, Q corteza y R borde del tronco */
+.marca-px--S {
+  fill: var(--sprite-sombra);
+}
+
+.marca-px--E {
+  fill: var(--sprite-medio);
+}
+
+.marca-px--L {
+  fill: var(--sprite-luz);
+}
+
+.marca-px--K {
+  fill: var(--sprite-contorno);
+}
+
+.marca-px--A {
+  fill: var(--sprite-acento);
+}
+
+.marca-px--Q {
+  fill: var(--corteza);
+}
+
+.marca-px--R {
+  fill: var(--corteza-borde);
+}
+
+/* El relleno del tronco del símbolo: un paso más claro que el fondo en oscuro; en claro, el tronco
+   de la paleta del GIF (el símbolo se reemplaza en FE-022) */
 .sprite-arbol,
 .simbolo-logo {
-  --arbol-tronco: var(--sombra-violeta);
   display: block;
   shape-rendering: crispEdges;
 }
 
-:root[data-tema='claro'] .sprite-arbol,
+.simbolo-logo {
+  --arbol-tronco: var(--sombra-violeta);
+}
+
 :root[data-tema='claro'] .simbolo-logo {
   --arbol-tronco: var(--tronco-noche);
+}
+
+/* Colores del sprite: los del follaje base (genérico) y, por especie, su variación de verde */
+.sprite-arbol {
+  --sprite-sombra: var(--follaje-sombra);
+  --sprite-medio: var(--follaje-medio);
+  --sprite-luz: var(--follaje-luz);
+  --sprite-contorno: var(--follaje-contorno);
+  --sprite-acento: var(--follaje-medio);
+}
+
+.sprite-arbol[data-especie='palma'] {
+  --sprite-sombra: var(--follaje-palma-sombra);
+  --sprite-medio: var(--follaje-palma-medio);
+  --sprite-luz: var(--follaje-palma-luz);
+  --sprite-contorno: var(--follaje-palma-contorno);
+  --sprite-acento: var(--follaje-palma-acento);
+}
+
+.sprite-arbol[data-especie='huarango'] {
+  --sprite-sombra: var(--follaje-huarango-sombra);
+  --sprite-medio: var(--follaje-huarango-medio);
+  --sprite-luz: var(--follaje-huarango-luz);
+  --sprite-contorno: var(--follaje-huarango-contorno);
+  --sprite-acento: var(--follaje-huarango-acento);
+}
+
+.sprite-arbol[data-especie='molle'] {
+  --sprite-sombra: var(--follaje-molle-sombra);
+  --sprite-medio: var(--follaje-molle-medio);
+  --sprite-luz: var(--follaje-molle-luz);
+  --sprite-contorno: var(--follaje-molle-contorno);
+  --sprite-acento: var(--follaje-molle-acento);
+}
+
+.sprite-arbol[data-especie='ficus'] {
+  --sprite-sombra: var(--follaje-ficus-sombra);
+  --sprite-medio: var(--follaje-ficus-medio);
+  --sprite-luz: var(--follaje-ficus-luz);
+  --sprite-contorno: var(--follaje-ficus-contorno);
 }
 
 /* El sprite llena el espacio que le da su contenedor */

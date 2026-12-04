@@ -2,7 +2,7 @@
 
 Actualizado: 12/10/2026 (ticket FE-011, en revisión).
 Actualizado: 12/10/2026 (ticket FE-016, en revisión).
-Actualizado: 04/12/2026 (ticket FE-019, en revisión).
+Actualizado: 04/12/2026 (tickets FE-019 y FE-024, en revisión).
 
 ## Dónde estamos
 - **Mapa real (RF-10):** junto al mapa ilustrado, las vistas «Calles» (teselas de OpenStreetMap, sin clave) y «Satélite» (Esri World Imagery, solo con `VITE_ESRI_CLAVE`), con los mismos sectores y árboles: límite continuo si el sector es real y punteado si es provisional, nombre de cada sector, árboles como puntos y destacados como estrellas, y el clic abre la cartilla. Sin clave no hay satélite ni errores. Va en su propio chunk (`MapaReal`, MapLibre 6.11.2) y solo se descarga al activar una de las dos vistas; con «reducir movimiento» la cámara salta. Atribución visible: «© OpenStreetMap» en las dos vistas y la de Esri en el satélite.
@@ -25,6 +25,7 @@ Actualizado: 04/12/2026 (ticket FE-019, en revisión).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
+- FE-024 — árbol de la portada y sprites por especie en colores de árbol: rejilla de 48 x 48, copa en 4 verdes con contorno, hojas sueltas, tronco con textura y raíces; sprites con verde propio por especie y un rasgo de acento; tokens en `src/styles/follaje.tokens.css` y contraste por tema verificado. El símbolo del censo y el favicon quedan para después de FE-022. Resumen en `docs/tickets/FE-024.md`.
 - FE-019 — paleta institucional UPeU en la interfaz (#003366, #009fe3, #ffdb0a, #f7a800), con tokens `--upeu-*`, alias de realce y series, y un test de contraste WCAG en los 2 temas; sprites, árbol animado y entrada conservan la paleta del GIF. Resumen en `docs/tickets/FE-019.md`.
 - FE-016 — la variante alterna de la entrada es interactiva (Issue #30): cada frase espera a que la persona avance (o avanza sola a los 4 s), una pregunta con dos opciones (sin respuesta a los 9 s se toma la opción por defecto), cursor propio con puntero fino, tipeo sintetizado y una celebración al elegir la primera opción. Resumen en `docs/tickets/FE-016.md`.
 - FE-009 — CO₂ simulado y gráficos de CO₂ en Cifras (Issue #19): contrato 0.5.0, etiqueta «Simulado» en la cartilla y 4 gráficos en `/cifras`. Resumen en `docs/tickets/FE-009.md`.

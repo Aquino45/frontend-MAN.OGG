@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { SPRITE_GENERICO, SPRITES_POR_ESPECIE, TEXTOS_MARCA } from '@/config/constantes'
 import escalaTokens from '@/styles/escala.tokens.css?raw'
+import follajeCss from '@/styles/follaje.tokens.css?raw'
 import faviconSvg from '../../../public/favicon.svg?raw'
 import tokensCss from '@/styles/tokens.css?raw'
 import marcaCss from './marca.estilos.css?raw'
@@ -47,12 +48,56 @@ describe('sprites por especie', () => {
     }
   })
 
-  it('el genérico lleva la rama que asoma y la nubecita, que el ficus no tiene', () => {
-    const generico = SPRITES.generico[16].join('\n')
-    const ficus = SPRITES.ficus[16].join('\n')
-    expect(generico).not.toEqual(ficus)
-    // La nubecita: celdas de copa sueltas en las dos primeras filas
-    expect(SPRITES.generico[16].slice(0, 3).join('')).toMatch(/C/)
+  it('el genérico se distingue del ficus por la silueta', () => {
+    expect(SPRITES.generico[16].join('\n')).not.toEqual(SPRITES.ficus[16].join('\n'))
+  })
+
+  it.each([16, 32] as LadoSprite[])(
+    'usa solo los tonos del follaje y la corteza, sin la paleta del GIF (%i)',
+    (lado) => {
+      for (const clave of claves) {
+        const letras = new Set(SPRITES[clave][lado].join(''))
+        for (const vieja of 'COMTB') expect(letras.has(vieja)).toBe(false)
+        // Todo sprite lleva el contorno de la copa, la corteza y el borde del tronco
+        for (const letra of 'KQR') expect(letras.has(letra)).toBe(true)
+      }
+    },
+  )
+
+  it.each([16, 32] as LadoSprite[])(
+    'el contorno rodea la copa: ninguna celda de tono toca el vacío (%i)',
+    (lado) => {
+      for (const clave of claves) {
+        const filas = SPRITES[clave][lado]
+        const copa = (x: number, y: number) => 'SELKA'.includes(filas[y]?.[x] ?? '.')
+        filas.forEach((fila, y) =>
+          [...fila].forEach((letra, x) => {
+            if (!'SEL'.includes(letra)) return
+            expect([copa(x + 1, y), copa(x - 1, y), copa(x, y + 1), copa(x, y - 1)]).not.toContain(
+              false,
+            )
+          }),
+        )
+      }
+    },
+  )
+
+  it('palma, huarango y molle llevan su rasgo de acento; ficus y genérico no', () => {
+    for (const lado of [16, 32] as LadoSprite[]) {
+      for (const clave of ['palma', 'huarango', 'molle'] as const) {
+        expect(SPRITES[clave][lado].join('')).toContain('A')
+      }
+      for (const clave of ['ficus', 'generico'] as const) {
+        expect(SPRITES[clave][lado].join('')).not.toContain('A')
+      }
+    }
+  })
+
+  it('cada especie tiene su verde propio en los tokens y en el CSS', () => {
+    for (const clave of ['palma', 'huarango', 'molle', 'ficus']) {
+      expect(marcaCss).toContain(`.sprite-arbol[data-especie='${clave}']`)
+      expect(follajeCss).toContain(`--follaje-${clave}-medio:`)
+    }
   })
 })
 

@@ -30,3 +30,4 @@ rocas metamórficas. Libres: ninguna de la lista original (se agotó con esquist
 | 12/10/2026 | FE-011 | arcosa | ORQ-CA | dunita |
 | 12/10/2026 | FE-016 | anfibolita | ORQ-CA | tefrita |
 | 04/12/2026 | FE-019 | esquisto | ORQ-RISC | — |
+| 04/12/2026 | FE-024 | granulita | ORQ-RISC | — |

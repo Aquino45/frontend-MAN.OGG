@@ -1,69 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { contraste, resolver, tokensDeTema } from '@/test/contraste'
 import colores from './tokens.css?raw'
 
-// Resuelve los tokens de color de tokens.css (hex, var() y color-mix en srgb) y calcula el
-// contraste WCAG 2.x entre pares de ellos, en el tema oscuro y en el claro.
-type Rgb = [number, number, number]
-
-function bloque(selector: string): Map<string, string> {
-  const mapa = new Map<string, string>()
-  const patron = new RegExp(`${selector.replace(/[[\]'.]/g, '\\$&')}\\s*\\{([\\s\\S]*?)\\n\\}`, 'g')
-  for (const [, cuerpo] of colores.matchAll(patron)) {
-    for (const [, nombre, valor] of cuerpo.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
-      mapa.set(nombre, valor.trim().replace(/\s+/g, ' '))
-    }
-  }
-  return mapa
-}
-
-const OSCURO = bloque(':root')
-const CLARO = new Map([...OSCURO, ...bloque(":root[data-tema='claro']")])
-
-function partirArgumentos(texto: string): string[] {
-  const partes: string[] = []
-  let profundidad = 0
-  let actual = ''
-  for (const caracter of texto) {
-    if (caracter === '(') profundidad++
-    if (caracter === ')') profundidad--
-    if (caracter === ',' && profundidad === 0) {
-      partes.push(actual.trim())
-      actual = ''
-    } else actual += caracter
-  }
-  partes.push(actual.trim())
-  return partes
-}
-
-function resolver(valor: string, tokens: Map<string, string>): Rgb {
-  const texto = valor.trim()
-  const referencia = texto.match(/^var\((--[\w-]+)\)$/)
-  if (referencia) return resolver(tokens.get(referencia[1]) ?? '', tokens)
-  const hex = texto.match(/^#([0-9a-f]{6})$/i)
-  if (hex) return [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)) as Rgb
-  const mezcla = texto.match(/^color-mix\(in srgb, (.*)\)$/)
-  if (mezcla) {
-    const [primero, segundo] = partirArgumentos(mezcla[1]).slice(0, 2)
-    const porcentaje = Number(primero.match(/(\d+(?:\.\d+)?)%\s*$/)?.[1]) / 100
-    const a = resolver(primero.replace(/\s*[\d.]+%\s*$/, ''), tokens)
-    const b = resolver(segundo, tokens)
-    return a.map((canal, i) => canal * porcentaje + b[i] * (1 - porcentaje)) as Rgb
-  }
-  throw new Error(`No se pudo resolver «${valor}»`)
-}
-
-function luminancia([r, g, b]: Rgb): number {
-  const lineal = (canal: number) => {
-    const c = canal / 255
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
-  return 0.2126 * lineal(r) + 0.7152 * lineal(g) + 0.0722 * lineal(b)
-}
-
-function contraste(tokens: Map<string, string>, texto: string, fondo: string): number {
-  const [a, b] = [texto, fondo].map((token) => luminancia(resolver(`var(${token})`, tokens)))
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
-}
+// Contraste WCAG 2.x entre pares de tokens de tokens.css, en el tema oscuro y en el claro.
+const OSCURO = tokensDeTema(colores, 'oscuro')
+const CLARO = tokensDeTema(colores, 'claro')
 
 // [texto, fondo, mínimo]: 4.5 para texto normal, 3 para texto grande y elementos gráficos
 const PARES_COMUNES: [string, string, number][] = [

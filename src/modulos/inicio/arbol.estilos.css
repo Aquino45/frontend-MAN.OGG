@@ -3,8 +3,6 @@
    primer cuadro. */
 
 .arbol-animado {
-  /* El relleno del tronco: un paso más claro que el fondo en oscuro; en claro, el tronco de la paleta */
-  --arbol-tronco: var(--sombra-violeta);
   display: flex;
   justify-content: center;
   inline-size: 100%;
@@ -16,36 +14,56 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-:root[data-tema='claro'] .arbol-animado {
-  --arbol-tronco: var(--tronco-noche);
-}
-
 /* Cada celda mide un número entero de píxeles (--arbol-celda): sin celdas a medias ni líneas finas */
 .arbol-animado__svg {
   display: block;
-  inline-size: calc(var(--arbol-celda) * 40);
+  inline-size: calc(var(--arbol-celda) * 48);
   block-size: auto;
   max-inline-size: 100%;
   overflow: visible;
   shape-rendering: crispEdges;
 }
 
-.arbol-animado__capa--carmin {
-  fill: var(--copa-carmin);
+/* Follaje y corteza (tokens en follaje.tokens.css). El contorno es lo único que toca el fondo. */
+.arbol-animado__capa--suelo {
+  fill: var(--corteza-sombra);
+  opacity: 0.5;
 }
 
-.arbol-animado__capa--oscuro {
-  fill: var(--copa-magenta-oscuro);
-}
-
-/* Brillos y borde del tronco: el borde de 1 celda evita que el tronco se pierda sobre el fondo */
-.arbol-animado__capa--magenta,
 .arbol-animado__capa--borde {
-  fill: var(--copa-magenta);
+  fill: var(--corteza-borde);
 }
 
-.arbol-animado__capa--tronco {
-  fill: var(--arbol-tronco);
+.arbol-animado__capa--corteza {
+  fill: var(--corteza);
+}
+
+.arbol-animado__capa--corteza-luz {
+  fill: var(--corteza-luz);
+}
+
+.arbol-animado__capa--corteza-sombra {
+  fill: var(--corteza-sombra);
+}
+
+.arbol-animado__capa--sombra {
+  fill: var(--follaje-sombra);
+}
+
+.arbol-animado__capa--medio {
+  fill: var(--follaje-medio);
+}
+
+.arbol-animado__capa--hoja {
+  fill: var(--follaje-hoja);
+}
+
+.arbol-animado__capa--luz {
+  fill: var(--follaje-luz);
+}
+
+.arbol-animado__capa--contorno {
+  fill: var(--follaje-contorno);
 }
 
 /* Los cuadros del reposo solo se ven cuando la animación los enciende */

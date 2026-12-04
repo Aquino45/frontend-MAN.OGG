@@ -1,0 +1,50 @@
+/* Follaje y corteza del árbol de la portada y de los sprites por especie. Es el segundo archivo de
+   colores del sitio (tokens.css superó las 300 líneas): scripts/verificar-colores.mjs lo permite.
+   Contrastes en src/styles/contraste.arbol.test.ts. El contorno de 1 celda es lo único que toca el
+   fondo: ≥ 3:1 en los 2 temas; los tonos de adentro solo se distinguen de su vecino. */
+:root {
+  --follaje-sombra: #1b6b35;
+  --follaje-medio: #3fa34d;
+  --follaje-hoja: #7ed957;
+  --follaje-luz: #cdf5a0;
+  --follaje-contorno: var(--follaje-hoja);
+  --corteza-sombra: #5c3a1e;
+  --corteza: #8b5a2b;
+  --corteza-luz: #b9824a;
+  --corteza-borde: #d9a76d;
+
+  /* Especies: palma (verde azulado), huarango (oliva), molle (verde claro), ficus (verde bosque) */
+  --follaje-palma-sombra: #0f5c52;
+  --follaje-palma-medio: #1f9a83;
+  --follaje-palma-hoja: #5fd3b8;
+  --follaje-palma-luz: #b5f2e2;
+  --follaje-palma-contorno: var(--follaje-palma-hoja);
+  --follaje-palma-acento: var(--upeu-ambar);
+  --follaje-huarango-sombra: #4b5e12;
+  --follaje-huarango-medio: #7c9a1e;
+  --follaje-huarango-hoja: #b5d048;
+  --follaje-huarango-luz: #e3f0a8;
+  --follaje-huarango-contorno: var(--follaje-huarango-hoja);
+  --follaje-huarango-acento: var(--upeu-amarillo);
+  --follaje-molle-sombra: #24692f;
+  --follaje-molle-medio: #4a9d3a;
+  --follaje-molle-hoja: #8fdc62;
+  --follaje-molle-luz: #dcfab8;
+  --follaje-molle-contorno: var(--follaje-molle-hoja);
+  --follaje-molle-acento: var(--upeu-ambar);
+  --follaje-ficus-sombra: #0f4a28;
+  --follaje-ficus-medio: #1f7a3a;
+  --follaje-ficus-hoja: #4fae5c;
+  --follaje-ficus-luz: #98dc9e;
+  --follaje-ficus-contorno: var(--follaje-ficus-hoja);
+}
+
+/* Tema claro: contornos oscuros (los verdes claros no llegan a 3:1 sobre el fondo claro) */
+:root[data-tema='claro'] {
+  --follaje-contorno: #14532d;
+  --corteza-borde: #3b2412;
+  --follaje-palma-contorno: #0a4039;
+  --follaje-huarango-contorno: #36450b;
+  --follaje-molle-contorno: #1c5a27;
+  --follaje-ficus-contorno: #0b3a1c;
+}
