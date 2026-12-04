@@ -108,7 +108,7 @@
   inset: -6% 6% 8%;
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--copa-magenta-oscuro) 42%, transparent),
+    color-mix(in srgb, var(--color-realce-2) 42%, transparent),
     transparent
   );
 }

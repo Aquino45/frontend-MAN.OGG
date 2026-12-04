@@ -84,7 +84,7 @@ describe('escenario del árbol de la portada', () => {
 
   it('el árbol tiene un halo y una sombra de suelo hechos con tokens', () => {
     expect(halo).toMatch(/radial-gradient/)
-    expect(halo).toMatch(/var\(--copa-magenta-oscuro\)/)
+    expect(halo).toMatch(/var\(--color-realce-2\)/)
     expect(suelo).toMatch(/radial-gradient/)
     expect(suelo).toMatch(/var\(--color-sombra\)/)
     expect(halo + suelo).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)

@@ -10,13 +10,13 @@
 
 .mini-campo,
 .mini-punto {
-  fill: var(--copa-carmin);
+  fill: var(--color-realce);
 }
 
 .mini-ejemplo,
 .mini-punto-ejemplo {
-  fill: color-mix(in srgb, var(--copa-carmin) 18%, transparent);
-  stroke: var(--copa-carmin);
+  fill: color-mix(in srgb, var(--color-realce) 18%, transparent);
+  stroke: var(--color-realce);
   stroke-width: 1;
   stroke-dasharray: 2 2;
 }
@@ -33,7 +33,7 @@
 
 .mini-resalte {
   fill: var(--punto-destacado);
-  stroke: var(--tronco-noche);
+  stroke: var(--upeu-azul);
 }
 
 .mini-eje {
@@ -45,7 +45,7 @@
 }
 
 .mini-nativa {
-  fill: var(--copa-carmin);
+  fill: var(--color-realce);
 }
 
 .mini-exotica {

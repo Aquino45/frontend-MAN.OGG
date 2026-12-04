@@ -3,26 +3,26 @@
    que cambia entra con un fundido de --duracion-filtro (entre 200 y 300 ms); «reducir movimiento»
    y el teclado lo apagan (ver base.estilos.css). Campo = relleno liso; ejemplo = borde punteado. */
 
-/* Paleta de series (especies): carmín, punto destacado, magenta oscuro, magenta y texto tenue.
+/* Paleta de series (especies): los tokens --serie-0 a --serie-4, que siguen al tema.
    El color nunca va solo: cada serie se nombra en su leyenda. */
 .tablero [data-serie='0'] {
-  --serie: var(--copa-carmin);
+  --serie: var(--serie-0);
 }
 
 .tablero [data-serie='1'] {
-  --serie: var(--punto-destacado);
+  --serie: var(--serie-1);
 }
 
 .tablero [data-serie='2'] {
-  --serie: var(--copa-magenta-oscuro);
+  --serie: var(--serie-2);
 }
 
 .tablero [data-serie='3'] {
-  --serie: var(--copa-magenta);
+  --serie: var(--serie-3);
 }
 
 .tablero [data-serie='4'] {
-  --serie: var(--color-texto-tenue);
+  --serie: var(--serie-4);
 }
 
 /* ---------- Filtros ---------- */
@@ -92,7 +92,7 @@
 }
 
 .tablero-segmento button[aria-pressed='true'] {
-  background: var(--copa-magenta-oscuro);
+  background: var(--color-realce-2);
   color: var(--blanco);
   font-weight: 700;
 }
@@ -171,7 +171,7 @@
 .tablero-sello {
   padding: 0.125rem var(--espacio-2);
   border-radius: var(--radio-chip);
-  background: var(--copa-magenta-oscuro);
+  background: var(--color-realce-2);
   color: var(--blanco);
   letter-spacing: 0.06em;
 }

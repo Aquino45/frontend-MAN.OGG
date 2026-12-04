@@ -107,7 +107,7 @@
 }
 
 .tablero-leyenda__muestra[data-nativa='si'] {
-  background: var(--copa-carmin);
+  background: var(--color-realce);
 }
 
 .tablero-leyenda__muestra[data-nativa='no'] {
@@ -171,7 +171,7 @@
 }
 
 .tablero-media__valor {
-  stroke: var(--copa-carmin);
+  stroke: var(--color-realce);
 }
 
 .tablero-media__titulo {

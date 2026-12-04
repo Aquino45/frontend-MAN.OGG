@@ -42,7 +42,7 @@
 .indicador-altura__relleno {
   block-size: 100%;
   border-radius: inherit;
-  background: var(--copa-carmin);
+  background: var(--color-realce);
 }
 
 .indicador-copa {
@@ -65,12 +65,12 @@
 }
 
 .indicador-copa__elipse {
-  fill: var(--copa-magenta);
+  fill: var(--color-realce-3);
 }
 
 .indicador-copa__cero {
   fill: none;
-  stroke: var(--copa-carmin);
+  stroke: var(--color-realce);
   stroke-width: 3;
   stroke-dasharray: 3 3;
 }

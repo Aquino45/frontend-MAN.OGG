@@ -95,12 +95,10 @@ describe('HorizontePixel', () => {
 })
 
 describe('estilos del horizonte', () => {
-  it('el fondo es el de la sección que sigue y la sombra es magenta oscuro, ambos por token', () => {
+  it('el fondo es el de la sección que sigue y la sombra es el celeste hondo, ambos por token', () => {
     expect(motivosCss).toMatch(/\.horizonte-pixel__cielo\s*\{\s*fill:\s*var\(--horizonte-desde\)/)
     expect(motivosCss).toMatch(/\.horizonte-pixel__fondo\s*\{\s*fill:\s*var\(--horizonte-fondo\)/)
-    expect(motivosCss).toMatch(
-      /\.horizonte-pixel__sombra\s*\{\s*fill:\s*var\(--copa-magenta-oscuro\)/,
-    )
+    expect(motivosCss).toMatch(/\.horizonte-pixel__sombra\s*\{\s*fill:\s*var\(--color-realce-2\)/)
     expect(motivosCss).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)
     expect(motivosCss).not.toContain('--fuente-pixel')
   })

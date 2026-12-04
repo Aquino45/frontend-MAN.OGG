@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import colores from '@/styles/tokens.css?raw'
 import movimientoTokens from '@/styles/movimiento.tokens.css?raw'
 import barrasCss from './barras.estilos.css?raw'
 import donasCss from './donas.estilos.css?raw'
@@ -69,15 +70,10 @@ describe('estilos del tablero', () => {
     expect(sinMedia).not.toMatch(/:hover/)
   })
 
-  it('la paleta de series sale solo de tokens: carmín, destacado, magenta oscuro, magenta y tenue', () => {
-    for (const token of [
-      '--copa-carmin',
-      '--punto-destacado',
-      '--copa-magenta-oscuro',
-      '--copa-magenta',
-      '--color-texto-tenue',
-    ]) {
-      expect(tableroCss).toContain(`var(${token})`)
+  it('la paleta de series sale solo de tokens: los 5 tokens --serie-N', () => {
+    for (const indice of [0, 1, 2, 3, 4]) {
+      expect(tableroCss).toContain(`var(--serie-${indice})`)
+      expect(colores).toMatch(new RegExp(`--serie-${indice}:`))
     }
     for (const indice of [0, 1, 2, 3, 4]) expect(tableroCss).toContain(`data-serie='${indice}'`)
   })

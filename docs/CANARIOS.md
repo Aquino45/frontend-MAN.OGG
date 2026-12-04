@@ -9,7 +9,7 @@ Registro de canarios de este repo. La política completa vive en el contexto del
 - Informe sin canario o con otra palabra: se rechaza y se relanza con contexto fresco.
 
 ## Familia de este repo
-rocas metamórficas. Libres: gneis, esquisto, filita, anfibolita, milonita, corneana.
+rocas metamórficas. Libres: ninguna de la lista original (se agotó con esquisto; pedir palabras nuevas al director).
 
 ## Registro
 | Fecha | Ticket | Palabra | Rol | Sesión |
@@ -29,3 +29,4 @@ rocas metamórficas. Libres: gneis, esquisto, filita, anfibolita, milonita, corn
 | 12/10/2026 | FE-014 | limonita | ORQ-CA | basanita |
 | 12/10/2026 | FE-011 | arcosa | ORQ-CA | dunita |
 | 12/10/2026 | FE-016 | anfibolita | ORQ-CA | tefrita |
+| 04/12/2026 | FE-019 | esquisto | ORQ-RISC | — |

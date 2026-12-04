@@ -55,7 +55,7 @@ const TOKENS_DE_LA_CARTILLA = [
 
 describe('reparto de los tokens en archivos', () => {
   it('colores y alias van en tokens.css; escala y movimiento no llevan colores literales', () => {
-    expect(colores).toContain('--copa-carmin:')
+    expect(colores).toContain('--upeu-azul:')
     for (const hoja of [escala, movimiento]) {
       expect(hoja).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)
     }
@@ -199,7 +199,7 @@ describe('tokens.css', () => {
     }
   })
 
-  it('el relleno resaltado del mapa es magenta oscuro, no el carmín', () => {
-    expect(tokensCss).toMatch(/--mapa-relleno-resaltado:\s*var\(--copa-magenta-oscuro\)/)
+  it('el relleno resaltado del mapa es el celeste hondo, no la paleta del GIF', () => {
+    expect(tokensCss).toMatch(/--mapa-relleno-resaltado:\s*var\(--celeste-hondo\)/)
   })
 })

@@ -40,7 +40,7 @@ function textoDeValor(valor: number | null, metrica: MetricaMapa): string {
 }
 
 const rellenoDe = (fuerza: number) =>
-  `color-mix(in srgb, var(--copa-carmin) ${Math.round(fuerza * PORCENTAJE)}%, var(--color-superficie))`
+  `color-mix(in srgb, var(--color-realce) ${Math.round(fuerza * PORCENTAJE)}%, var(--color-superficie))`
 
 const fuerzaDe = (intensidadDe: number) =>
   INTENSIDAD_MINIMA_MAPA + (1 - INTENSIDAD_MINIMA_MAPA) * intensidadDe

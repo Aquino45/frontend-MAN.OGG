@@ -30,8 +30,8 @@
   padding: var(--espacio-2) var(--espacio-3);
   border-start-start-radius: var(--radio-tarjeta);
   border-start-end-radius: var(--radio-tarjeta);
-  background: var(--copa-magenta-oscuro);
-  color: var(--texto-lectura);
+  background: var(--color-realce-2);
+  color: var(--color-texto-sobre-realce);
   font-family: var(--fuente-etiqueta);
   font-weight: var(--etiqueta-peso);
   text-transform: uppercase;
