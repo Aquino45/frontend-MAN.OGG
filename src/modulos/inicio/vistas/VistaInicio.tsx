@@ -9,7 +9,7 @@ import { CifrasCenso } from '../componentes/CifrasCenso'
 import { FranjaSectores } from '../componentes/FranjaSectores'
 import { Portada } from '../componentes/Portada'
 import { calcularCifras, conteoPorSector } from '../lib/cifras'
-import { especiesPorZona } from '../lib/especiesPorZona'
+import { especiesPorZona } from '@/compartido/especiesPorZona'
 
 // Página de Inicio: portada, cifras del censo, mapa de sectores y especies principales por zona.
 // Cada bloque maneja su propio estado de carga y de error.

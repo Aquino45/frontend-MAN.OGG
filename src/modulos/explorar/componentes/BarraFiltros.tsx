@@ -1,4 +1,4 @@
-// Buscador y filtros de la lista de árboles: controles nativos con etiqueta visible.
+// Buscador y filtros de la lista de especies: controles nativos con etiqueta visible.
 import { useId } from 'react'
 import { ORIGENES_DATO, TEXTOS_EXPLORAR } from '@/config/constantes'
 import type { FiltrosExplorar, OrigenDato } from '../lib/filtros'
@@ -15,8 +15,6 @@ interface PropsBarraFiltros {
   onBuscar: (texto: string) => void
   // Sectores según la API
   sectores: readonly OpcionSector[]
-  // Valores de estado general que traen los árboles
-  estados: readonly string[]
   onCambiar: (cambios: Partial<FiltrosExplorar>) => void
 }
 
@@ -25,16 +23,9 @@ export function BarraFiltros({
   busqueda,
   onBuscar,
   sectores,
-  estados,
   onCambiar,
 }: PropsBarraFiltros) {
   const id = useId()
-  // Un estado que viene en la URL y ya no existe entre los árboles igual se ve en el selector
-  const opcionesDeEstado =
-    filtros.estadoGeneral !== null && !estados.includes(filtros.estadoGeneral)
-      ? [...estados, filtros.estadoGeneral]
-      : estados
-
   // Un sector que viene en la URL y no existe en la API igual se ve en el selector
   const opcionesDeSector =
     filtros.sectorId !== null && !sectores.some((sector) => sector.id === filtros.sectorId)
@@ -89,26 +80,6 @@ export function BarraFiltros({
         </select>
       </div>
       <div className="explorar-campo">
-        <label className="explorar-campo__etiqueta" htmlFor={`${id}-estado`}>
-          {TEXTOS_EXPLORAR.estado}
-        </label>
-        <select
-          id={`${id}-estado`}
-          className="explorar-control"
-          value={filtros.estadoGeneral ?? ''}
-          onChange={(evento) =>
-            onCambiar({ estadoGeneral: evento.target.value === '' ? null : evento.target.value })
-          }
-        >
-          <option value="">{TEXTOS_EXPLORAR.todosEstados}</option>
-          {opcionesDeEstado.map((estado) => (
-            <option key={estado} value={estado}>
-              {estado}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className="explorar-campo">
         <label className="explorar-campo__etiqueta" htmlFor={`${id}-origen`}>
           {TEXTOS_EXPLORAR.origen}
         </label>
@@ -127,16 +98,6 @@ export function BarraFiltros({
           <option value={ORIGENES_DATO.ejemplo}>{TEXTOS_EXPLORAR.origenEjemplo}</option>
         </select>
       </div>
-      <label className="explorar-casilla" htmlFor={`${id}-destacados`}>
-        <input
-          id={`${id}-destacados`}
-          className="explorar-casilla__control"
-          type="checkbox"
-          checked={filtros.soloDestacados}
-          onChange={(evento) => onCambiar({ soloDestacados: evento.target.checked })}
-        />
-        {TEXTOS_EXPLORAR.soloDestacados}
-      </label>
     </form>
   )
 }

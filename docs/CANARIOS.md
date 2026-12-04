@@ -32,3 +32,4 @@ rocas metamórficas. Libres: ninguna de la lista original (se agotó con esquist
 | 04/12/2026 | FE-019 | esquisto | ORQ-RISC | — |
 | 04/12/2026 | FE-024 | granulita | ORQ-RISC | — |
 | 04/12/2026 | FE-023 | esteatita | ORQ-RISC | — |
+| 04/12/2026 | FE-025 | skarn | ORQ-RISC | — |

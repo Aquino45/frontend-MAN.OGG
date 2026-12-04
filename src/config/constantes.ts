@@ -489,7 +489,7 @@ export const MARCA_HISTORIAL = 'censoArboreoEntrada'
 export const RUTAS = {
   inicio: '/',
   mapa: '/mapa',
-  arboles: '/arboles',
+  especies: '/especies',
   cifras: '/cifras',
 } as const
 
@@ -501,7 +501,7 @@ export const TEXTOS_ARMAZON = {
   navegacionPrincipal: 'Principal',
   inicio: 'Inicio',
   mapa: 'Mapa',
-  arboles: 'Árboles',
+  especies: 'Especies',
   cifras: 'Cifras',
   menu: 'Menú',
   creditoContorno: 'Contorno del campus © colaboradores de OpenStreetMap',
@@ -528,43 +528,43 @@ export const PLANTILLAS_NOTA_DATOS = {
 export const ENLACES_NAVEGACION = [
   { ruta: RUTAS.inicio, texto: TEXTOS_ARMAZON.inicio, exacta: true },
   { ruta: RUTAS.mapa, texto: TEXTOS_ARMAZON.mapa, exacta: false },
-  { ruta: RUTAS.arboles, texto: TEXTOS_ARMAZON.arboles, exacta: false },
+  { ruta: RUTAS.especies, texto: TEXTOS_ARMAZON.especies, exacta: false },
   { ruta: RUTAS.cifras, texto: TEXTOS_ARMAZON.cifras, exacta: false },
 ] as const
 
-// ---------- EXPLORAR ÁRBOLES Y CIFRAS DEL CENSO ----------
+// ---------- ESPECIES Y CIFRAS DEL CENSO ----------
 
-// TEXTOS DE LAS PÁGINAS DE EXPLORAR Y DE CIFRAS (mientras llegan sus vistas completas)
+// RUTA ANTERIOR DE LA PÁGINA DE ESPECIES (antes «Árboles»): redirige a RUTAS.especies
+export const RUTA_ARBOLES_ANTERIOR = '/arboles'
+
+// TEXTOS DE LA PÁGINA DE ESPECIES (una tarjeta por especie, sector y origen del dato)
 export const TEXTOS_EXPLORAR = {
-  titulo: 'Explorar árboles',
-  ariaFiltros: 'Buscar y filtrar árboles',
+  titulo: 'Especies',
+  ariaFiltros: 'Buscar y filtrar especies',
   buscar: 'Buscar',
-  ayudaBuscar: 'Código, nombre común o nombre científico',
+  ayudaBuscar: 'Nombre común o nombre científico',
   sector: 'Sector',
   todosSectores: 'Todos los sectores',
   sectorDesconocido: 'Sector {id}',
-  estado: 'Estado general',
-  todosEstados: 'Todos los estados',
   origen: 'Origen del dato',
   todosOrigenes: 'Todos los orígenes',
   origenCampo: 'Datos de campo',
   origenEjemplo: 'Datos de ejemplo',
-  soloDestacados: 'Solo destacados',
   resultados: 'Resultados',
-  arbolSingular: 'árbol',
-  arbolPlural: 'árboles',
-  cargando: 'Cargando los árboles…',
-  error: 'No pudimos cargar los árboles.',
-  sinResultados: 'Ningún árbol coincide con la búsqueda y los filtros.',
-  sinArboles: 'Aún no hay árboles registrados.',
+  especieSingular: 'especie',
+  especiePlural: 'especies',
+  ejemplar: 'ejemplar',
+  ejemplares: 'ejemplares',
+  cargando: 'Cargando las especies…',
+  error: 'No pudimos cargar las especies.',
+  sinResultados: 'Ninguna especie coincide con la búsqueda y los filtros.',
+  sinEspecies: 'Aún no hay especies registradas.',
 } as const
 
-// NOMBRES DE LOS PARÁMETROS DE LA URL DE EXPLORAR (?q=…&sector=…&estado=…&destacados=1&origen=…)
+// NOMBRES DE LOS PARÁMETROS DE LA URL DE ESPECIES (?q=…&sector=…&origen=…)
 export const PARAMETROS_EXPLORAR = {
   busqueda: 'q',
   sector: 'sector',
-  estado: 'estado',
-  destacados: 'destacados',
   origen: 'origen',
 } as const
 
@@ -576,9 +576,6 @@ export const DEBOUNCE_BUSQUEDA_MS = 200
 
 // TIEMPO, EN ms, QUE VALE LO YA PEDIDO DE SECTORES Y ÁRBOLES DEL CAMPUS ANTES DE VOLVER A PEDIRLO
 export const TIEMPO_VIDA_CACHE_CAMPUS_MS = 5 * 60 * 1000
-
-// VALOR DEL PARÁMETRO «destacados» CUANDO EL FILTRO ESTÁ ACTIVO
-export const VALOR_FILTRO_ACTIVO = '1'
 
 export const TEXTOS_CIFRAS = {
   titulo: 'Cifras del censo',

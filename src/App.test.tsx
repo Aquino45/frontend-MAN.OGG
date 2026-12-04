@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   NOMBRE_PRODUCTO,
   RUTAS,
+  RUTA_ARBOLES_ANTERIOR,
   TEXTOS_ARMAZON,
   TEXTOS_CIFRAS,
   TEXTOS_EXPLORAR,
@@ -20,7 +21,7 @@ function abrir(url: string, aleatorioEntrada: () => number = SIEMPRE_ESTANDAR) {
   return render(<App aleatorioEntrada={aleatorioEntrada} />)
 }
 
-// Mapa, Árboles y Cifras son chunks aparte: la primera vez tardan en llegar
+// Mapa, Especies y Cifras son chunks aparte: la primera vez tardan en llegar
 configure({ asyncUtilTimeout: 8000 })
 
 describe('App: rutas', () => {
@@ -111,7 +112,7 @@ describe('App: rutas', () => {
   })
 
   it.each([
-    [RUTAS.arboles, TEXTOS_ARMAZON.arboles, TEXTOS_EXPLORAR.titulo],
+    [RUTAS.especies, TEXTOS_ARMAZON.especies, TEXTOS_EXPLORAR.titulo],
     [RUTAS.cifras, TEXTOS_ARMAZON.cifras, TEXTOS_CIFRAS.titulo],
   ])(
     '«%s» muestra su página, un solo h1 y «%s» activo, sin entrada',
@@ -130,11 +131,20 @@ describe('App: rutas', () => {
     },
   )
 
-  it('desde Inicio, «Árboles» y «Cifras» de la navegación llevan a sus rutas', async () => {
+  it('la ruta anterior /arboles redirige a /especies y conserva solo los filtros que siguen existiendo', async () => {
+    abrir(`${RUTA_ARBOLES_ANTERIOR}?q=molle&estado=Regular&destacados=1&sector=1`)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: TEXTOS_EXPLORAR.titulo }),
+    ).toBeInTheDocument()
+    expect(window.location.pathname).toBe(RUTAS.especies)
+    expect(window.location.search).toBe('?q=molle&sector=1')
+  })
+
+  it('desde Inicio, «Especies» y «Cifras» de la navegación llevan a sus rutas', async () => {
     abrir('/')
     const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
-    fireEvent.click(within(navegacion).getByRole('link', { name: TEXTOS_ARMAZON.arboles }))
-    expect(window.location.pathname).toBe(RUTAS.arboles)
+    fireEvent.click(within(navegacion).getByRole('link', { name: TEXTOS_ARMAZON.especies }))
+    expect(window.location.pathname).toBe(RUTAS.especies)
     expect(
       await screen.findByRole('heading', { level: 1, name: TEXTOS_EXPLORAR.titulo }),
     ).toBeInTheDocument()

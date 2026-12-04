@@ -1,9 +1,10 @@
-// Página «Árboles»: todos los árboles del campus con buscador y filtros guardados en la URL.
+// Página «Especies»: una tarjeta por especie y sector, con buscador y filtros guardados en la URL.
 import '../estilos.css'
 import { useDeferredValue, useMemo, type CSSProperties } from 'react'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
+import { especiesPorZona } from '@/compartido/especiesPorZona'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import {
@@ -13,11 +14,12 @@ import {
   TEXTOS_EXPLORAR,
 } from '@/config/constantes'
 import { BarraFiltros } from '../componentes/BarraFiltros'
-import { FilaArbol } from '../componentes/FilaArbol'
+import { TarjetaEspecie } from '../componentes/TarjetaEspecie'
 import { useBusquedaLocal } from '../hooks/useBusquedaLocal'
 import { useEntradaEscalonada } from '../hooks/useEntradaEscalonada'
 import { useFiltrosEnUrl } from '../hooks/useFiltrosEnUrl'
-import { filtrarArboles, hayFiltros, opcionesDeEstado, ordenarArboles } from '../lib/filtros'
+import { especiesDeSector, filtrarEspecies } from '../lib/especiesDeSector'
+import { hayFiltros } from '../lib/filtros'
 
 const FORMATO_ENTERO = new Intl.NumberFormat(REGION_INTERFAZ, { maximumFractionDigits: 0 })
 // Filas del esqueleto mientras carga la lista (solo la forma, sin datos)
@@ -36,28 +38,25 @@ export function VistaExplorar() {
   const busqueda = useBusquedaLocal(filtros.busqueda, (texto) => cambiar({ busqueda: texto }, true))
   const filtrosDiferidos = useDeferredValue(filtros)
 
-  const resumenes = useMemo(
+  const especies = useMemo(
     () =>
-      arboles.estado === 'listo' ? arboles.arboles.map((feature) => feature.properties) : null,
-    [arboles],
+      sectoresListos && arboles.estado === 'listo'
+        ? especiesDeSector(especiesPorZona(arboles.arboles, sectoresListos))
+        : null,
+    [sectoresListos, arboles],
   )
   const opcionesSector = useMemo(
     () => (sectoresListos ?? []).map((s) => ({ id: s.properties.id, nombre: s.properties.nombre })),
     [sectoresListos],
   )
-  const nombresDeSector = useMemo(
-    () => new Map(opcionesSector.map((sector) => [sector.id, sector.nombre])),
-    [opcionesSector],
-  )
-  const estados = useMemo(() => opcionesDeEstado(resumenes ?? []), [resumenes])
   const visibles = useMemo(
-    () => (resumenes ? ordenarArboles(filtrarArboles(resumenes, filtrosDiferidos)) : []),
-    [resumenes, filtrosDiferidos],
+    () => (especies ? filtrarEspecies(especies, filtrosDiferidos) : []),
+    [especies, filtrosDiferidos],
   )
 
   const hayError = sectores.estado === 'error' || arboles.estado === 'error'
   const reintentar = sectores.estado === 'error' ? sectores.reintentar : arboles.reintentar
-  const listo = resumenes !== null
+  const listo = especies !== null
   // Solo la primera vez que se ve la lista las filas entran una tras otra
   const entrando = useEntradaEscalonada(visibles.length > 0)
 
@@ -75,28 +74,26 @@ export function VistaExplorar() {
             busqueda={busqueda.texto}
             onBuscar={busqueda.cambiar}
             sectores={opcionesSector}
-            estados={estados}
             onCambiar={cambiar}
           />
           <h2 className="solo-lectores">{TEXTOS_EXPLORAR.resultados}</h2>
           <p className="explorar__contador" aria-live="polite">
             {FORMATO_ENTERO.format(visibles.length)}{' '}
-            {visibles.length === 1 ? TEXTOS_EXPLORAR.arbolSingular : TEXTOS_EXPLORAR.arbolPlural}
+            {visibles.length === 1
+              ? TEXTOS_EXPLORAR.especieSingular
+              : TEXTOS_EXPLORAR.especiePlural}
           </p>
           {visibles.length > 0 ? (
             <ul className="explorar__lista" role="list">
-              {visibles.map((arbol, indice) => (
+              {visibles.map((especie, indice) => (
                 <li
-                  key={arbol.uid}
+                  key={especie.id}
                   className={`explorar__item${entrando ? ' explorar__item--entra' : ''}`}
                   style={
                     { '--indice': Math.min(indice, EXPLORAR_PASOS_ESCALONADO) } as CSSProperties
                   }
                 >
-                  <FilaArbol
-                    arbol={arbol}
-                    nombreSector={nombresDeSector.get(arbol.sector) ?? null}
-                  />
+                  <TarjetaEspecie especie={especie} />
                 </li>
               ))}
             </ul>
@@ -106,7 +103,7 @@ export function VistaExplorar() {
               accion={{ texto: TEXTOS_ESTADOS.limpiarFiltros, alPulsar: limpiar }}
             />
           ) : (
-            <EstadoVacio mensaje={TEXTOS_EXPLORAR.sinArboles} />
+            <EstadoVacio mensaje={TEXTOS_EXPLORAR.sinEspecies} />
           )}
         </>
       )}

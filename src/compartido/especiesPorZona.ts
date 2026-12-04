@@ -1,4 +1,5 @@
-// Especies principales de cada zona (sector) para Inicio: salen de los árboles que trae la API.
+// Especies de cada zona (sector), con las principales primero: salen de los árboles que trae la API.
+// Lo usan Inicio (con tope) y la página de Especies (sin tope).
 // Función pura: no pide datos. La información es por especie y zona: no lleva códigos de árbol.
 // Los de campo y los de ejemplo van en grupos separados, cada uno con su propio tope.
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
@@ -52,7 +53,7 @@ function principales(
 export function especiesPorZona(
   arboles: readonly ArbolFeature[],
   sectores: readonly SectorFeature[],
-  maximo: number,
+  maximo = Number.POSITIVE_INFINITY,
 ): ZonaConEspecies[] {
   return sectores
     .map((sector) => {

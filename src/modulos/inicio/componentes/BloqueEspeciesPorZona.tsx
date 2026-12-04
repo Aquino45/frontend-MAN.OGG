@@ -13,7 +13,7 @@ import {
   RUTAS,
   TEXTOS_INICIO,
 } from '@/config/constantes'
-import type { EspeciePrincipal, ZonaConEspecies } from '../lib/especiesPorZona'
+import type { EspeciePrincipal, ZonaConEspecies } from '@/compartido/especiesPorZona'
 
 interface PropsBloqueEspeciesPorZona {
   estado: 'cargando' | 'listo' | 'error'

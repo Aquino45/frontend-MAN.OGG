@@ -78,6 +78,19 @@ describe('especiesPorZona', () => {
     ])
   })
 
+  it('sin tope devuelve todas las especies de la zona', () => {
+    const [zona] = especiesPorZona(
+      [
+        arbol('A1', 1, 'Ficus', 'Ficus benjamina'),
+        arbol('A2', 1, 'Molle', 'Schinus molle'),
+        arbol('A3', 1, 'Huarango', 'Neltuma pallida'),
+        arbol('A4', 1, 'Eucalipto', 'Eucalyptus globulus'),
+      ],
+      sectores,
+    )
+    expect(zona.deCampo).toHaveLength(4)
+  })
+
   it('separa los de campo de los de ejemplo, cada grupo con su propio tope', () => {
     const [zona] = especiesPorZona(
       [

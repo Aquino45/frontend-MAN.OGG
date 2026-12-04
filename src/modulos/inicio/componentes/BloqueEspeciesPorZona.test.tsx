@@ -9,7 +9,7 @@ import {
   TEXTOS_ESTADOS,
   TEXTOS_INICIO,
 } from '@/config/constantes'
-import type { ZonaConEspecies } from '../lib/especiesPorZona'
+import type { ZonaConEspecies } from '@/compartido/especiesPorZona'
 import { BloqueEspeciesPorZona } from './BloqueEspeciesPorZona'
 
 const ZONAS: ZonaConEspecies[] = [
