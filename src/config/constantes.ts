@@ -682,7 +682,7 @@ export const TEXTOS_INICIO = {
   frasePortada:
     'Recorre el campus por sectores, entra a cualquier árbol y abre su cartilla: especie, altura, diámetro, estado y foto.',
   explorarMapa: 'Explorar el mapa',
-  verDestacados: 'Ver destacados',
+  verEspecies: 'Ver especies por zona',
   tituloFranja: 'El campus, árbol por árbol.',
   fraseFranja:
     'Elige un sector en el mapa para ver sus árboles. Cada punto abre una cartilla con su especie, sus medidas y su estado.',
@@ -693,14 +693,16 @@ export const TEXTOS_INICIO = {
   sinArbolesAun: 'Sin árboles aún',
   cargandoSectores: 'Cargando los sectores…',
   errorSectores: 'No pudimos cargar los sectores.',
-  tituloDestacados: 'Árboles destacados',
-  cargandoDestacados: 'Cargando los árboles destacados…',
-  errorDestacados: 'No pudimos cargar los árboles destacados.',
-  sinDestacados: 'Aún no hay árboles destacados.',
-  destacados: {
-    dap: 'DAP',
-    altura: 'Altura',
-    cargandoMedidas: 'Cargando medidas…',
+  tituloEspecies: 'Especies principales por zona',
+  cargandoEspecies: 'Cargando las especies de cada zona…',
+  errorEspecies: 'No pudimos cargar las especies de las zonas.',
+  sinEspecies: 'Aún no hay especies identificadas.',
+  especies: {
+    deCampo: 'Datos de campo',
+    deEjemplo: 'Datos de ejemplo',
+    ejemplar: 'ejemplar',
+    ejemplares: 'ejemplares',
+    verSector: 'Ver en el mapa',
   },
   tituloCifras: 'El censo hoy',
   cargandoCifras: 'Cargando las cifras del censo…',
@@ -716,11 +718,11 @@ export const TEXTOS_INICIO = {
   },
 } as const
 
-// CUÁNTAS TARJETAS DE ÁRBOLES DESTACADOS MUESTRA INICIO (como máximo)
-export const CANTIDAD_DESTACADOS_INICIO = 6
+// CUÁNTAS ESPECIES PRINCIPALES MUESTRA INICIO POR ZONA (como máximo, en cada grupo: campo y ejemplo)
+export const ESPECIES_PRINCIPALES_POR_ZONA = 3
 
-// ID DEL TÍTULO DEL BLOQUE DE DESTACADOS (a él apunta «Ver destacados» de la portada)
-export const ID_TITULO_DESTACADOS = 'destacados'
+// ID DEL TÍTULO DEL BLOQUE DE ESPECIES (a él apunta «Ver especies por zona» de la portada)
+export const ID_TITULO_ESPECIES = 'especies'
 
 // CUÁNTOS BLOQUES DE ESQUELETO SE MUESTRAN EN LAS CIFRAS MIENTRAS CARGAN (uno por cifra)
 export const CANTIDAD_CIFRAS_INICIO = Object.keys(TEXTOS_INICIO.cifras).length
@@ -747,8 +749,8 @@ export const CONTEO_ANIMADO = {
   duracionMs: 900,
 } as const
 
-// Cuántas tarjetas destacadas escalonan su entrada; las demás entran con la última
-export const DESTACADOS_PASOS_ESCALONADO = 6
+// Cuántas tarjetas de zona escalonan su entrada; las demás entran con la última
+export const ESPECIES_PASOS_ESCALONADO = 6
 
 // ---------- ÁRBOL ANIMADO DE LA PORTADA ----------
 // Todo va en cuadros enteros, como pixel art: nada gira ni se escala, y lo que se mueve se mueve

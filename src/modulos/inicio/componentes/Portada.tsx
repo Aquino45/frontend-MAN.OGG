@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { ID_TITULO_DESTACADOS, NOMBRE_CAMPUS, TEXTOS_INICIO } from '@/config/constantes'
+import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, TEXTOS_INICIO } from '@/config/constantes'
 import { useAparicion } from '../hooks/useAparicion'
 import { ArbolAnimado } from './ArbolAnimado'
 import { EnlaceMapa } from './EnlaceMapa'
@@ -19,9 +19,9 @@ function antetitulo(cantidadSectores: number | null): string {
   return partes.join(' · ')
 }
 
-// Lleva el foco al título del bloque de destacados (sin anillo: no es interactivo) y baja hasta él.
-function irADestacados(evento: MouseEvent<HTMLAnchorElement>) {
-  const titulo = document.getElementById(ID_TITULO_DESTACADOS)
+// Lleva el foco al título del bloque de especies (sin anillo: no es interactivo) y baja hasta él.
+function irAEspecies(evento: MouseEvent<HTMLAnchorElement>) {
+  const titulo = document.getElementById(ID_TITULO_ESPECIES)
   if (titulo === null) return
   evento.preventDefault()
   titulo.focus()
@@ -44,10 +44,10 @@ export function Portada({ cantidadSectores }: PropsPortada) {
             <EnlaceMapa variante="portada" />
             <a
               className="boton boton--secundario"
-              href={`#${ID_TITULO_DESTACADOS}`}
-              onClick={irADestacados}
+              href={`#${ID_TITULO_ESPECIES}`}
+              onClick={irAEspecies}
             >
-              {TEXTOS_INICIO.verDestacados}
+              {TEXTOS_INICIO.verEspecies}
             </a>
           </div>
         </div>

@@ -3,7 +3,7 @@
    El mapa compacto y las cifras tienen sus propios archivos. */
 @import './mapa.estilos.css';
 @import './cifras.estilos.css';
-@import './destacados.estilos.css';
+@import './especies.estilos.css';
 @import './arbol.estilos.css';
 .inicio {
   min-inline-size: 0;

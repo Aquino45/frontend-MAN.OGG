@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+import type { ArbolFeature, SectorFeature } from '@/api/cliente'
+import { especiesPorZona } from './especiesPorZona'
+
+function arbol(
+  codigo: string,
+  sectorId: number,
+  nombreComun: string | null,
+  nombreCientifico: string | null,
+  demo = false,
+): ArbolFeature {
+  return {
+    type: 'Feature',
+    id: codigo,
+    geometry: null,
+    properties: {
+      codigo,
+      uid: `uid-${codigo}`,
+      sector: sectorId,
+      nombre_comun: nombreComun,
+      nombre_cientifico: nombreCientifico,
+      estado_general: null,
+      foto_miniatura_url: null,
+      demo,
+      destacado: false,
+      motivo_destacado: null,
+    },
+  } as ArbolFeature
+}
+
+function sector(id: number): SectorFeature {
+  return {
+    type: 'Feature',
+    id,
+    geometry: { type: 'Polygon', coordinates: [] },
+    properties: { id, nombre: `Sector ${id}`, color: null, provisional: false, total_arboles: 0 },
+  } as SectorFeature
+}
+
+describe('especiesPorZona', () => {
+  const sectores = [sector(1), sector(2)]
+
+  it('agrupa por especie y cuenta ejemplares, de la más a la menos frecuente', () => {
+    const [zona] = especiesPorZona(
+      [
+        arbol('A1', 1, 'Molle', 'Schinus molle'),
+        arbol('A2', 1, 'Palma real', 'Roystonea regia'),
+        arbol('A3', 1, 'Palma real', 'Roystonea regia'),
+        arbol('A4', 1, 'Palma real', 'Roystonea regia'),
+        arbol('A5', 1, 'Molle', 'Schinus molle'),
+      ],
+      sectores,
+      3,
+    )
+    expect(zona.deCampo.map((especie) => [especie.nombreCientifico, especie.cantidad])).toEqual([
+      ['Roystonea regia', 3],
+      ['Schinus molle', 2],
+    ])
+    expect(zona.nombreSector).toBe('Sector 1')
+  })
+
+  it('respeta el tope por zona y desempata por nombre', () => {
+    const [zona] = especiesPorZona(
+      [
+        arbol('A1', 1, 'Ficus', 'Ficus benjamina'),
+        arbol('A2', 1, 'Molle', 'Schinus molle'),
+        arbol('A3', 1, 'Huarango', 'Neltuma pallida'),
+        arbol('A4', 1, 'Eucalipto', 'Eucalyptus globulus'),
+      ],
+      sectores,
+      3,
+    )
+    expect(zona.deCampo).toHaveLength(3)
+    expect(zona.deCampo.map((especie) => especie.nombreCientifico)).toEqual([
+      'Eucalyptus globulus',
+      'Ficus benjamina',
+      'Neltuma pallida',
+    ])
+  })
+
+  it('separa los de campo de los de ejemplo, cada grupo con su propio tope', () => {
+    const [zona] = especiesPorZona(
+      [
+        arbol('A1', 1, 'Molle', 'Schinus molle'),
+        arbol('A2', 1, 'Molle', 'Schinus molle', true),
+        arbol('A3', 1, 'Molle', 'Schinus molle', true),
+        arbol('A4', 1, 'Ficus', 'Ficus benjamina', true),
+      ],
+      sectores,
+      1,
+    )
+    expect(zona.deCampo.map((especie) => especie.cantidad)).toEqual([1])
+    expect(zona.deEjemplo.map((especie) => [especie.nombreCientifico, especie.cantidad])).toEqual([
+      ['Schinus molle', 2],
+    ])
+  })
+
+  it('une mayúsculas y espacios, y usa el nombre común si falta el científico', () => {
+    const [zona] = especiesPorZona(
+      [
+        arbol('A1', 1, 'Molle', ' schinus molle '),
+        arbol('A2', 1, 'Molle', 'Schinus molle'),
+        arbol('A3', 1, 'Tara', null),
+        arbol('A4', 1, ' tara', null),
+      ],
+      sectores,
+      3,
+    )
+    expect(zona.deCampo.map((especie) => especie.cantidad)).toEqual([2, 2])
+    expect(zona.deCampo.find((especie) => especie.nombreCientifico === null)?.nombreComun).toBe(
+      'Tara',
+    )
+  })
+
+  it('ignora los árboles sin ningún nombre y las zonas sin especies', () => {
+    const zonas = especiesPorZona(
+      [arbol('A1', 1, null, null), arbol('A2', 2, 'Molle', 'Schinus molle')],
+      sectores,
+      3,
+    )
+    expect(zonas.map((zona) => zona.sectorId)).toEqual([2])
+  })
+
+  it('sigue el orden de los sectores de la API y no expone códigos de árbol', () => {
+    const zonas = especiesPorZona(
+      [arbol('B1', 2, 'Molle', 'Schinus molle'), arbol('A1', 1, 'Ficus', 'Ficus benjamina')],
+      sectores,
+      3,
+    )
+    expect(zonas.map((zona) => zona.sectorId)).toEqual([1, 2])
+    expect(JSON.stringify(zonas)).not.toMatch(/A1|B1|uid-/)
+  })
+
+  it('un árbol de un sector que la API no trajo se ignora', () => {
+    expect(especiesPorZona([arbol('A1', 9, 'Molle', 'Schinus molle')], sectores, 3)).toEqual([])
+  })
+})

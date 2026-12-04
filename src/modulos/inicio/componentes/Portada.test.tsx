@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { ID_TITULO_DESTACADOS, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
+import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { Portada } from './Portada'
 
 function verPortada(cantidadSectores: number | null) {
@@ -63,21 +63,21 @@ describe('Portada', () => {
     expect(enlace).toHaveClass('boton', 'boton--pildora')
   })
 
-  it('trae «Ver destacados» como botón secundario que apunta al bloque de destacados', () => {
+  it('trae «Ver especies por zona» como botón secundario que apunta al bloque de especies', () => {
     verPortada(5)
-    const ancla = screen.getByRole('link', { name: TEXTOS_INICIO.verDestacados })
+    const ancla = screen.getByRole('link', { name: TEXTOS_INICIO.verEspecies })
     expect(ancla).toHaveClass('boton', 'boton--secundario')
     expect(ancla).not.toHaveClass('boton--pildora')
-    expect(ancla).toHaveAttribute('href', `#${ID_TITULO_DESTACADOS}`)
+    expect(ancla).toHaveAttribute('href', `#${ID_TITULO_ESPECIES}`)
   })
 
-  it('al pulsar «Ver destacados» el foco pasa al título del bloque', () => {
+  it('al pulsar «Ver especies por zona» el foco pasa al título del bloque', () => {
     verPortada(5)
     const titulo = document.createElement('h2')
-    titulo.id = ID_TITULO_DESTACADOS
+    titulo.id = ID_TITULO_ESPECIES
     titulo.tabIndex = -1
     document.body.append(titulo)
-    fireEvent.click(screen.getByRole('link', { name: TEXTOS_INICIO.verDestacados }))
+    fireEvent.click(screen.getByRole('link', { name: TEXTOS_INICIO.verEspecies }))
     expect(titulo).toHaveFocus()
     titulo.remove()
   })
@@ -87,7 +87,7 @@ describe('Portada', () => {
     const botones = container.querySelectorAll('.inicio-portada__acciones a')
     expect([...botones].map((b) => b.textContent)).toEqual([
       TEXTOS_INICIO.explorarMapa,
-      TEXTOS_INICIO.verDestacados,
+      TEXTOS_INICIO.verEspecies,
     ])
   })
 })
