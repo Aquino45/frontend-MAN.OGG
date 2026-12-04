@@ -15,6 +15,10 @@ const RECORTES_ESQUINA: Readonly<Record<number, readonly number[]>> = {
   2: [2, 1],
   3: [3, 1, 1],
   4: [4, 2, 1, 1],
+  5: [5, 3, 2, 1, 1],
+  6: [6, 4, 3, 2, 1, 1],
+  7: [7, 5, 4, 3, 2, 1, 1],
+  8: [8, 6, 4, 3, 2, 2, 1, 1],
 }
 
 function recorteDeFila(fila: number, alto: number, esquina: number): number {

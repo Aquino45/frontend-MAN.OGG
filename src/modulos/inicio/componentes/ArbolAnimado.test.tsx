@@ -92,7 +92,7 @@ describe('ArbolAnimado', () => {
   it('se ve completo y quieto desde el primer cuadro, aunque la entrada no haya terminado', async () => {
     entradaTerminada = false
     const { container } = render(<ArbolAnimado />)
-    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(8)
+    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(9)
     expect(container.querySelector('[data-cuadro="1"]')).toBeNull()
     await arrancar()
     expect(container.firstElementChild).toHaveAttribute('data-fase', 'esperando')
@@ -167,7 +167,7 @@ describe('ArbolAnimado', () => {
     await arrancar()
     expect(container.firstElementChild).toHaveAttribute('data-fase', 'quieto')
     expect(llamadas).toHaveLength(0)
-    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(8)
+    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(9)
     expect(container.querySelector('[data-cuadro="1"]')).toBeNull()
   })
 

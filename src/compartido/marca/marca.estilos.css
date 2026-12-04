@@ -1,43 +1,14 @@
-/* Marca del producto: los dibujos pixel (cada letra del dibujo es un color de la paleta), el logo y la
-   co-marca con la UPeU. Todo el color sale de tokens. */
-
-.marca-px--C {
-  fill: var(--copa-carmin);
-}
-
-.marca-px--O {
-  fill: var(--copa-magenta-oscuro);
-}
-
-/* Brillos y bordes: el borde de 1 celda evita que un tronco se pierda sobre el fondo */
-.marca-px--M,
-.marca-px--B {
-  fill: var(--copa-magenta);
-}
-
-.marca-px--N {
-  fill: var(--tronco-noche);
-}
-
-.marca-px--V {
-  fill: var(--sombra-violeta);
-}
-
-.marca-px--W {
-  fill: var(--blanco);
-}
+/* Marca del producto: los dibujos pixel (cada letra del dibujo es un tono de follaje o de corteza, ver
+   follaje.tokens.css), el logo y la co-marca con la UPeU. Todo el color sale de tokens. */
 
 /* El color del fondo separa la insignia de lo que tiene debajo */
 .marca-px--F {
   fill: var(--color-fondo);
 }
 
-.marca-px--T {
-  fill: var(--arbol-tronco);
-}
-
-/* Sprites por especie: tonos de follaje y de corteza (ver follaje.tokens.css). S sombra, E medio,
-   L luz, K contorno de la copa, A acento de la especie, Q corteza y R borde del tronco */
+/* Tonos de follaje y de corteza (sprites por especie y símbolo del logo). S sombra, E medio, L luz,
+   K contorno de la copa, A acento de la especie, Q corteza, P corteza en sombra, R borde del tronco,
+   Y insignia del símbolo y Z su visto (amarillo sobre azul y al revés según el tema) */
 .marca-px--S {
   fill: var(--sprite-sombra);
 }
@@ -66,24 +37,38 @@
   fill: var(--corteza-borde);
 }
 
-/* El relleno del tronco del símbolo: un paso más claro que el fondo en oscuro; en claro, el tronco
-   de la paleta del GIF (el símbolo se reemplaza en FE-022) */
+.marca-px--P {
+  fill: var(--corteza-sombra);
+}
+
+.marca-px--Y {
+  fill: var(--simbolo-insignia);
+}
+
+.marca-px--Z {
+  fill: var(--simbolo-visto);
+}
+
 .sprite-arbol,
 .simbolo-logo {
   display: block;
   shape-rendering: crispEdges;
 }
 
+/* Insignia del símbolo: amarillo con visto azul en oscuro; azul con visto amarillo en claro */
 .simbolo-logo {
-  --arbol-tronco: var(--sombra-violeta);
+  --simbolo-insignia: var(--upeu-amarillo);
+  --simbolo-visto: var(--upeu-azul);
 }
 
 :root[data-tema='claro'] .simbolo-logo {
-  --arbol-tronco: var(--tronco-noche);
+  --simbolo-insignia: var(--upeu-azul);
+  --simbolo-visto: var(--upeu-amarillo);
 }
 
-/* Colores del sprite: los del follaje base (genérico) y, por especie, su variación de verde */
-.sprite-arbol {
+/* Colores del sprite y del símbolo: los del follaje base (genérico) y, por especie, su variación de verde */
+.sprite-arbol,
+.simbolo-logo {
   --sprite-sombra: var(--follaje-sombra);
   --sprite-medio: var(--follaje-medio);
   --sprite-luz: var(--follaje-luz);

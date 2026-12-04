@@ -5,6 +5,7 @@ import {
   copasReposo,
   ORIGENES_HOJA,
   PIEZAS_CUERPO,
+  PIEZAS_RAMAS,
   type PiezaArbol,
 } from './piezasArbol'
 
@@ -109,11 +110,58 @@ describe('piezas del árbol', () => {
     }
   })
 
-  it('cada hoja suelta es una pastilla de 2 filas', () => {
+  it('quedan pocas hojas sueltas y cada una es una diagonal de 4 celdas', () => {
+    expect(DIBUJO_ARBOL.sueltas.length).toBeLessThanOrEqual(3)
     for (const [arriba, abajo] of DIBUJO_ARBOL.sueltas) {
-      expect(abajo[2] - arriba[2]).toBe(2)
+      expect(arriba[2]).toBe(2)
+      expect(abajo[2]).toBe(2)
       expect(abajo[1] + 1).toBe(arriba[1])
     }
+  })
+
+  it('la copa es redonda y abultada: casi tan alta como ancha, no plana', () => {
+    const celdas = [...celdasDe(COPA_BASE.filter((pieza) => pieza.clave !== 'sueltas'))].map(
+      (celda) => celda.split(',').map(Number),
+    )
+    const xs = celdas.map(([x]) => x)
+    const ys = celdas.map(([, y]) => y)
+    const ancho = Math.max(...xs) - Math.min(...xs) + 1
+    const alto = Math.max(...ys) - Math.min(...ys) + 1
+    expect(alto / ancho).toBeGreaterThanOrEqual(0.85)
+    expect(alto / ancho).toBeLessThanOrEqual(1.2)
+  })
+
+  it('el tronco es alto, recto y más grueso arriba, con raíces cortas y discretas', () => {
+    const filas = DIBUJO_ARBOL.tronco
+    expect(filas.length).toBeGreaterThanOrEqual(12)
+    const [, , anchoArriba] = filas[0]
+    const [, , anchoMedio] = filas[Math.floor(filas.length / 2)]
+    expect(anchoArriba).toBeGreaterThan(anchoMedio)
+    // Recto: el eje del tronco no se corre más de 1 celda entre las filas del medio
+    const ejes = filas.slice(2, -2).map(([, x, ancho]) => x + ancho / 2)
+    expect(Math.max(...ejes) - Math.min(...ejes)).toBeLessThanOrEqual(1)
+    // Raíces: pocas, de una o dos filas
+    expect(DIBUJO_ARBOL.raices.length).toBeLessThanOrEqual(4)
+    expect(Math.max(...DIBUJO_ARBOL.raices.map(([, , ancho]) => ancho))).toBeLessThanOrEqual(4)
+  })
+
+  it('hay 3 ramas que entran en la copa, dibujadas por encima de ella', () => {
+    const copa = celdasDe(COPA_BASE.filter((pieza) => pieza.clave !== 'sueltas'))
+    const ramas = celdasDe(PIEZAS_RAMAS)
+    // Cada rama (izquierda, centro y derecha) tiene celdas dentro de la copa
+    const dentro = [...ramas]
+      .filter((celda) => copa.has(celda))
+      .map((celda) => Number(celda.split(',')[0]))
+    expect(dentro.some((x) => x < 21)).toBe(true)
+    expect(dentro.some((x) => x >= 21 && x <= 25)).toBe(true)
+    expect(dentro.some((x) => x > 25)).toBe(true)
+    expect(PIEZAS_RAMAS[0].clave).toBe('ramas')
+  })
+
+  it('la sombra del suelo es chica: no más de 20 celdas de ancho y 2 de alto', () => {
+    const [, , ancho, alto] = DIBUJO_ARBOL.suelo
+    expect(ancho).toBeLessThanOrEqual(20)
+    expect(alto).toBeLessThanOrEqual(2)
   })
 
   it('la rejilla del árbol es de 48 x 48', () => {

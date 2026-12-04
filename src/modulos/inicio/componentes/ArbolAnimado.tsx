@@ -18,7 +18,13 @@ import { useDesplazamientoAlPuntero } from '../hooks/useDesplazamientoAlPuntero'
 import { useHojasQueCaen } from '../hooks/useHojasQueCaen'
 import { usePausaDelArbol } from '../hooks/usePausaDelArbol'
 import { LADO_REJILLA_ARBOL } from '../lib/dibujoArbol'
-import { COPA_BASE, PIEZAS_CUERPO, copasReposo, type CapaArbol } from '../lib/piezasArbol'
+import {
+  COPA_BASE,
+  PIEZAS_CUERPO,
+  PIEZAS_RAMAS,
+  copasReposo,
+  type CapaArbol,
+} from '../lib/piezasArbol'
 import { HojaCayendo } from './HojaCayendo'
 import { SenalDeProgreso } from './SenalDeProgreso'
 
@@ -160,6 +166,13 @@ export function ArbolAnimado({
               </g>
             ))}
         </g>
+        {PIEZAS_RAMAS.map((pieza) => (
+          <g key={pieza.clave} data-pieza={pieza.clave}>
+            {pieza.capas.map((capa, indice) => (
+              <Capa key={indice} capa={capa} />
+            ))}
+          </g>
+        ))}
         <SenalDeProgreso activa={acceso.senal} />
         <g>
           {hojas.map((hoja) => (

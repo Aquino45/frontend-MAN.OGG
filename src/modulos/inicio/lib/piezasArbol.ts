@@ -25,7 +25,7 @@ import {
 } from '@/compartido/rasterizarPixel'
 
 export type ClavePieza =
-  'suelo' | 'cuerpo' | 'atras' | 'frente' | 'motas' | 'luces' | 'contorno' | 'sueltas'
+  'suelo' | 'cuerpo' | 'ramas' | 'atras' | 'frente' | 'motas' | 'luces' | 'contorno' | 'sueltas'
 // Cada clase pinta con un color de follaje o de corteza (ver arbol.estilos.css y follaje.tokens.css)
 export type ClaseCapa =
   | 'suelo'
@@ -157,14 +157,9 @@ export function construirCopa(cuadro?: CuadroReposo): PiezaArbol[] {
   ]
 }
 
-// El suelo y el cuerpo (raíces, tronco y ramas) con su borde de 1 celda, la luz del lado izquierdo,
-// la sombra del derecho y de abajo, y el veteado
-function construirCuerpo(): PiezaArbol[] {
-  const cuerpo = unirCeldas(
-    celdasDeTramos(dibujo.raices),
-    celdasDeTramos(dibujo.tronco),
-    celdasDeTramos(dibujo.ramas),
-  )
+// Las capas de un cuerpo de corteza (tronco, raíces o ramas): borde de 1 celda, corteza, luz del lado
+// izquierdo, sombra del derecho y de abajo, y el veteado
+function capasDeCorteza(cuerpo: readonly Celda[], borde: readonly Celda[]): CapaArbol[] {
   const dentro = new Set(cuerpo.map(claveDe))
   const hay = (x: number, y: number) => dentro.has(`${x},${y}`)
   const luz = cuerpo.filter(([x, y]) => !hay(x - 1, y))
@@ -180,20 +175,32 @@ function construirCuerpo(): PiezaArbol[] {
     (celda) => !clavesLuz.has(claveDe(celda)) && !clavesSombra.has(claveDe(celda)),
   )
   return [
-    { clave: 'suelo', capas: capa('suelo', celdasDeLobulo(dibujo.suelo)) },
-    {
-      clave: 'cuerpo',
-      capas: [
-        ...capa('borde', bordeExterior(cuerpo)),
-        ...capa('corteza', corteza),
-        ...capa('corteza-luz', luz),
-        ...capa('corteza-sombra', sombra),
-      ],
-    },
+    ...capa('borde', borde),
+    ...capa('corteza', corteza),
+    ...capa('corteza-luz', luz),
+    ...capa('corteza-sombra', sombra),
   ]
 }
 
+// El suelo y el cuerpo (tronco y raíces), que van detrás de la copa
+function construirCuerpo(): PiezaArbol[] {
+  const cuerpo = unirCeldas(celdasDeTramos(dibujo.raices), celdasDeTramos(dibujo.tronco))
+  return [
+    { clave: 'suelo', capas: capa('suelo', celdasDeLobulo(dibujo.suelo)) },
+    { clave: 'cuerpo', capas: capasDeCorteza(cuerpo, bordeExterior(cuerpo)) },
+  ]
+}
+
+// Las ramas van por encima de la copa: se ven entrar en ella. Su borde no pisa el tronco.
+function construirRamas(): PiezaArbol[] {
+  const ramas = celdasDeTramos(dibujo.ramas)
+  const tronco = unirCeldas(celdasDeTramos(dibujo.raices), celdasDeTramos(dibujo.tronco))
+  const borde = restarCeldas(bordeExterior(ramas), tronco)
+  return [{ clave: 'ramas', capas: capasDeCorteza(ramas, borde) }]
+}
+
 export const PIEZAS_CUERPO = construirCuerpo()
+export const PIEZAS_RAMAS = construirRamas()
 export const COPA_BASE = construirCopa()
 
 // Los cuadros del reposo no hacen falta para el primer dibujo: se arman al pedirlos y quedan guardados

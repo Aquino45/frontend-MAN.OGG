@@ -66,3 +66,30 @@ describe('los tokens del árbol', () => {
     }
   })
 })
+
+describe('símbolo del logo y favicon', () => {
+  it.each(TEMAS)(
+    'la insignia se lee sobre el fondo y su visto sobre ella (tema %s)',
+    (nombre, tokens) => {
+      // Oscuro: insignia amarilla sobre el azul; claro: insignia azul sobre el fondo claro
+      const insignia = nombre === 'oscuro' ? '--upeu-amarillo' : '--upeu-azul'
+      const visto = nombre === 'oscuro' ? '--upeu-azul' : '--upeu-amarillo'
+      expect(contraste(tokens, insignia, '--color-fondo')).toBeGreaterThanOrEqual(3)
+      expect(contraste(tokens, visto, insignia)).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+
+  // El favicon no sigue el tema: sus tonos de borde se leen sobre una pestaña blanca y una oscura
+  it.each([
+    ['blanca', '--blanco'],
+    ['oscura', '--tronco-noche'],
+  ])('los tonos de borde del favicon se leen sobre una pestaña %s (≥ 3:1)', (_, pestana) => {
+    const [, tokens] = TEMAS[0]
+    for (const borde of ['--follaje-medio', '--corteza-luz']) {
+      expect(contraste(tokens, borde, pestana)).toBeGreaterThanOrEqual(3)
+    }
+    // La insignia lleva un anillo azul sobre claro y un disco amarillo sobre oscuro
+    const disco = pestana === '--blanco' ? '--upeu-azul' : '--upeu-amarillo'
+    expect(contraste(tokens, disco, pestana)).toBeGreaterThanOrEqual(3)
+  })
+})

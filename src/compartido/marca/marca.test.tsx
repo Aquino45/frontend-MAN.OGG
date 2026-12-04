@@ -161,7 +161,7 @@ describe('SpriteArbol', () => {
 describe('símbolo del logo', () => {
   it('es una rejilla con colores válidos y la insignia lleva su check', () => {
     comprobarRejilla(SIMBOLO_LOGO, SIMBOLO_LOGO[0].length, SIMBOLO_LOGO.length)
-    expect(SIMBOLO_LOGO.join('')).toMatch(/W/)
+    expect(SIMBOLO_LOGO.join('')).toMatch(/Z/)
   })
 
   it('la mínima existe en 16 y en 32', () => {
@@ -199,17 +199,29 @@ describe('símbolo del logo', () => {
 describe('símbolo del logo: dibujo', () => {
   // El color de un token de la paleta, tal como está escrito en tokens.css
   const valorDeToken = (nombre: string) =>
-    new RegExp(String.raw`${nombre}:\s*(#[0-9a-f]{6})`, 'i').exec(tokensCss)?.[1] ?? ''
+    new RegExp(String.raw`${nombre}:\s*(#[0-9a-f]{6})`, 'i').exec(`${tokensCss}
+${follajeCss}`)?.[1] ?? ''
+  // El favicon no sigue el tema: usa tonos medios que se leen sobre pestañas claras y oscuras
+  const TOKEN_DE_LETRA_EN_FAVICON: Record<string, string> = {
+    K: '--follaje-medio',
+    E: '--follaje-hoja',
+    S: '--follaje-sombra',
+    L: '--follaje-luz',
+    Q: '--corteza',
+    R: '--corteza-luz',
+    Y: '--upeu-amarillo',
+    Z: '--upeu-azul',
+  }
 
   // En la mitad de arriba el borde izquierdo de la copa solo se aleja hacia afuera y el derecho
   // también: una copa llena y redonda, sin muescas ni escalones al revés.
   it.each([16, 32] as const)(
     'la copa de la mínima de %i crece pareja hasta su parte más ancha',
     (lado) => {
-      const filas = SIMBOLO_MINIMO[lado].slice(0, lado / 2).filter((fila) => /[CMO]/.test(fila))
+      const filas = SIMBOLO_MINIMO[lado].slice(0, lado / 2).filter((fila) => /[KELS]/.test(fila))
       const bordes = filas.map((fila) => ({
-        izquierdo: fila.search(/[CMO]/),
-        derecho: fila.length - 1 - [...fila].reverse().findIndex((letra) => 'CMO'.includes(letra)),
+        izquierdo: fila.search(/[KELS]/),
+        derecho: fila.length - 1 - [...fila].reverse().findIndex((letra) => 'KELS'.includes(letra)),
       }))
       const ancho = (borde: { izquierdo: number; derecho: number }) =>
         borde.derecho - borde.izquierdo
@@ -228,7 +240,7 @@ describe('símbolo del logo: dibujo', () => {
   )
 
   it('las baldosas del símbolo no se empastan: hay una columna vacía entre ellas', () => {
-    const filaDeBaldosas = SIMBOLO_LOGO.find((fila) => /V+\.+V+/.test(fila))
+    const filaDeBaldosas = SIMBOLO_LOGO.find((fila) => /[SK]{3,}\.+[SK]{3,}/.test(fila))
     expect(filaDeBaldosas).toBeDefined()
   })
 
@@ -243,9 +255,14 @@ describe('símbolo del logo: dibujo', () => {
         .join('')
         .split('')
         .filter((letra) => letras.includes(letra)).length
-    expect(celdasPorColor(valorDeToken('--copa-carmin'))).toBe(celdasDeLetra('C'))
-    expect(celdasPorColor(valorDeToken('--blanco'))).toBe(celdasDeLetra('W'))
-    expect(celdasPorColor(valorDeToken('--copa-magenta-oscuro'))).toBe(celdasDeLetra('O'))
+    // Cada letra del favicon va con el hex de su token (un solo tono por letra, sin tema)
+    for (const [letra, token] of Object.entries(TOKEN_DE_LETRA_EN_FAVICON)) {
+      expect(celdasPorColor(valorDeToken(token)), `letra ${letra}`).toBe(celdasDeLetra(letra))
+    }
+    // Ni rastro de la paleta del GIF en la insignia o el árbol
+    for (const vieja of ['--copa-carmin', '--copa-magenta-oscuro', '--copa-magenta']) {
+      expect(faviconSvg).not.toContain(valorDeToken(vieja))
+    }
   })
 })
 

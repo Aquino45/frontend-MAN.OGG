@@ -27,7 +27,7 @@
 /* Follaje y corteza (tokens en follaje.tokens.css). El contorno es lo único que toca el fondo. */
 .arbol-animado__capa--suelo {
   fill: var(--corteza-sombra);
-  opacity: 0.5;
+  opacity: 0.35;
 }
 
 .arbol-animado__capa--borde {
