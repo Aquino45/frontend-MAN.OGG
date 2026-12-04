@@ -54,8 +54,8 @@ export interface DibujoArbol {
 
 export const DIBUJO_ARBOL: DibujoArbol = {
   atras: [
-    [10, 20, 14, 9, 5],
-    [22, 20, 16, 9, 5],
+    [10, 20, 14, 8, 5],
+    [22, 20, 16, 8, 5],
     [15, 23, 17, 6, 3],
   ],
   frente: [
@@ -229,7 +229,7 @@ export const CUADROS_REPOSO: readonly CuadroReposo[] = [
     ],
   },
   {
-    atras: [[1, 0], QUIETO, [-1, 0]],
+    atras: [[1, 0], QUIETO, QUIETO],
     frente: [QUIETO, QUIETO, [1, 0], QUIETO, [1, 0], QUIETO],
     salientes: [],
     luces: [QUIETO, QUIETO, [1, 0], QUIETO, [1, 0], QUIETO],
