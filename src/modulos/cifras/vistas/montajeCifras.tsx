@@ -46,7 +46,7 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
     arbolDePrueba('S01-A003', { nombre_cientifico: 'Roystonea regia', origen: 'Nativa' }),
   ],
   2: [
-    arbolDePrueba('S02-D001', {
+    arbolDePrueba('S02-A001', {
       nombre_comun: 'Molle',
       nombre_cientifico: 'Schinus molle',
       estado_general: 'Bueno',
@@ -57,7 +57,7 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
       co2_captura_anual_kg: 300,
       co2_simulado: true,
     }),
-    arbolDePrueba('S02-D002', {
+    arbolDePrueba('S02-A002', {
       nombre_comun: 'Huarango',
       nombre_cientifico: 'Prosopis pallida',
       estado_general: 'Malo',

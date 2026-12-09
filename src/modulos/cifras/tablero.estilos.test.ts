@@ -101,17 +101,8 @@ describe('estilos del tablero', () => {
     )
   })
 
-  it('campo y ejemplo se distinguen por el borde punteado y no solo por el color', () => {
-    expect(graficosCss).toMatch(
-      /\.tablero-punto\[data-ejemplo='si'\] circle\s*\{[^}]*stroke-dasharray/,
-    )
-    expect(graficosCss).toMatch(/\.tablero-barra--ejemplo\s*\{[^}]*stroke-dasharray/)
-    expect(graficosCss).toMatch(/\.tablero-estados__segmento\[data-ejemplo='si'\]\s*\{[^}]*dashed/)
-  })
-
-  it('el histograma crece desde la base y su borde punteado no se estira al escalar', () => {
+  it('el histograma crece desde la base', () => {
     expect(graficosCss).toMatch(/\.tablero-barra\s*\{[^}]*transform-origin:\s*50% 100%/)
-    expect(graficosCss).toMatch(/\.tablero-barra--ejemplo\s*\{[^}]*non-scaling-stroke/)
   })
 
   it('los estados usan los tokens de estado', () => {

@@ -15,14 +15,13 @@ describe('leerFiltros', () => {
     expect(leerFiltros(new URLSearchParams(), SECTORES)).toEqual(FILTROS_INICIALES)
   })
 
-  it('lee sector, datos, especie y métrica', () => {
+  it('lee sector, especie y métrica', () => {
     const filtros = leerFiltros(
-      new URLSearchParams('sector=2&datos=campo&especie=Prosopis%20pallida&metrica=co2'),
+      new URLSearchParams('sector=2&especie=Prosopis%20pallida&metrica=co2'),
       SECTORES,
     )
     expect(filtros).toEqual({
       sector: 2,
-      datos: 'campo',
       especie: 'Prosopis pallida',
       metrica: 'co2',
     })
@@ -30,7 +29,7 @@ describe('leerFiltros', () => {
 
   it('un sector que no existe o un valor raro vuelven al valor por defecto', () => {
     const filtros = leerFiltros(
-      new URLSearchParams('sector=9&datos=todo&metrica=raro&especie=%20%20'),
+      new URLSearchParams('sector=9&metrica=raro&especie=%20%20'),
       SECTORES,
     )
     expect(filtros).toEqual(FILTROS_INICIALES)
@@ -46,24 +45,22 @@ describe('escribirFiltros', () => {
   it('escribe los filtros activos y conserva lo demás de la URL', () => {
     const nuevos = escribirFiltros(new URLSearchParams('otro=1'), {
       sector: 3,
-      datos: 'ejemplo',
       especie: 'Schinus',
       metrica: 'dap',
     })
     expect(nuevos.get('otro')).toBe('1')
     expect(nuevos.get('sector')).toBe('3')
-    expect(nuevos.get('datos')).toBe('ejemplo')
     expect(nuevos.get('especie')).toBe('Schinus')
     expect(nuevos.get('metrica')).toBe('dap')
   })
 
   it('quitar un filtro borra su parámetro', () => {
-    const nuevos = escribirFiltros(new URLSearchParams('sector=2&datos=campo'), FILTROS_INICIALES)
+    const nuevos = escribirFiltros(new URLSearchParams('sector=2'), FILTROS_INICIALES)
     expect(nuevos.toString()).toBe('')
   })
 
   it('ida y vuelta: lo escrito se lee igual', () => {
-    const filtros = { sector: 2, datos: 'campo', especie: 'A b', metrica: 'co2' } as const
+    const filtros = { sector: 2, especie: 'A b', metrica: 'co2' } as const
     expect(leerFiltros(escribirFiltros(new URLSearchParams(), filtros), SECTORES)).toEqual(filtros)
   })
 })
@@ -80,8 +77,8 @@ describe('hayFiltros', () => {
 describe('aplicarFiltros', () => {
   const ARBOLES = [
     arbolDePrueba('S01-A001', { nombre_cientifico: 'Schinus' }),
-    arbolDePrueba('S01-D001', { nombre_cientifico: 'Ficus', demo: true }),
-    arbolDePrueba('S02-D001', { nombre_cientifico: 'Schinus', demo: true }),
+    arbolDePrueba('S01-A002', { nombre_cientifico: 'Ficus' }),
+    arbolDePrueba('S02-A001', { nombre_cientifico: 'Schinus' }),
   ]
   const codigos = (lista: typeof ARBOLES) => lista.map(({ properties }) => properties.codigo)
 
@@ -89,30 +86,23 @@ describe('aplicarFiltros', () => {
     expect(aplicarFiltros(ARBOLES, FILTROS_INICIALES)).toHaveLength(3)
   })
 
-  it('por sector, por datos y por especie, combinados', () => {
+  it('por sector y por especie, combinados', () => {
     expect(codigos(aplicarFiltros(ARBOLES, { ...FILTROS_INICIALES, sector: 1 }))).toEqual([
       'S01-A001',
-      'S01-D001',
-    ])
-    expect(codigos(aplicarFiltros(ARBOLES, { ...FILTROS_INICIALES, datos: 'campo' }))).toEqual([
-      'S01-A001',
-    ])
-    expect(codigos(aplicarFiltros(ARBOLES, { ...FILTROS_INICIALES, datos: 'ejemplo' }))).toEqual([
-      'S01-D001',
-      'S02-D001',
+      'S01-A002',
     ])
     expect(
       codigos(aplicarFiltros(ARBOLES, { ...FILTROS_INICIALES, especie: 'Schinus', sector: 2 })),
-    ).toEqual(['S02-D001'])
+    ).toEqual(['S02-A001'])
   })
 
   it('el alcance deja fuera el sector o la especie para comparar entre ellos', () => {
     const filtros = { ...FILTROS_INICIALES, sector: 1, especie: 'Ficus' }
-    expect(codigos(aplicarFiltros(ARBOLES, filtros))).toEqual(['S01-D001'])
-    expect(codigos(aplicarFiltros(ARBOLES, filtros, { sector: false }))).toEqual(['S01-D001'])
+    expect(codigos(aplicarFiltros(ARBOLES, filtros))).toEqual(['S01-A002'])
+    expect(codigos(aplicarFiltros(ARBOLES, filtros, { sector: false }))).toEqual(['S01-A002'])
     expect(codigos(aplicarFiltros(ARBOLES, filtros, { especie: false }))).toEqual([
       'S01-A001',
-      'S01-D001',
+      'S01-A002',
     ])
   })
 })

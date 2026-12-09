@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { agruparEspecies, calcularKpis, calcularMapaCalor, especiesPorCantidad } from './tablero'
 import { arbolDePrueba, sectorDePrueba } from './fabricasDePrueba'
 
-// Un caso como el real: el mayor DAP de todos es de un árbol de ejemplo, pero el de campo es otro
+// El mayor DAP de todos es de un árbol del sector 3 y el del sector 1 es otro
 const ARBOLES = [
   arbolDePrueba('S01-A001', {
     nombre_cientifico: 'Schinus',
@@ -20,7 +20,7 @@ const ARBOLES = [
     origen: 'Introducida / exótica',
     co2_almacenado_kg: 50,
   }),
-  arbolDePrueba('S03-D015', {
+  arbolDePrueba('S03-A015', {
     nombre_cientifico: 'Schinus',
     dap_cm: 422,
     altura_total_m: 9,
@@ -29,44 +29,38 @@ const ARBOLES = [
     co2_captura_anual_kg: 40,
     co2_simulado: true,
   }),
-  arbolDePrueba('S03-D016', { demo: true, nombre_cientifico: 'Ficus', origen: null }),
-  arbolDePrueba('S03-D017', { demo: true }),
+  arbolDePrueba('S03-A016', { nombre_cientifico: 'Ficus', origen: null }),
+  arbolDePrueba('S03-A017'),
 ]
 
 describe('calcularKpis', () => {
   const kpis = calcularKpis(ARBOLES)
 
-  it('cuenta los árboles de campo y los de ejemplo por separado', () => {
-    expect(kpis.arboles).toEqual({ campo: 2, ejemplo: 3 })
+  it('cuenta los árboles y las especies distintas', () => {
+    expect(kpis.arboles).toBe(5)
+    expect(kpis.especies).toBe(3)
   })
 
-  it('las especies distintas no se suman entre campo y ejemplo', () => {
-    expect(kpis.especies).toEqual({ total: 3, campo: 2, ejemplo: 2 })
-  })
-
-  it('el CO₂ y la captura se suman por separado y un null no suma', () => {
-    expect(kpis.co2).toEqual({ campo: 150, ejemplo: 1000 })
-    expect(kpis.captura).toEqual({ campo: 10, ejemplo: 40 })
+  it('el CO₂ y la captura se suman y un null no suma', () => {
+    expect(kpis.co2).toBe(1150)
+    expect(kpis.captura).toBe(50)
     expect(kpis.haySimulado).toBe(true)
   })
 
-  it('el mayor DAP se saca por separado: el de campo no lo tapa el de ejemplo', () => {
-    expect(kpis.mayorDap.campo).toMatchObject({ codigo: 'S01-A001', dapCm: 392 })
-    expect(kpis.mayorDap.ejemplo).toMatchObject({ codigo: 'S03-D015', dapCm: 422 })
-    expect(kpis.mayorDap.campo?.enlace).toBe('/mapa?sector=1&arbol=S01-A001')
+  it('el mayor DAP es el de todos los árboles', () => {
+    expect(kpis.mayorDap).toMatchObject({ codigo: 'S03-A015', dapCm: 422 })
+    expect(kpis.mayorDap?.enlace).toBe('/mapa?sector=3&arbol=S03-A015')
   })
 
-  it('las nativas se cuentan por separado, con lo que no tiene origen aparte', () => {
-    expect(kpis.nativas.campo).toEqual({ nativas: 1, exoticas: 1, sinDato: 0, total: 2 })
-    expect(kpis.nativas.ejemplo).toEqual({ nativas: 1, exoticas: 0, sinDato: 2, total: 3 })
+  it('las nativas se cuentan con lo que no tiene origen aparte', () => {
+    expect(kpis.nativas).toEqual({ nativas: 2, exoticas: 1, sinDato: 2, total: 5 })
   })
 
-  it('sin árboles de un origen, no hay mayor DAP ni nativas de ese origen', () => {
-    const soloCampo = calcularKpis([ARBOLES[0]])
-    expect(soloCampo.mayorDap.ejemplo).toBeNull()
-    expect(soloCampo.nativas.ejemplo).toBeNull()
+  it('sin árboles no hay mayor DAP ni nativas', () => {
     expect(calcularKpis([])).toMatchObject({
-      arboles: { campo: 0, ejemplo: 0 },
+      arboles: 0,
+      mayorDap: null,
+      nativas: null,
       haySimulado: false,
     })
   })
@@ -76,7 +70,7 @@ describe('calcularKpis', () => {
       arbolDePrueba('S01-A009', { dap_cm: 50 }),
       arbolDePrueba('S01-A003', { dap_cm: 50 }),
     ])
-    expect(kpisEmpate.mayorDap.campo?.codigo).toBe('S01-A003')
+    expect(kpisEmpate.mayorDap?.codigo).toBe('S01-A003')
   })
 
   it('sin CO₂ con valor no hay simulado que decir', () => {
@@ -93,7 +87,7 @@ describe('especies', () => {
       ['Ficus', 1],
       ['Roystonea regia', 1],
     ])
-    expect(especiesPorCantidad(ARBOLES)[0]).toMatchObject({ campo: 1, ejemplo: 1, comun: 'Molle' })
+    expect(especiesPorCantidad(ARBOLES)[0]).toMatchObject({ cantidad: 2, comun: 'Molle' })
   })
 
   it('la dona junta el resto en «Otras» y deja aparte los árboles sin especie', () => {
@@ -103,13 +97,13 @@ describe('especies', () => {
       ['Otras', 2, null],
       ['Sin especie identificada', 1, null],
     ])
-    expect(filas[1]).toMatchObject({ campo: 1, ejemplo: 1 })
+    expect(filas[1]).toMatchObject({ cantidad: 2 })
   })
 
   it('el color de cada especie se conserva al filtrar si se pasa el orden de todos', () => {
     const orden = especiesPorCantidad(ARBOLES)
-    const soloEjemplo = ARBOLES.filter((a) => a.properties.demo)
-    const filas = agruparEspecies(soloEjemplo, 3, orden)
+    const delSector3 = ARBOLES.filter((a) => a.properties.sector === 3)
+    const filas = agruparEspecies(delSector3, 3, orden)
     const ficus = filas.find((f) => f.clave === 'Ficus')
     expect(ficus?.serie).toBe(orden.findIndex((f) => f.etiqueta === 'Ficus'))
   })
@@ -118,12 +112,12 @@ describe('especies', () => {
 describe('calcularMapaCalor', () => {
   const sectores = [sectorDePrueba(3), sectorDePrueba(1), sectorDePrueba(2)]
 
-  it('da un valor por sector, en orden, con campo y ejemplo aparte', () => {
+  it('da un valor por sector, en orden, con su cantidad de árboles', () => {
     const mapa = calcularMapaCalor(ARBOLES, sectores, 'arboles')
-    expect(mapa.map((s) => [s.id, s.valor, s.arbolesCampo, s.arbolesEjemplo])).toEqual([
-      [1, 2, 2, 0],
-      [2, 0, 0, 0],
-      [3, 3, 0, 3],
+    expect(mapa.map((s) => [s.id, s.valor, s.arboles])).toEqual([
+      [1, 2, 2],
+      [2, 0, 0],
+      [3, 3, 3],
     ])
   })
 

@@ -14,11 +14,10 @@ describe('estilos de Cifras', () => {
     expect(estilosCss).not.toContain('--fuente-pixel')
   })
 
-  it('campo y ejemplo se distinguen por relleno liso y rayado, no solo por color', () => {
+  it('las barras se rellenan con el token del gráfico', () => {
     expect(estilosCss).toMatch(
-      /\.cifras-grafico__campo\s*\{[^}]*background:\s*var\(--grafico-campo\)/,
+      /\.cifras-grafico__relleno\s*\{[^}]*background:\s*var\(--grafico-relleno\)/,
     )
-    expect(estilosCss).toMatch(/\.cifras-grafico__ejemplo\s*\{[^}]*repeating-linear-gradient/)
   })
 
   it('la tabla se desplaza dentro de su recuadro y no desborda la página', () => {
