@@ -18,14 +18,12 @@ const ZONAS: ZonaConEspecies[] = [
   {
     sectorId: 1,
     nombreSector: 'Sector 1',
-    deCampo: [especie('Molle', 'Schinus molle', 1), especie('Palma real', 'Roystonea regia', 3)],
-    deEjemplo: [],
+    especies: [especie('Molle', 'Schinus molle', 1), especie('Palma real', 'Roystonea regia', 3)],
   },
   {
     sectorId: 2,
     nombreSector: 'Sector 2',
-    deCampo: [especie('Huarango', 'Prosopis pallida', 1), especie('Álamo', null, 1)],
-    deEjemplo: [especie('Huarango', 'Prosopis pallida', 2)],
+    especies: [especie('Huarango', 'Prosopis pallida', 3), especie('Álamo', null, 1)],
   },
 ]
 
@@ -34,12 +32,12 @@ const con = (cambios: Partial<FiltrosExplorar>): FiltrosExplorar => ({
   ...cambios,
 })
 const nombres = (lista: ReturnType<typeof especiesDeSector>) =>
-  lista.map((e) => `${e.sectorId}:${e.nombreComun}${e.demo ? ':ejemplo' : ''}`)
+  lista.map((e) => `${e.sectorId}:${e.nombreComun}`)
 
 describe('especiesDeSector', () => {
-  it('una tarjeta por especie, sector y origen, con sus datos y sin ningún código de árbol', () => {
+  it('una tarjeta por especie y sector, con sus datos y sin ningún código de árbol', () => {
     const lista = especiesDeSector(ZONAS)
-    expect(lista).toHaveLength(5)
+    expect(lista).toHaveLength(4)
     expect(lista[0]).toMatchObject({
       sectorId: 1,
       nombreSector: 'Sector 1',
@@ -51,21 +49,12 @@ describe('especiesDeSector', () => {
     expect(JSON.stringify(lista)).not.toMatch(/uid|codigo|S0\d-A/i)
   })
 
-  it('ordena por sector, luego por ejemplares de más a menos, luego por nombre (campo antes que ejemplo)', () => {
+  it('ordena por sector, luego por ejemplares de más a menos, luego por nombre', () => {
     expect(nombres(especiesDeSector(ZONAS))).toEqual([
       '1:Palma real',
       '1:Molle',
-      '2:Huarango:ejemplo',
-      '2:Álamo',
       '2:Huarango',
-    ])
-  })
-
-  it('una especie con datos de campo y de ejemplo en el mismo sector da dos tarjetas separadas', () => {
-    const huarangos = especiesDeSector(ZONAS).filter((e) => e.nombreComun === 'Huarango')
-    expect(huarangos.map((e) => [e.demo, e.cantidad])).toEqual([
-      [true, 2],
-      [false, 1],
+      '2:Álamo',
     ])
   })
 
@@ -78,12 +67,12 @@ describe('filtrarEspecies', () => {
   const lista = especiesDeSector(ZONAS)
 
   it('sin filtros devuelve todas', () => {
-    expect(filtrarEspecies(lista, FILTROS_VACIOS)).toHaveLength(5)
+    expect(filtrarEspecies(lista, FILTROS_VACIOS)).toHaveLength(4)
   })
 
   it.each([
     ['nombre común', 'palma', 1],
-    ['nombre científico', 'PROSOPIS', 2],
+    ['nombre científico', 'PROSOPIS', 1],
     ['sin tildes', 'alamo', 1],
     ['con tildes', 'ÁLAMO', 1],
   ])('busca por %s', (_nombre, texto, cuantas) => {
@@ -102,13 +91,8 @@ describe('filtrarEspecies', () => {
     ])
   })
 
-  it('filtra por origen: campo o ejemplo', () => {
-    expect(filtrarEspecies(lista, con({ origen: 'ejemplo' }))).toHaveLength(1)
-    expect(filtrarEspecies(lista, con({ origen: 'campo' }))).toHaveLength(4)
-  })
-
   it('combina los filtros con «y»', () => {
-    const filtros = con({ busqueda: 'prosopis', sectorId: 2, origen: 'ejemplo' })
+    const filtros = con({ busqueda: 'prosopis', sectorId: 2 })
     expect(filtrarEspecies(lista, filtros)).toHaveLength(1)
     expect(filtrarEspecies(lista, { ...filtros, sectorId: 1 })).toEqual([])
   })

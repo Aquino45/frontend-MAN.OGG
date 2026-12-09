@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- auxiliar de pruebas, no es un módulo de la app */
-// Montaje compartido de las pruebas de la página «Especies»: datos de ejemplo, la API simulada y
+// Montaje compartido de las pruebas de la página «Especies»: árboles de prueba, la API simulada y
 // los auxiliares para mirar la lista y la URL. Cada archivo de pruebas declara su propio vi.mock
 // de '@/api/cliente'.
 import { render, screen, within } from '@testing-library/react'
@@ -42,8 +42,7 @@ export function feature(codigo: string, cambios: Partial<ArbolResumen> = {}): Ar
   return { type: 'Feature', id: codigo, geometry: null, properties: propiedades } as ArbolFeature
 }
 
-// Cinco tarjetas: S1 Palma real (2 de campo) y Molle; S2 Álamo (sin científico), Huarango de campo y
-// Huarango de ejemplo (separadas aunque sea la misma especie)
+// Cuatro tarjetas: S1 Palma real (2) y Molle; S2 Huarango (2, una sola tarjeta) y Álamo (sin científico)
 const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
   1: [
     feature('S01-A002', { nombre_comun: 'Palma real', nombre_cientifico: 'Roystonea regia' }),

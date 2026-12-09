@@ -21,11 +21,10 @@ function montar(url: string) {
 
 describe('useFiltrosEnUrl', () => {
   it('lee los filtros de la URL al montar', () => {
-    const { result } = montar(`${RUTAS.especies}?q=molle&sector=2&origen=campo`)
+    const { result } = montar(`${RUTAS.especies}?q=molle&sector=2`)
     expect(result.current.filtros.filtros).toMatchObject({
       busqueda: 'molle',
       sectorId: 2,
-      origen: 'campo',
     })
   })
 
@@ -47,12 +46,12 @@ describe('useFiltrosEnUrl', () => {
 
   it('cambiar un filtro conserva los demás', () => {
     const { result } = montar(`${RUTAS.especies}?sector=1`)
-    act(() => result.current.filtros.cambiar({ origen: 'campo' }))
-    expect(result.current.ubicacion.search).toBe('?sector=1&origen=campo')
+    act(() => result.current.filtros.cambiar({ busqueda: 'mo' }))
+    expect(result.current.ubicacion.search).toBe('?q=mo&sector=1')
   })
 
   it('limpiar borra todos los parámetros', () => {
-    const { result } = montar(`${RUTAS.especies}?q=a&sector=1&origen=campo`)
+    const { result } = montar(`${RUTAS.especies}?q=a&sector=1`)
     act(() => result.current.filtros.limpiar())
     expect(result.current.ubicacion.search).toBe('')
     expect(result.current.filtros.filtros.busqueda).toBe('')

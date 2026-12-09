@@ -28,7 +28,7 @@ describe('VistaExplorar: buscador, filtros y URL', () => {
   describe('buscador', () => {
     it.each([
       ['nombre común', 'palma', ['Palma real']],
-      ['nombre científico', 'PROSOPIS', ['Huarango', 'Huarango']],
+      ['nombre científico', 'PROSOPIS', ['Huarango']],
       ['sin tildes', 'alamo', ['Álamo']],
     ])('busca por %s', async (_n, texto, esperados) => {
       ver()
@@ -115,40 +115,23 @@ describe('VistaExplorar: buscador, filtros y URL', () => {
       ver()
       await esperarLista()
       fireEvent.change(screen.getByLabelText(TEXTOS_EXPLORAR.sector), { target: { value: '2' } })
-      expect(filas()).toHaveLength(3)
+      expect(filas()).toHaveLength(2)
       expect(urlActual()).toBe(`${RUTAS.especies}?sector=2`)
-    })
-
-    it('por origen del dato: campo y ejemplo', async () => {
-      ver()
-      await esperarLista()
-      const origen = screen.getByLabelText(TEXTOS_EXPLORAR.origen)
-      fireEvent.change(origen, { target: { value: 'ejemplo' } })
-      expect(filas()).toHaveLength(1)
-      expect(urlActual()).toBe(`${RUTAS.especies}?origen=ejemplo`)
-      fireEvent.change(origen, { target: { value: 'campo' } })
-      expect(filas()).toHaveLength(4)
     })
 
     it('combinados se suman', async () => {
       ver()
       await esperarLista()
       fireEvent.change(screen.getByLabelText(TEXTOS_EXPLORAR.sector), { target: { value: '2' } })
-      fireEvent.change(screen.getByLabelText(TEXTOS_EXPLORAR.origen), {
-        target: { value: 'campo' },
-      })
-      expect(filas()).toHaveLength(2)
-      expect(urlActual()).toBe(`${RUTAS.especies}?sector=2&origen=campo`)
+      fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'alamo' } })
+      await waitFor(() => expect(filas()).toHaveLength(1))
+      expect(urlActual()).toBe(`${RUTAS.especies}?q=alamo&sector=2`)
     })
 
     it('todos los controles tienen etiqueta visible', async () => {
       ver()
       await esperarLista()
-      for (const etiqueta of [
-        TEXTOS_EXPLORAR.buscar,
-        TEXTOS_EXPLORAR.sector,
-        TEXTOS_EXPLORAR.origen,
-      ]) {
+      for (const etiqueta of [TEXTOS_EXPLORAR.buscar, TEXTOS_EXPLORAR.sector]) {
         expect(screen.getByLabelText(etiqueta)).toBeVisible()
       }
     })
@@ -169,18 +152,17 @@ describe('VistaExplorar: buscador, filtros y URL', () => {
     })
 
     it('abrir un enlace con filtros reproduce el estado en la lista y en los controles', async () => {
-      ver(`${RUTAS.especies}?q=pro&origen=ejemplo&sector=2`)
+      ver(`${RUTAS.especies}?q=pro&sector=2`)
       await esperarLista()
       expect(filas()).toHaveLength(1)
       expect(screen.getByRole('searchbox')).toHaveValue('pro')
-      expect(screen.getByLabelText(TEXTOS_EXPLORAR.origen)).toHaveValue('ejemplo')
       expect(screen.getByLabelText(TEXTOS_EXPLORAR.sector)).toHaveValue('2')
     })
 
     it('un enlace viejo con estado o destacados no falla: esos filtros se ignoran', async () => {
-      ver(`${RUTAS.especies}?estado=Regular&destacados=1&sector=2`)
+      ver(`${RUTAS.especies}?estado=Regular&destacados=1&origen=campo&sector=2`)
       await esperarLista()
-      expect(filas()).toHaveLength(3)
+      expect(filas()).toHaveLength(2)
     })
   })
 
@@ -194,7 +176,7 @@ describe('VistaExplorar: buscador, filtros y URL', () => {
       expect(contador()).toHaveTextContent('0 especies')
       fireEvent.click(screen.getByRole('button', { name: TEXTOS_ESTADOS.limpiarFiltros }))
       expect(urlActual()).toBe(RUTAS.especies)
-      expect(filas()).toHaveLength(5)
+      expect(filas()).toHaveLength(4)
       expect(screen.getByRole('searchbox')).toHaveValue('')
     })
 

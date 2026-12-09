@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorApi } from '@/api/cliente'
-import { TEXTOS_CARTILLA, TEXTOS_ESTADOS, TEXTOS_EXPLORAR } from '@/config/constantes'
+import { TEXTOS_ESTADOS, TEXTOS_EXPLORAR } from '@/config/constantes'
 import {
   contador,
   esperarLista,
@@ -48,13 +48,13 @@ describe('VistaExplorar (Especies)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_EXPLORAR.error)
     fireEvent.click(screen.getByRole('button', { name: TEXTOS_ESTADOS.reintentar }))
     await esperarLista()
-    expect(filas()).toHaveLength(5)
+    expect(filas()).toHaveLength(4)
   })
 
-  it('una tarjeta por especie, sector y origen, en orden estable, y sin enlaces ni códigos de árbol', async () => {
+  it('una tarjeta por especie y sector, en orden estable, y sin enlaces ni códigos de árbol', async () => {
     const { container } = ver()
     await esperarLista()
-    expect(nombresVisibles()).toEqual(['Palma real', 'Molle', 'Álamo', 'Huarango', 'Huarango'])
+    expect(nombresVisibles()).toEqual(['Palma real', 'Molle', 'Huarango', 'Álamo'])
     expect(screen.queryAllByRole('link')).toHaveLength(0)
     expect(container.textContent).not.toMatch(/S0\d-A\d/)
     expect(container.querySelector('.explorar-especie__codigo')).toBeNull()
@@ -64,7 +64,7 @@ describe('VistaExplorar (Especies)', () => {
     ver()
     await esperarLista()
     expect(contador()).toHaveAttribute('aria-live', 'polite')
-    expect(contador()).toHaveTextContent('5 especies')
+    expect(contador()).toHaveTextContent('4 especies')
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'molle' } })
     await waitFor(() => expect(contador()).toHaveTextContent('1 especie'))
     expect(contador().textContent).not.toContain('especies')
@@ -86,17 +86,16 @@ describe('VistaExplorar (Especies)', () => {
   it('«Sin dato» donde falta el nombre científico', async () => {
     ver()
     await esperarLista()
-    const alamo = filas()[2]
+    const alamo = filas()[3]
     expect(alamo.querySelectorAll('.sin-dato')).toHaveLength(1)
   })
 
-  it('«Dato de ejemplo» solo en las de ejemplo, y la misma especie de campo va en su propia tarjeta', async () => {
+  it('la misma especie en un sector es una sola tarjeta con todos sus ejemplares', async () => {
     ver()
     await esperarLista()
-    const conSello = filas().filter((fila) => within(fila).queryByText(TEXTOS_CARTILLA.selloDemo))
-    expect(conSello).toHaveLength(1)
-    expect(conSello[0]).toHaveTextContent('Huarango')
-    expect(within(filas()[3]).queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
+    const huarango = filas()[2]
+    expect(huarango).toHaveTextContent('Huarango')
+    expect(huarango).toHaveTextContent(`2 ${TEXTOS_EXPLORAR.ejemplares}`)
   })
 
   it('ya no tiene estrella, «Destacado», estado general ni «Solo destacados»', async () => {
