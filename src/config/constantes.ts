@@ -376,7 +376,8 @@ export const TEXTOS_CARTILLA = {
   // Texto que aún no está redactado: se ve como provisional, nunca como dato de la API
   pendienteDeRedactar: 'Pendiente de redactar',
   provisional: 'Texto provisional',
-  fuente: 'Fuente:',
+  fuentes: 'Fuentes',
+  fuenteNuevaPestana: '(se abre en una pestaña nueva)',
 } as const
 
 // ---------- CÁPSULAS «?» Y «SOBRE ESTE ÁRBOL» ----------

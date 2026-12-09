@@ -132,11 +132,21 @@
   gap: var(--espacio-2);
 }
 
-.texto-especie__fuente {
+.fuentes-especie {
+  min-inline-size: 0;
+  margin-inline: var(--espacio-3);
+}
+
+.fuentes-especie__texto {
   margin: 0;
   font-size: var(--texto-cartilla-menor);
   color: var(--color-texto-tenue);
   overflow-wrap: anywhere;
+}
+
+.fuentes-especie__texto a {
+  color: inherit;
+  text-underline-offset: 0.15em;
 }
 
 /* Texto que aún no está redactado: borde punteado y la palabra «Texto provisional», no solo un color */

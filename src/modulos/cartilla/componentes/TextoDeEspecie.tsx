@@ -9,11 +9,9 @@ interface PropsTextoDeEspecie {
   texto?: string | null
   // Varios textos de la API (uno por elemento); vacía si no hay
   lista?: readonly string[]
-  // De dónde sale el contenido (la fuente de la ficha)
-  fuente: string | null
 }
 
-export function TextoDeEspecie({ titulo, texto = null, lista, fuente }: PropsTextoDeEspecie) {
+export function TextoDeEspecie({ titulo, texto = null, lista }: PropsTextoDeEspecie) {
   const items = (lista ?? []).map((item) => item.trim()).filter(Boolean)
   const textoLimpio = texto?.trim() || null
   const hayContenido = lista === undefined ? textoLimpio !== null : items.length > 0
@@ -37,11 +35,6 @@ export function TextoDeEspecie({ titulo, texto = null, lista, fuente }: PropsTex
                 </li>
               ))}
             </ul>
-          )}
-          {fuente !== null && (
-            <p className="texto-especie__fuente">
-              {TEXTOS_CARTILLA.fuente} {fuente}
-            </p>
           )}
         </>
       )}

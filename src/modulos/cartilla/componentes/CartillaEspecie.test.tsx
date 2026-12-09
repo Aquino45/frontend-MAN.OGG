@@ -101,16 +101,16 @@ describe('CartillaEspecie: historia y datos curiosos', () => {
   const completa = () =>
     conFicha(MOLLE, { historia: HISTORIA, datos_curiosos: CURIOSOS, fuente: FUENTE })
 
-  it('con ficha muestra la historia de la API con su fuente, sin marca provisional', () => {
+  it('con ficha muestra la historia de la API, sin su fuente debajo y sin marca provisional', () => {
     const { container } = render(<CartillaEspecie especie={completa()} />)
     const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })
     expect(within(bloque).getByText(HISTORIA)).toBeInTheDocument()
-    expect(within(bloque).getByText(new RegExp(`^Fuente: ${FUENTE}`))).toBeInTheDocument()
+    expect(within(bloque).queryByText(/Fuentes?:/)).toBeNull()
     expect(within(bloque).queryByText(TEXTOS_CARTILLA.provisional)).toBeNull()
     expect(container.querySelector('[data-provisional="true"]')).toBeNull()
   })
 
-  it('los datos curiosos van como lista, uno por elemento, con su fuente', () => {
+  it('los datos curiosos van como lista, uno por elemento', () => {
     render(<CartillaEspecie especie={completa()} />)
     const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
     const items = within(within(bloque).getByRole('list')).getAllByRole('listitem')
