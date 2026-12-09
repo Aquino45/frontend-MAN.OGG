@@ -41,7 +41,8 @@ describe('estilos de Cifras', () => {
     expect(reducido).toMatch(/animation:\s*none/)
   })
 
-  it('el aviso de simulado lleva borde punteado, no solo color', () => {
-    expect(estilosCss).toMatch(/\.cifras-aviso\s*\{[^}]*dashed/)
+  it('ya no queda el aviso de simulado con borde punteado', () => {
+    expect(estilosCss).not.toContain('cifras-aviso')
+    expect(estilosCss).not.toContain('dashed')
   })
 })

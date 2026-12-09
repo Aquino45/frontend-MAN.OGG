@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { textoEjemplares, textoMedidos, textoSinCo2, textoSimulados } from './textosCartilla'
+import { textoEjemplares, textoMedidos, textoSinCo2 } from './textosCartilla'
 
 describe('textosCartilla', () => {
   it('ejemplares en singular y plural', () => {
@@ -15,10 +15,5 @@ describe('textosCartilla', () => {
   it('cuántos árboles no tienen CO₂', () => {
     expect(textoSinCo2(1)).toBe('1 árbol sin dato de CO₂ no se suma')
     expect(textoSinCo2(4)).toBe('4 árboles sin dato de CO₂ no se suman')
-  })
-
-  it('cuántos valores sumados son simulados', () => {
-    expect(textoSimulados(1)).toBe('Incluye 1 valor simulado')
-    expect(textoSimulados(3)).toBe('Incluye 3 valores simulados')
   })
 })

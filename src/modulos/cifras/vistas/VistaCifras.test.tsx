@@ -88,17 +88,32 @@ describe('VistaCifras: contenido general y por especie', () => {
     expect(within(tabla).getByRole('row', { name: /Huarango/ })).toHaveTextContent(T.sinDato)
   })
 
-  it('CO₂ por especie: la suma de la API, con «Simulado» escrito y los árboles sin dato aparte', async () => {
+  it('CO₂ por especie: la suma de la API, sin «Simulado» y con los árboles sin dato aparte', async () => {
     ver()
     await esperarCifras()
     const region = bloque(T.especie.co2.titulo)
     const tabla = within(region).getByRole('table')
     const molle = within(tabla).getByRole('row', { name: /Molle/ })
     expect(molle).toHaveTextContent('30.8 t CO₂e')
-    expect(molle).toHaveTextContent(T.especie.co2.simulado)
     const palma = within(tabla).getByRole('row', { name: /Roystonea/ })
     expect(palma).toHaveTextContent('200 kg CO₂e')
-    expect(region).toHaveTextContent(T.especie.co2.avisoSimulado)
+    expect(region).not.toHaveTextContent(/simulad/i)
+    expect(region.querySelector('.cifras-aviso')).toBeNull()
+    expect(within(tabla).queryByRole('columnheader', { name: /simulad/i })).toBeNull()
+  })
+
+  it('avisa cuántos árboles sin dato de CO₂ no se suman', async () => {
+    ver()
+    await esperarCifras()
+    const region = bloque(T.especie.co2.titulo)
+    // Una palma, el huarango y el árbol sin nombre no tienen CO₂ (el sin nombre no entra a una especie)
+    expect(region).toHaveTextContent(T.especie.co2.sinDatoNota.replace('{n}', '2'))
+  })
+
+  it('aunque la API marque co2_simulado, en toda la página no aparece «simulado»', async () => {
+    ver()
+    await esperarCifras()
+    expect(document.body).not.toHaveTextContent(/simulad/i)
   })
 
   it('no muestra nada específico por árbol ni lo que se quitó', async () => {

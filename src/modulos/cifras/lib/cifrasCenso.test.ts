@@ -73,16 +73,20 @@ describe('calcularCifrasCenso', () => {
 
   it('el CO₂ de cada especie es la suma de la API; los árboles sin dato van aparte', () => {
     const molle = cifras.porEspecie.find((fila) => fila.nombreCientifico === 'Schinus molle')
-    expect(molle?.co2).toMatchObject({ totalKg: 30_800, conDato: 2, sinDato: 0, simulados: 2 })
+    expect(molle?.co2).toMatchObject({ totalKg: 30_800, conDato: 2, sinDato: 0 })
     const palma = cifras.porEspecie.find((fila) => fila.nombreCientifico === 'Roystonea regia')
-    expect(palma?.co2).toMatchObject({ totalKg: 200, conDato: 1, sinDato: 1, simulados: 0 })
+    expect(palma?.co2).toMatchObject({ totalKg: 200, conDato: 1, sinDato: 1 })
     const huarango = cifras.porEspecie.find((fila) => fila.nombreComun === 'Huarango')
     expect(huarango?.co2.totalKg).toBeNull()
   })
 
-  it('dice si algún CO₂ viene simulado', () => {
-    expect(cifras.hayCo2Simulado).toBe(true)
-    expect(calcularCifrasCenso(SECTORES, [arbolDePrueba('S01-A001')]).hayCo2Simulado).toBe(false)
+  it('la marca de simulado de la API se ignora: no hay campos de simulado en las cifras', () => {
+    expect(cifras).not.toHaveProperty('hayCo2Simulado')
+    expect(cifras.porEspecie[0].co2).not.toHaveProperty('simulados')
+  })
+
+  it('suma los árboles sin dato de CO₂ de todas las especies', () => {
+    expect(cifras.sinDatoCo2).toBe(2)
   })
 
   it('el nombre de la fila une el común y el científico si vienen los dos', () => {
@@ -100,7 +104,7 @@ describe('calcularCifrasCenso', () => {
       sinEspecie: 0,
       porSector: [],
       porEspecie: [],
-      hayCo2Simulado: false,
+      sinDatoCo2: 0,
     })
   })
 })

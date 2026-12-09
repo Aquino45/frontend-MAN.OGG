@@ -35,11 +35,11 @@ describe('VistaCartilla (por especie)', () => {
     expect(within(bloque).getAllByText(altura)).toHaveLength(3)
   })
 
-  it('el CO₂ total sale de los árboles y marca «Simulado»', async () => {
+  it('el CO₂ total sale de los árboles y no se marca como simulado', async () => {
     render(<VistaCartilla codigo="S01-A012" onVolver={() => {}} />)
     await screen.findByRole('heading', { name: 'Huarango' })
     const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.co2Almacenado })
-    expect(within(bloque).getByText(TEXTOS_CARTILLA.co2Simulado)).toBeInTheDocument()
+    expect(bloque).not.toHaveTextContent(/simulad/i)
     expect(bloque).toHaveTextContent(/75\s?185/)
   })
 

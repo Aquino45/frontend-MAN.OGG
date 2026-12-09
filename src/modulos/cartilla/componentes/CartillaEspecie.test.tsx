@@ -63,22 +63,18 @@ describe('CartillaEspecie: alturas', () => {
 })
 
 describe('CartillaEspecie: CO₂', () => {
-  it('muestra el total de la especie, la nota «Simulado» y los árboles sin dato', () => {
+  it('muestra el total de la especie y los árboles sin dato, sin nada de «simulado»', () => {
     render(<CartillaEspecie especie={MOLLE} />)
     const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.co2Almacenado })
     expect(within(bloque).getByText('150')).toBeInTheDocument()
-    expect(within(bloque).getByText(TEXTOS_CARTILLA.co2Simulado)).toBeInTheDocument()
-    expect(within(bloque).getByText('Incluye 1 valor simulado')).toBeInTheDocument()
     expect(within(bloque).getByText('1 árbol sin dato de CO₂ no se suma')).toBeInTheDocument()
+    expect(bloque).not.toHaveTextContent(/simulad/i)
+    expect(bloque.querySelector('.bloque-co2__simulado')).toBeNull()
   })
 
-  it('sin valores simulados no sale la nota', () => {
-    const sinSimulados = {
-      ...MOLLE,
-      estadisticas: { ...MOLLE.estadisticas, co2: { ...MOLLE.estadisticas.co2, simulados: 0 } },
-    }
-    render(<CartillaEspecie especie={sinSimulados} />)
-    expect(screen.queryByText(TEXTOS_CARTILLA.co2Simulado)).toBeNull()
+  it('en toda la cartilla no aparece «simulado» aunque la API lo marque en los árboles', () => {
+    const { container } = render(<CartillaEspecie especie={MOLLE} />)
+    expect(container).not.toHaveTextContent(/simulad/i)
   })
 
   it('sin CO₂ en ningún árbol dice «Sin dato»', () => {

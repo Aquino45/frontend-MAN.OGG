@@ -28,20 +28,25 @@ describe('estadisticasDeEspecie', () => {
       totalKg: 150,
       conDato: 2,
       sinDato: 1,
-      simulados: 1,
     })
   })
 
-  it('un valor simulado cuenta como simulado solo si tiene CO₂', () => {
-    const sinCo2Simulado = arbolDeEspecie('S', 'Molle', 'Schinus molle', {
-      co2: null,
-      simulado: true,
-    })
-    expect(estadisticasDeEspecie([sinCo2Simulado.properties]).co2).toEqual({
+  it('suma igual el CO₂ de los árboles que la API marca como simulados: la marca se ignora', () => {
+    const arboles = propiedades([
+      arbolDeEspecie('A', 'Molle', 'Schinus molle', { co2: 100, simulado: true }),
+      arbolDeEspecie('B', 'Molle', 'Schinus molle', { co2: 50, simulado: false }),
+    ])
+    const co2 = estadisticasDeEspecie(arboles).co2
+    expect(co2).toEqual({ totalKg: 150, conDato: 2, sinDato: 0 })
+    expect(co2).not.toHaveProperty('simulados')
+  })
+
+  it('un árbol sin CO₂ cuenta como sin dato aunque venga marcado como simulado', () => {
+    const sinCo2 = arbolDeEspecie('S', 'Molle', 'Schinus molle', { co2: null, simulado: true })
+    expect(estadisticasDeEspecie([sinCo2.properties]).co2).toEqual({
       totalKg: null,
       conDato: 0,
       sinDato: 1,
-      simulados: 0,
     })
   })
 
@@ -76,7 +81,7 @@ describe('estadisticasDeEspecie', () => {
     expect(estadisticasDeEspecie([])).toEqual({
       ejemplares: 0,
       altura: { promedio: null, minimo: null, maximo: null, medidos: 0 },
-      co2: { totalKg: null, conDato: 0, sinDato: 0, simulados: 0 },
+      co2: { totalKg: null, conDato: 0, sinDato: 0 },
     })
   })
 })
