@@ -647,7 +647,7 @@ export const TEXTOS_INICIO = {
     'Recorre el campus por sectores, entra a cualquier árbol y abre su cartilla: especie, altura, diámetro, estado y foto.',
   explorarMapa: 'Explorar el mapa',
   verEspecies: 'Ver especies por zona',
-  contadorArboles: 'Contador de árboles',
+  contadorEspecies: 'Especies registradas',
   contadorCargando: 'Cargando',
   tituloFranja: 'El campus, árbol por árbol.',
   fraseFranja:

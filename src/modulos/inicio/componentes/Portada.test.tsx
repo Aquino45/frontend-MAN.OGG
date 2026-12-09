@@ -4,15 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { Portada } from './Portada'
 
-const TOTAL_DE_PRUEBA = 12
+const ESPECIES_DE_PRUEBA = 12
 
 function verPortada(
   cantidadSectores: number | null,
-  totalArboles: number | null = TOTAL_DE_PRUEBA,
+  totalEspecies: number | null = ESPECIES_DE_PRUEBA,
 ) {
   return render(
     <MemoryRouter>
-      <Portada cantidadSectores={cantidadSectores} totalArboles={totalArboles} />
+      <Portada cantidadSectores={cantidadSectores} totalEspecies={totalEspecies} />
     </MemoryRouter>,
   )
 }
@@ -67,17 +67,17 @@ describe('Portada', () => {
     expect(foto?.getAttribute('src')).toMatch(/fondo-upeu/)
   })
 
-  it('el contador muestra solo el total que llega por props, sin desglose', () => {
+  it('el contador muestra solo las especies que llegan por props, sin desglose', () => {
     verPortada(5, 107)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
+    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
     expect(contador).toHaveTextContent('107')
-    expect(contador.textContent).toBe(`${TEXTOS_INICIO.contadorArboles}107`)
+    expect(contador.textContent).toBe(`${TEXTOS_INICIO.contadorEspecies}107`)
     expect(contador.querySelector('.inicio-portada__contador-detalle')).toBeNull()
   })
 
-  it('un total de cero se muestra como cero, no como «cargando»', () => {
+  it('un conteo de cero se muestra como cero, no como «cargando»', () => {
     verPortada(5, 0)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
+    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
     expect(contador).toHaveTextContent('0')
     expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
       'aria-busy',
@@ -87,7 +87,7 @@ describe('Portada', () => {
 
   it('sin datos (cargando o con error) el contador no inventa un número', () => {
     verPortada(null, null)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
+    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
     expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
       'aria-busy',
       'true',

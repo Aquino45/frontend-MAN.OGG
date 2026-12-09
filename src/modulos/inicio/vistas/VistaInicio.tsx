@@ -49,7 +49,7 @@ export function VistaInicio() {
     <div className="inicio">
       <Portada
         cantidadSectores={sectoresListos ? sectoresListos.length : null}
-        totalArboles={cifras ? cifras.totalArboles : null}
+        totalEspecies={cifras ? cifras.especiesIdentificadas : null}
       />
       <HorizontePixel desde="var(--banner-base)" fondo="var(--franja-cifras-fondo)" />
       <CifrasCenso estado={estadoCampus} cifras={cifras} onReintentar={reintentarCampus} />

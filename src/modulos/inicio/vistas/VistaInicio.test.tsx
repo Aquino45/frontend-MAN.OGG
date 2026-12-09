@@ -131,6 +131,14 @@ describe('VistaInicio', () => {
     expect(obtenerArbolesFalso).toHaveBeenCalledTimes(sectoresMock.features.length)
   })
 
+  it('el contador azul de la portada muestra las especies calculadas de los árboles de la API', async () => {
+    pedirTodoConMocks()
+    verInicio()
+    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
+    await waitFor(() => expect(contador).toHaveTextContent(formato.format(especiesEsperadas)))
+    expect(contador).toHaveTextContent(TEXTOS_INICIO.contadorEspecies)
+  })
+
   it('el antetítulo de la portada usa la cantidad de sectores de la API', async () => {
     pedirTodoConMocks()
     const { container } = verInicio()
