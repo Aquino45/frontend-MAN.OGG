@@ -8,6 +8,7 @@ Actualizado: 09/12/2026 (ticket FE-026, en revisión).
 Actualizado: 09/12/2026 (ticket FE-027, en revisión).
 Actualizado: 09/12/2026 (ticket FE-028, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-030, en revisión, solo local).
+Actualizado: 09/12/2026 (ticket FE-031, en revisión, solo local).
 
 ## Dónde estamos
 - **Mapa real (RF-10):** junto al mapa ilustrado, las vistas «Calles» (teselas de OpenStreetMap, sin clave) y «Satélite» (Esri World Imagery, solo con `VITE_ESRI_CLAVE`), con los mismos sectores y árboles: límite continuo si el sector es real y punteado si es provisional, nombre de cada sector, y los árboles con el mismo punto del mapa ilustrado (`PuntoArbol`, montado en marcadores HTML de MapLibre): cascada al entrar al sector, hover y resaltado sincronizados con la lista, foco y apertura con clic, Enter o espacio, y estrella en los destacados. Sin clave no hay satélite ni errores. Va en su propio chunk (`MapaReal`, MapLibre 6.11.2) y solo se descarga al activar una de las dos vistas; con «reducir movimiento» la cámara salta. Atribución visible: «© OpenStreetMap» en las dos vistas y la de Esri en el satélite.
@@ -30,6 +31,7 @@ Actualizado: 09/12/2026 (ticket FE-030, en revisión, solo local).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
+- FE-031 — easter egg del árbol pixelado (rama `ticket/FE-031-easter-egg-arbol-pixelado`, desde FE-030, solo local): al cambiar de ruta (Inicio, Mapa, Especies, Cifras) hay 0,05 % de que salga el árbol a pantalla completa con «El hombre olvidado», sin conversación; se sale recargando. Nunca al cargar la página, azar inyectable (`aleatorioEasterEgg` en `App`), música tras un gesto y a volumen 0,3, quieto con «reducir movimiento». Resumen en `docs/tickets/FE-031.md`.
 - FE-029 — resaltado por especie en la vista del sector (rama `ticket/FE-029-resaltado-por-especie`, desde FE-028, solo local): sale la estrella fija y la etiqueta «Destacado» del mapa y la lista del sector; un selector «Especies del sector» (con conteo) resalta con estrella todos los árboles de la especie elegida, en el mapa ilustrado, Calles y Satélite. `destacado` sigue en el contrato y en la cartilla. Resumen en `docs/tickets/FE-029.md`.
 - FE-030 — cartilla por especie (rama `ticket/FE-030-cartilla-por-especie`, desde FE-029, solo local): la cartilla muestra solo la especie del árbol (nombres, ejemplares, foto, altura promedio/mínima/máxima y CO₂ total calculados de la API); abrir un árbol resalta su especie. Historia y datos curiosos son texto provisional «Pendiente de redactar» hasta que el back traiga los campos (borrador BE-032 en el back). Resumen en `docs/tickets/FE-030.md`.
 - FE-028 — un color por sector en el mapa (rama `ticket/FE-028-colores-de-sector`, desde FE-027, solo local): paleta de 8 colores en `src/styles/sectores.tokens.css`, el color sale del id del sector, relleno semitransparente y borde del mismo color en el mapa ilustrado, Calles y Satélite, y una leyenda con el nombre y color de cada sector. Resumen en `docs/tickets/FE-028.md`.

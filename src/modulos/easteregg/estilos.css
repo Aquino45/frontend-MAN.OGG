@@ -1,0 +1,22 @@
+/* Easter egg: el árbol pixelado a pantalla completa, por encima de todo. */
+.easteregg {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--capa-desbloqueo) + 1);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--tronco-noche);
+}
+
+.easteregg:focus {
+  outline: none;
+}
+
+.easteregg__imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* Los píxeles se ven como píxeles al ampliar */
+  image-rendering: pixelated;
+}

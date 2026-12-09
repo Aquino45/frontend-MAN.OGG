@@ -6,10 +6,16 @@ import { EasterEgg } from './EasterEgg'
 
 class AudioFalso {
   static creados: AudioFalso[] = []
+  // Cuántos play() seguidos rechaza el «navegador» antes de dejar sonar
+  static rechazos = 0
   volume = 1
   loop = false
   paused = true
   play = vi.fn(() => {
+    if (AudioFalso.rechazos > 0) {
+      AudioFalso.rechazos -= 1
+      return Promise.reject(new DOMException('bloqueado', 'NotAllowedError'))
+    }
     this.paused = false
     return Promise.resolve()
   })
@@ -48,8 +54,12 @@ const capa = () => screen.queryByRole('dialog')
 describe('EasterEgg', () => {
   beforeEach(() => {
     AudioFalso.creados = []
+    AudioFalso.rechazos = 0
   })
-  afterEach(() => vi.unstubAllGlobals())
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 
   it('al cargar la página por primera vez no sortea ni sale, aunque el azar lo permita', () => {
     const azar = vi.fn(() => 0)
@@ -100,10 +110,8 @@ describe('EasterEgg', () => {
   })
 
   it('si el navegador rechaza el audio, arranca con el siguiente gesto y sin errores', async () => {
+    AudioFalso.rechazos = 1
     montar(() => 0)
-    const rechazo = vi.fn(() => Promise.reject(new DOMException('bloqueado', 'NotAllowedError')))
-    const crear = vi.spyOn(AudioFalso.prototype, 'play')
-    crear.mockImplementationOnce(rechazo)
     ir('ir al mapa')
     await screen.findByRole('dialog')
     const [audio] = AudioFalso.creados
@@ -115,7 +123,6 @@ describe('EasterEgg', () => {
     // Un segundo gesto ya no vuelve a empezar la pista
     fireEvent.pointerDown(window)
     expect(audio.play).toHaveBeenCalledTimes(2)
-    crear.mockRestore()
   })
 
   it('una vez que sale se queda y no se vuelve a sortear', async () => {
@@ -131,6 +138,8 @@ describe('EasterEgg', () => {
   })
 
   it('con «reducir movimiento» el árbol sale quieto', async () => {
+    // jsdom no dibuja en lienzos: sin contexto se usa la imagen tal cual
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     vi.stubGlobal('matchMedia', (consulta: string) => ({
       matches: consulta.includes('reduce'),
       media: consulta,

@@ -12,12 +12,15 @@ import { Cabecera, Pie, VistaNoEncontrada } from '@/modulos/armazon'
 import { precargarVistaCifras, VistaCifras } from '@/modulos/cifras'
 import { ProveedorEntradaAlterna, VistaEntrada } from '@/modulos/entrada'
 import { precargarVistaExplorar, RedireccionAEspecies, VistaExplorar } from '@/modulos/explorar'
+import { EasterEgg } from '@/modulos/easteregg'
 import { VistaInicio } from '@/modulos/inicio'
 import { precargarVistaMapa, PROPORCION_MAPA, tieneSeleccion, VistaMapa } from '@/modulos/mapa'
 
 interface PropsApp {
   // Fuente de azar del sorteo de la entrada; se inyecta en los tests.
   aleatorioEntrada?: () => number
+  // Fuente de azar del easter egg del árbol pixelado; se inyecta en los tests.
+  aleatorioEasterEgg?: () => number
 }
 
 // En Inicio, un enlace viejo con sector o árbol en la consulta pasa al mapa con la misma consulta.
@@ -68,7 +71,7 @@ function usePrecargaDePaginas() {
   }, [])
 }
 
-function Armazon({ aleatorioEntrada }: PropsApp) {
+function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
   const ubicacion = useLocation()
   usePrecargaDePaginas()
   // La entrada animada sale solo si la página se abre en Inicio; no cambia al navegar después.
@@ -92,6 +95,7 @@ function Armazon({ aleatorioEntrada }: PropsApp) {
         </Suspense>
       </main>
       <Pie />
+      <EasterEgg aleatorio={aleatorioEasterEgg} />
     </div>
   )
 
@@ -103,11 +107,11 @@ function Armazon({ aleatorioEntrada }: PropsApp) {
   )
 }
 
-export default function App({ aleatorioEntrada }: PropsApp) {
+export default function App({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
   return (
     <BrowserRouter>
       <ProveedorTransicionDePagina>
-        <Armazon aleatorioEntrada={aleatorioEntrada} />
+        <Armazon aleatorioEntrada={aleatorioEntrada} aleatorioEasterEgg={aleatorioEasterEgg} />
       </ProveedorTransicionDePagina>
     </BrowserRouter>
   )
