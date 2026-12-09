@@ -13,6 +13,7 @@ Actualizado: 09/12/2026 (ticket FE-032, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-033, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-034, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-035, en revisión, solo local).
+Actualizado: 09/12/2026 (ticket FE-036, en revisión, solo local).
 
 ## Dónde estamos
 - **Mapa real (RF-10):** junto al mapa ilustrado, las vistas «Calles» (teselas de OpenStreetMap, sin clave) y «Satélite» (Esri World Imagery, solo con `VITE_ESRI_CLAVE`), con los mismos sectores y árboles: límite continuo si el sector es real y punteado si es provisional, nombre de cada sector, y los árboles con el mismo punto del mapa ilustrado (`PuntoArbol`, montado en marcadores HTML de MapLibre): cascada al entrar al sector, hover y resaltado sincronizados con la lista, foco y apertura con clic, Enter o espacio, y estrella en los destacados. Sin clave no hay satélite ni errores. Va en su propio chunk (`MapaReal`, MapLibre 6.11.2) y solo se descarga al activar una de las dos vistas; con «reducir movimiento» la cámara salta. Atribución visible: «© OpenStreetMap» en las dos vistas y la de Esri en el satélite.
@@ -35,6 +36,7 @@ Actualizado: 09/12/2026 (ticket FE-035, en revisión, solo local).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
+- FE-036 — historia y datos curiosos de la ficha (rama `ticket/FE-036-historia-y-datos-curiosos`, desde FE-035, solo local): contrato 0.9.0; la cartilla de especie muestra `ficha.historia` y `ficha.datos_curiosos` (lista) con su fuente. «No identificado» no lleva esas dos secciones; una especie identificada sin ficha (o sin historia o sin datos) sigue con «Pendiente de redactar». Resumen en `docs/tickets/FE-036.md`.
 - FE-035 — «No identificado» al final (rama `ticket/FE-035-no-identificado-al-final`, desde FE-034, solo local): en la lista de especies del panel del sector la tarjeta «No identificado / Por verificar» va siempre al final, sin importar sus ejemplares; el resto sigue de más a menos. Se reconoce con `ESPECIE_SIN_IDENTIFICAR` (constantes). Resumen en `docs/tickets/FE-035.md`.
 - FE-034 — sin «Simulado» en el CO₂ (rama `ticket/FE-034-sin-co2-simulado`, desde FE-033, solo local): la cartilla de especie y Cifras ya no muestran la etiqueta «Simulado», la nota «Incluye N valores simulados» ni el aviso de borde punteado; si la API manda `co2_simulado: true`, la interfaz lo ignora. Se conserva «N árboles sin dato de CO₂ no se suman» (en Cifras también como nota bajo el gráfico de CO₂). Resumen en `docs/tickets/FE-034.md`.
 - FE-033 — el panel del sector lista especies (rama `ticket/FE-033-panel-por-especie`, desde FE-032, solo local): salen los botones de especie y la lista de árboles con código; ahora hay una tarjeta por especie (sprite, nombre común, científico y «N ejemplares», de más a menos) con `aria-pressed`. Elegirla resalta con estrella todos sus árboles (Ilustrado, Calles y Satélite) y abre la cartilla con un árbol representativo (el primero con foto o, si no, el primero por código; su código solo va en la URL); elegir otra mueve el resaltado y volver a elegir la misma lo quita. Resumen en `docs/tickets/FE-033.md`.
@@ -67,7 +69,7 @@ Actualizado: 09/12/2026 (ticket FE-035, en revisión, solo local).
 | Pieza | Hoy |
 |---|---|
 | `src/config/`, `src/styles/` (tema oscuro y claro, escala, movimiento y botones), `App.tsx`, `src/test/`, `scripts/verificar-colores.mjs` | existen |
-| `src/api/` (cliente y tipos generados del contrato 0.7.0), `src/mocks/`, `npm run contrato:tipos` | existen |
+| `src/api/` (cliente y tipos generados del contrato 0.9.0), `src/mocks/`, `npm run contrato:tipos` | existen |
 | `modulos/mapa/`, `modulos/tema/`, `compartido/` (estados, hooks y caché del campus), regla de ESLint de fronteras | existen |
 | `modulos/cartilla/` (19 campos, cápsulas «?» y «Sobre este árbol») | existe |
 | `modulos/entrada/`, `lib/elegirVariante` y las tablas de pesos | existen |

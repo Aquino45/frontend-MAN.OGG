@@ -42,7 +42,7 @@ censo-arboreo-frontend/
 │   │   ├── schema.d.ts        ← generado con openapi-typescript (no se edita)
 │   │   └── cliente.ts         ← obtenerSectores(), obtenerArbolesDeSector(id), obtenerArbol(codigo)
 │   ├── assets/                ← imágenes y audio del sitio que se importan desde el código (hoy `fondo-upeu.jpeg`, el banner de la portada, y `arbol-pixelado.gif` y `el-hombre-olvidado.mp3`, del easter egg)
-│   ├── mocks/                 ← mocks con la forma del contrato 0.7.0 (el resumen del árbol trae DAP, altura y origen; solo el sector 1 trae árboles); se eligen con VITE_USAR_MOCKS
+│   ├── mocks/                 ← mocks con la forma del contrato (0.9.0 en la ficha de especie) (el resumen del árbol trae DAP, altura y origen; solo el sector 1 trae árboles); se eligen con VITE_USAR_MOCKS
 │   ├── compartido/            ← lo que usan 2 módulos o más: SinDato, la marca (`marca/`: sprites pixel por especie, símbolo y wordmark del logo y la co-marca con la UPeU), los estados de carga, vacío y error, los hooks del campus con su caché (`cacheCampus`, `useSectoresDelCampus`, `useArbolesDelCampus`) y el movimiento común: `modalidadEntrada` (con el teclado no se anima), `usePideMenosMovimiento`, `transicion` (transiciones del navegador), `ProveedorTransicionDePagina` y `useEnlaceConTransicion` (cambio de página con transición)
 │   ├── lib/                   ← funciones puras que usan 2 módulos o más (formatear unidades, elegirVariante)
 │   ├── test/                  ← setup.ts de Vitest
@@ -53,7 +53,7 @@ censo-arboreo-frontend/
 │       │   ├── vistas/        ← VistaMapa
 │       │   └── index.ts       ← API pública del módulo
 │       ├── tema/              ← modo claro/oscuro: useTema + InterruptorTema
-│       ├── cartilla/          ← cartilla de la especie del árbol: componentes/ (CartillaEspecie, alturas, CO₂, textos provisionales), hooks/ (useArbol, useEspecie), lib/ (estadísticas y datos de la especie), vistas/, index.ts
+│       ├── cartilla/          ← cartilla de la especie del árbol: componentes/ (CartillaEspecie, alturas, CO₂, historia y datos curiosos de la ficha, con «Pendiente de redactar» si faltan; sin ellos para «No identificado»), hooks/ (useArbol, useEspecie), lib/ (estadísticas y datos de la especie), vistas/, index.ts
 │       ├── entrada/           ← animación de entrada al mapa, con variantes; `hooks/contextoEntrada.ts` dice a quien está debajo si la entrada sigue en curso (lo usa el árbol de Inicio)
 │       ├── armazon/           ← cabecera, navegación, pie y página «no encontrada»: lo común a todas las rutas
 │       ├── inicio/            ← página de Inicio: portada estilo banner (foto del campus a todo ancho, degradado azul, contador de árboles de la API) y el árbol animado `ArbolAnimado` (hoy sin montar, a la espera del easter egg; dibujo en `lib/dibujoArbol.ts` y `lib/piezasArbol.ts`, guion en `lib/guionArbol.ts`, animación con la API de animaciones del navegador), cifras del censo, mapa compacto de sectores y especies principales por zona (`lib/especiesPorZona.ts`, `BloqueEspeciesPorZona`; por especie y zona, sin enlaces a árboles)

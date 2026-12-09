@@ -1,4 +1,4 @@
-// Cartilla de una especie: nombre, foto, altura, CO₂, historia y datos curiosos. No pide datos: recibe la
+// Cartilla de una especie: nombre, foto, altura, CO₂, historia y datos curiosos (de la ficha de la API). No pide datos: recibe la
 // especie ya calculada. No muestra nada específico de un árbol (código, estado, DAP, ubicación…).
 import type { Ref } from 'react'
 import { SinDato } from '@/compartido/SinDato'
@@ -16,12 +16,9 @@ interface PropsCartillaEspecie {
   refTitulo?: Ref<HTMLHeadingElement>
 }
 
-// El contrato 0.7.0 no trae la historia de la especie (BE-032 la agrega): por ahora es siempre provisional.
-const HISTORIA_DE_LA_API = null
-
 export function CartillaEspecie({ especie, refTitulo }: PropsCartillaEspecie) {
-  const { nombreComun, nombreCientifico, estadisticas, ficha } = especie
-  const datoCurioso = ficha?.dato_curioso?.trim() || null
+  const { nombreComun, nombreCientifico, estadisticas, ficha, sinIdentificar } = especie
+  const fuente = ficha?.fuente ?? null
   return (
     <article
       className="cartilla"
@@ -48,12 +45,21 @@ export function CartillaEspecie({ especie, refTitulo }: PropsCartillaEspecie) {
       </div>
       <AlturasEspecie altura={estadisticas.altura} />
       <Co2Especie co2={estadisticas.co2} />
-      <TextoDeEspecie titulo={TEXTOS_CARTILLA.historia} texto={HISTORIA_DE_LA_API} fuente={null} />
-      <TextoDeEspecie
-        titulo={TEXTOS_CARTILLA.datosCuriosos}
-        texto={datoCurioso}
-        fuente={datoCurioso === null ? null : (ficha?.fuente ?? null)}
-      />
+      {/* «No identificado» no tiene historia ni datos curiosos: las secciones no existen */}
+      {!sinIdentificar && (
+        <>
+          <TextoDeEspecie
+            titulo={TEXTOS_CARTILLA.historia}
+            texto={ficha?.historia}
+            fuente={fuente}
+          />
+          <TextoDeEspecie
+            titulo={TEXTOS_CARTILLA.datosCuriosos}
+            lista={ficha?.datos_curiosos ?? []}
+            fuente={fuente}
+          />
+        </>
+      )}
     </article>
   )
 }
