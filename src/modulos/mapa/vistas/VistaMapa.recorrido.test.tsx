@@ -86,7 +86,8 @@ describe('VistaMapa: recorrido sector → árbol', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'S01-A001, Molle' })).toHaveFocus(),
+      // Tras abrir el árbol su especie queda resaltada: el nombre del punto lleva ese aviso al final
+      expect(screen.getByRole('button', { name: /^S01-A001, Molle/ })).toHaveFocus(),
     )
   })
 
@@ -239,14 +240,14 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     irA('/?sector=1&arbol=S01-A001')
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     expect(await screen.findByRole('heading', { name: 'Molle' })).toBeInTheDocument()
-    expect(screen.getByText(/Sector 1 · /)).toBeInTheDocument()
+    expect(screen.getByText(/1 ejemplar · /)).toBeInTheDocument()
   })
 
-  it('con mocks, S01-A002 y S01-A015 dicen «No encontramos el árbol» y se puede volver', async () => {
-    irA('/?sector=1&arbol=S01-A002')
+  it('un código que no existe en el campus dice «No encontramos el árbol» y se puede volver', async () => {
+    irA('/?sector=1&arbol=S01-A099')
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      `${TEXTOS_CARTILLA.noEncontrado} S01-A002`,
+      `${TEXTOS_CARTILLA.noEncontrado} S01-A099`,
     )
     fireEvent.click(screen.getByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
     await waitFor(() => expect(window.location.search).toBe('?sector=1'))

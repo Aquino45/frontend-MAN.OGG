@@ -273,23 +273,17 @@ export const HOJA_ARRASTRE = {
 // RADIO DE UN PUNTO DE ÁRBOL, EN UNIDADES SVG DEL MAPA COMPLETO (se reduce al acercar)
 export const MAPA_RADIO_PUNTO = 9
 
-// ---------- ÁRBOLES DESTACADOS ----------
+// ---------- ESTRELLA DE LA ESPECIE SELECCIONADA ----------
 
 // LADO DE LA GRILLA EN QUE SE DIBUJA LA ESTRELLA (se escala al tamaño pedido)
 export const ESTRELLA_LADO_GRILLA = 24
 
-// CONTORNO DE LA ESTRELLA DE UN ÁRBOL DESTACADO, EN LA GRILLA DE ARRIBA
+// CONTORNO DE LA ESTRELLA, EN LA GRILLA DE ARRIBA
 export const ESTRELLA_CONTORNO =
   'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'
 
 // TAMAÑO DE LA ESTRELLA RESPECTO AL PUNTO NORMAL (multiplica el diámetro del punto)
 export const MAPA_ESCALA_ESTRELLA = 2.4
-
-// TEXTOS DE LOS ÁRBOLES DESTACADOS
-export const TEXTOS_DESTACADO = {
-  etiqueta: 'Destacado',
-  leyenda: 'Árbol destacado del sector',
-} as const
 
 // RESALTADO POR ESPECIE EN LA VISTA DEL SECTOR (la estrella ya no es un árbol destacado fijo)
 export const TEXTOS_ESPECIE = {
@@ -353,7 +347,7 @@ export const ESTILO_ESTADO_GENERAL: Record<string, string> = {
 
 export const ESTILO_ESTADO_OTRO = 'otro'
 
-// TEXTOS FIJOS DE LA CARTILLA
+// TEXTOS FIJOS DE LA CARTILLA (la ficha de la especie de un árbol)
 export const TEXTOS_CARTILLA = {
   sinDato: 'Sin dato',
   volverALista: '← Lista del sector',
@@ -361,26 +355,22 @@ export const TEXTOS_CARTILLA = {
   cargando: 'Abriendo la cartilla…',
   error: 'No pudimos cargar la cartilla.',
   noEncontrado: 'No encontramos el árbol',
+  fichaDeEspecie: 'Ficha de especie',
   fotoPendiente: 'Foto pendiente',
-  fotoDelArbol: 'Foto del árbol',
-  estado: 'Estado',
-  conservacion: 'Conservación',
-  altura: 'Altura total',
-  copa: 'Copa',
-  copaNorteSur: 'N-S',
-  copaEsteOeste: 'E-O',
-  copaCero: 'registrada',
-  dap: 'DAP registrado',
-  notaDap: 'Diámetro del tronco medido a 1.30 m del suelo',
+  fotoDeEjemplar: 'Foto de un ejemplar de',
+  altura: 'Altura',
+  alturaPromedio: 'Promedio',
+  alturaMinima: 'Mínima',
+  alturaMaxima: 'Máxima',
   co2Almacenado: 'CO₂ almacenado',
-  capturaAnual: 'Captura anual',
   co2Simulado: 'Simulado',
   co2SimuladoAccesible: 'Valor simulado; se reemplazará con el dato real',
-  estadoCopa: 'Estado de copa',
-  troncoDanos: 'Tronco / daños',
-  raicesBase: 'Raíces / base',
-  interferencia: 'Interferencia',
-  registrado: 'Registrado',
+  historia: 'Historia de la especie',
+  datosCuriosos: 'Datos curiosos',
+  // Texto que aún no está redactado: se ve como provisional, nunca como dato de la API
+  pendienteDeRedactar: 'Pendiente de redactar',
+  provisional: 'Texto provisional',
+  fuente: 'Fuente:',
 } as const
 
 // ---------- CÁPSULAS «?» Y «SOBRE ESTE ÁRBOL» ----------
@@ -468,23 +458,6 @@ export const DESBLOQUEO_ANIMACION = {
 export const TEXTOS_DESBLOQUEO = {
   anuncio: 'Modo admin desbloqueado',
   palabras: ['Modo', 'admin', 'desbloqueado'],
-} as const
-
-// TEXTOS DE LAS CÁPSULAS «?» (la explicación de cada dato sale solo de la API)
-export const TEXTOS_CAPSULA = {
-  etiquetaBoton: 'Qué significa {titulo}',
-  enEsteArbol: 'En este árbol: {texto}',
-  unirTitulos: ' y ',
-} as const
-
-// TEXTOS DE LA SECCIÓN «SOBRE ESTE ÁRBOL»
-export const TEXTOS_SOBRE_ARBOL = {
-  titulo: 'Sobre este árbol',
-  motivo: 'Por qué se destaca',
-  beneficios: 'Qué aporta su especie',
-  datoCurioso: 'Dato curioso',
-  cuidados: 'Cuidados',
-  fuente: 'Fuente: {fuente}',
 } as const
 
 // CONSULTA DE MEDIOS DE QUIEN PIDE MENOS MOVIMIENTO

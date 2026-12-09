@@ -7,6 +7,7 @@ import '../especie.estilos.css'
 import '../satelite.estilos.css'
 import '../esqueleto.estilos.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { claveDeEspecie } from '@/compartido/especiesPorZona'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { EstadoError } from '@/compartido/EstadoError'
 import { VistaCartilla } from '@/modulos/cartilla'
@@ -108,10 +109,17 @@ export function VistaMapa({
   if (especieElegida !== null && especieElegida.sectorId !== sectorAbierto?.id) {
     setEspecieElegida(null)
   }
+  // Con un árbol abierto se resalta su especie (la de la cartilla), también si se llegó por un enlace;
+  // sin árbol abierto, la que se eligió en el selector.
+  const arbolAbierto =
+    seleccion.arbolCodigo !== null && arboles.estado === 'listo'
+      ? arboles.arboles.find((arbol) => arbol.properties.codigo === seleccion.arbolCodigo)
+      : undefined
   const claveEspecie =
-    especieElegida !== null && especieElegida.sectorId === sectorAbierto?.id
+    (arbolAbierto ? claveDeEspecie(arbolAbierto.properties) : null) ??
+    (especieElegida !== null && especieElegida.sectorId === sectorAbierto?.id
       ? especieElegida.clave
-      : null
+      : null)
   const seleccionarEspecie = (clave: string | null) =>
     setEspecieElegida(
       clave !== null && sectorAbierto ? { sectorId: sectorAbierto.id, clave } : null,
@@ -165,8 +173,19 @@ export function VistaMapa({
     )
   }
 
+  // Abrir un árbol deja resaltada su especie, y sigue así al volver a la lista
   const abrirArbol = (codigo: string) => {
     recordarOrigen(codigo)
+    const clave =
+      arboles.estado === 'listo'
+        ? claveDeEspecie(
+            arboles.arboles.find((arbol) => arbol.properties.codigo === codigo)?.properties ?? {
+              nombre_comun: null,
+              nombre_cientifico: null,
+            },
+          )
+        : null
+    if (clave !== null && sectorAbierto) setEspecieElegida({ sectorId: sectorAbierto.id, clave })
     seleccion.seleccionarArbol(codigo)
   }
 
@@ -256,11 +275,7 @@ export function VistaMapa({
               onReintentar={arboles.reintentar}
             />
           ) : (
-            <VistaCartilla
-              codigo={arbolCodigo}
-              nombreSector={sectorAbierto.properties.nombre}
-              onVolver={cerrarArbol}
-            />
+            <VistaCartilla codigo={arbolCodigo} onVolver={cerrarArbol} />
           )}
         </aside>
       )}

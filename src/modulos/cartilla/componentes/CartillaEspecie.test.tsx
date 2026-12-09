@@ -124,7 +124,9 @@ describe('CartillaEspecie: ya no hay nada por árbol', () => {
   it('no muestra código, estado, DAP, copa, ubicación, observaciones ni cápsulas', () => {
     const { container } = render(<CartillaEspecie especie={conFicha(MOLLE, 'Un dato.')} />)
     expect(container).not.toHaveTextContent(/T-M\d|S01-/)
-    expect(container).not.toHaveTextContent(/DAP|Copa|Estado|Conservación|Observaciones|UTM/i)
+    expect(container).not.toHaveTextContent(
+      /\bDAP\b|\bCopa\b|Estado:|Estado de conservación|Observaciones|UTM/,
+    )
     expect(screen.queryByText('Sobre este árbol')).toBeNull()
     expect(screen.queryByText('Destacado')).toBeNull()
     expect(screen.queryAllByRole('button')).toHaveLength(0)

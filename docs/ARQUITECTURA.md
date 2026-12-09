@@ -53,7 +53,7 @@ censo-arboreo-frontend/
 │       │   ├── vistas/        ← VistaMapa
 │       │   └── index.ts       ← API pública del módulo
 │       ├── tema/              ← modo claro/oscuro: useTema + InterruptorTema
-│       ├── cartilla/          ← cartilla del árbol: componentes/ (incluye las cápsulas «?» y «Sobre este árbol»), hooks/ (useArbol), lib/, vistas/, index.ts
+│       ├── cartilla/          ← cartilla de la especie del árbol: componentes/ (CartillaEspecie, alturas, CO₂, textos provisionales), hooks/ (useArbol, useEspecie), lib/ (estadísticas y datos de la especie), vistas/, index.ts
 │       ├── entrada/           ← animación de entrada al mapa, con variantes; `hooks/contextoEntrada.ts` dice a quien está debajo si la entrada sigue en curso (lo usa el árbol de Inicio)
 │       ├── armazon/           ← cabecera, navegación, pie y página «no encontrada»: lo común a todas las rutas
 │       ├── inicio/            ← página de Inicio: portada estilo banner (foto del campus a todo ancho, degradado azul, contador de árboles de la API) y el árbol animado `ArbolAnimado` (hoy sin montar, a la espera del easter egg; dibujo en `lib/dibujoArbol.ts` y `lib/piezasArbol.ts`, guion en `lib/guionArbol.ts`, animación con la API de animaciones del navegador), cifras del censo, mapa compacto de sectores y especies principales por zona (`lib/especiesPorZona.ts`, `BloqueEspeciesPorZona`; por especie y zona, sin enlaces a árboles)
