@@ -55,6 +55,9 @@ describe('VistaCartilla (por especie)', () => {
     const curiosos = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
     const items = within(within(curiosos).getByRole('list')).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual(ficha?.datos_curiosos)
+    const fuentes = screen.getByRole('region', { name: TEXTOS_CARTILLA.fuentes })
+    expect(within(fuentes).getAllByRole('link').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getAllByRole('region', { name: TEXTOS_CARTILLA.fuentes })).toHaveLength(1)
   })
 
   it('no trae nada específico del árbol: ni código, ni motivo de destacado, ni «Sobre este árbol»', async () => {

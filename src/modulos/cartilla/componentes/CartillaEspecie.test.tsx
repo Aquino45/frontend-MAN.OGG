@@ -18,7 +18,12 @@ function conFicha(datos: DatosEspecie, cambios: Partial<Ficha> = {}): DatosEspec
 
 const HISTORIA = 'Historia de prueba de la especie.'
 const CURIOSOS = ['Primer dato curioso.', 'Segundo dato curioso.', 'Tercer dato curioso.']
-const FUENTE = 'Fuente de prueba de la ficha'
+const FUENTE = [
+  'Jamaica Information Service: The Blue Mahoe — https://jis.gov.jm/information/the-blue-mahoe/',
+  'Wikipedia: Schinus molle — https://en.wikipedia.org/wiki/Schinus_molle',
+  'POWO Kew — https://powo.science.kew.org/taxon/121930-2',
+  'Wikipedia: Schinus — https://en.wikipedia.org/wiki/Schinus',
+].join('\n')
 const SIN_IDENTIFICAR: DatosEspecie = {
   ...MOLLE,
   clave: 'no identificado',
@@ -110,8 +115,42 @@ describe('CartillaEspecie: historia y datos curiosos', () => {
     const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
     const items = within(within(bloque).getByRole('list')).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual(CURIOSOS)
-    expect(within(bloque).getByText(new RegExp(`^Fuente: ${FUENTE}`))).toBeInTheDocument()
+    expect(within(bloque).queryByText(/Fuentes?:/)).toBeNull()
     expect(within(bloque).queryByText(TEXTOS_CARTILLA.provisional)).toBeNull()
+  })
+
+  it('las fuentes salen una sola vez, al final, solo con el nombre del sitio y sin duplicados', () => {
+    const { container } = render(<CartillaEspecie especie={completa()} />)
+    const fuentes = screen.getByRole('region', { name: TEXTOS_CARTILLA.fuentes })
+    expect(fuentes).toHaveTextContent(/^Fuentes: Jamaica Information Service, Wikipedia, Kew POWO/)
+    expect(within(fuentes).getAllByRole('link')).toHaveLength(3)
+    expect(container.querySelectorAll('.texto-especie__fuente')).toHaveLength(0)
+    expect(container).not.toHaveTextContent(/The Blue Mahoe|https?:\/\//)
+    expect(container.querySelector('article')?.lastElementChild).toBe(fuentes)
+  })
+
+  it('cada nombre es un enlace a su URL, en pestaña nueva, con noopener y aviso para lectores de pantalla', () => {
+    render(<CartillaEspecie especie={completa()} />)
+    const enlace = screen.getByRole('link', { name: /^Jamaica Information Service/ })
+    expect(enlace).toHaveAttribute('href', 'https://jis.gov.jm/information/the-blue-mahoe/')
+    expect(enlace).toHaveAttribute('target', '_blank')
+    expect(enlace.getAttribute('rel')).toMatch(/noopener/)
+    expect(enlace).toHaveAccessibleName(
+      `Jamaica Information Service ${TEXTOS_CARTILLA.fuenteNuevaPestana}`,
+    )
+    expect(screen.getByRole('link', { name: /^Wikipedia/ })).toHaveAttribute(
+      'href',
+      'https://en.wikipedia.org/wiki/Schinus_molle',
+    )
+  })
+
+  it('sin contenido real (pendiente) o «No identificado» no hay «Fuentes»', () => {
+    const { rerender } = render(<CartillaEspecie especie={MOLLE} />)
+    expect(screen.queryByRole('region', { name: TEXTOS_CARTILLA.fuentes })).toBeNull()
+    rerender(<CartillaEspecie especie={conFicha(SIN_IDENTIFICAR, { historia: HISTORIA })} />)
+    expect(screen.queryByRole('region', { name: TEXTOS_CARTILLA.fuentes })).toBeNull()
+    rerender(<CartillaEspecie especie={conFicha(MOLLE, { historia: null, datos_curiosos: [] })} />)
+    expect(screen.queryByRole('region', { name: TEXTOS_CARTILLA.fuentes })).toBeNull()
   })
 
   it('el dato curioso suelto (dato_curioso) ya no se usa', () => {
