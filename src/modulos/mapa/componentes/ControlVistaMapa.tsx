@@ -6,9 +6,16 @@ interface PropsControlVistaMapa {
   // Las vistas que se pueden elegir (el satélite solo existe con la clave de Esri)
   vistas: readonly VistaMapaTipo[]
   onCambiarVista: (vista: VistaMapaTipo) => void
+  // Mientras carga el mapa los botones ya ocupan su lugar, pero todavía no hacen nada
+  deshabilitado?: boolean
 }
 
-export function ControlVistaMapa({ vista, vistas, onCambiarVista }: PropsControlVistaMapa) {
+export function ControlVistaMapa({
+  vista,
+  vistas,
+  onCambiarVista,
+  deshabilitado = false,
+}: PropsControlVistaMapa) {
   return (
     <div className="control-vista-mapa">
       <div
@@ -22,6 +29,7 @@ export function ControlVistaMapa({ vista, vistas, onCambiarVista }: PropsControl
             type="button"
             className="boton boton--secundario control-vista-mapa__boton"
             aria-pressed={vista === opcion}
+            disabled={deshabilitado}
             onClick={() => onCambiarVista(opcion)}
           >
             {TEXTOS_SATELITE[opcion]}

@@ -145,17 +145,17 @@ describe('PuntosArboles', () => {
 
 describe('cascada de puntos', () => {
   it('la primera vez que se entra a un sector los puntos llegan en cascada; la segunda, ya están', () => {
+    const cascadas = (contenedor: HTMLElement) =>
+      new Set(
+        [...contenedor.querySelectorAll('.punto-arbol')].map((punto) =>
+          punto.getAttribute('data-cascada'),
+        ),
+      )
     const primera = dibujar(ARBOLES, {}, null, 901)
-    expect(primera.container.querySelector('.puntos-arboles')).toHaveAttribute(
-      'data-cascada',
-      'true',
-    )
+    expect(cascadas(primera.container)).toEqual(new Set(['true']))
     primera.unmount()
     const segunda = dibujar(ARBOLES, {}, null, 901)
-    expect(segunda.container.querySelector('.puntos-arboles')).toHaveAttribute(
-      'data-cascada',
-      'false',
-    )
+    expect(cascadas(segunda.container)).toEqual(new Set(['false']))
   })
 
   it('el escalonado tiene un tope de pasos', () => {

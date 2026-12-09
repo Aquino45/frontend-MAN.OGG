@@ -1,11 +1,12 @@
 // Pantalla principal: el mapa de sectores y, al entrar en uno, su panel con la lista de árboles
-// o la cartilla del árbol abierto. El sector y el árbol abiertos viven en la URL.
+// o la cartilla del árbol abierto. El sector y el árbol abiertos viven en la URL. Mientras llegan
+// los sectores, y mientras carga el mapa de calles o el satelital, se ve el esqueleto del mapa.
 import '../estilos.css'
 import '../hoja.estilos.css'
 import '../destacados.estilos.css'
 import '../satelite.estilos.css'
+import '../esqueleto.estilos.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { EstadoError } from '@/compartido/EstadoError'
 import { VistaCartilla } from '@/modulos/cartilla'
@@ -18,20 +19,27 @@ import {
   TEXTOS_PANEL,
 } from '@/config/constantes'
 import { obtenerConfigMapaReal, type ConfigMapaReal } from '@/config/entorno'
-import { TEXTOS_SATELITE, VISTAS_MAPA, type VistaMapaTipo } from '@/config/satelite'
+import {
+  TEXTOS_SATELITE,
+  VISTAS_MAPA,
+  type EstadoMapaReal,
+  type VistaMapaTipo,
+} from '@/config/satelite'
 import { elegirVariante } from '@/lib/elegirVariante'
 import { ControlVistaMapa } from '../componentes/ControlVistaMapa'
+import { EsqueletoMapa } from '../componentes/EsqueletoMapa'
+import { EsqueletoVistaMapa } from '../componentes/EsqueletoVistaMapa'
 import type { FormaGlifo } from '../componentes/GlifoArbol'
 import { MapaSectores } from '../componentes/MapaSectores'
 import { PanelSector } from '../componentes/PanelSector'
 import { useArbolesDeSector } from '../hooks/useArbolesDeSector'
+import { useCargaSinParpadeo } from '../hooks/useCargaSinParpadeo'
 import { useRetornoDeFoco } from '../hooks/useRetornoDeFoco'
 import { useHojaArrastrable } from '../hooks/useHojaArrastrable'
 import { useSeleccionEnUrl } from '../hooks/useSeleccionEnUrl'
+import { guardarSilueta, leerSiluetaGuardada, siluetaDeSectores } from '../lib/siluetaSectores'
 
 const TECLA_ESCAPE = 'Escape'
-// Proporción del esqueleto del mapa mientras carga (la misma del mapa compacto de Inicio)
-import { PROPORCION_MAPA } from './proporcionMapa'
 
 // MapLibre pesa: el mapa real se descarga solo cuando alguien activa «Calles» o «Satélite».
 const MapaReal = lazy(() => import('../componentes/MapaReal'))
@@ -57,12 +65,14 @@ export function VistaMapa({
     : VISTAS_MAPA.filter((vistaPosible) => vistaPosible !== 'satelite')
   const sectores = useSectoresDelCampus()
   const [vista, setVista] = useState<VistaMapaTipo>('ilustrado')
+  const [estadoMapaReal, setEstadoMapaReal] = useState<EstadoMapaReal>('cargando')
   const seleccion = useSeleccionEnUrl()
   const recordarOrigen = useRetornoDeFoco(seleccion.arbolCodigo)
   const [sectorResaltado, setSectorResaltado] = useState<number | null>(null)
   const [arbolResaltado, setArbolResaltado] = useState<string | null>(null)
   const [fraseCarga] = useState(() => FRASES_CARGA[elegirVariante(PESOS_FRASES_CARGA, aleatorio())])
-  const cantidadSectores = sectores.estado === 'listo' ? sectores.sectores.length : 0
+  const sectoresListos = sectores.estado === 'listo' ? sectores.sectores : null
+  const cantidadSectores = sectoresListos?.length ?? 0
   const formasGlifos = useMemo<FormaGlifo[]>(
     () =>
       Array.from({ length: cantidadSectores * MAPA_GLIFOS_POR_SECTOR }, () =>
@@ -71,10 +81,20 @@ export function VistaMapa({
     [cantidadSectores, aleatorio],
   )
 
-  const sectorAbierto =
-    sectores.estado === 'listo'
-      ? sectores.sectores.find((sector) => sector.id === seleccion.sectorId)
-      : undefined
+  // Carga sin parpadeo: la de los sectores y la del mapa de calles o satelital (código y teselas)
+  const faseSectores = useCargaSinParpadeo(sectores.estado === 'cargando')
+  const faseMapaReal = useCargaSinParpadeo(vista !== 'ilustrado' && estadoMapaReal === 'cargando')
+  // La silueta del esqueleto sale de los sectores: los que ya llegaron o los de la visita anterior
+  const [siluetaRecordada] = useState(() => leerSiluetaGuardada())
+  const silueta = useMemo(
+    () => (sectoresListos ? siluetaDeSectores(sectoresListos) : null),
+    [sectoresListos],
+  )
+  useEffect(() => {
+    if (silueta) guardarSilueta(silueta)
+  }, [silueta])
+
+  const sectorAbierto = sectoresListos?.find((sector) => sector.id === seleccion.sectorId)
   const arboles = useArbolesDeSector(sectorAbierto?.id ?? null)
   const { arbolCodigo, cerrarArbol, cerrarSector } = seleccion
   // Bajar la hoja del celular cierra un nivel, como Esc: con la cartilla abierta vuelve a la lista.
@@ -94,18 +114,33 @@ export function VistaMapa({
     return () => window.removeEventListener('keydown', alPulsar)
   }, [arbolCodigo, sectorAbierto, cerrarArbol, cerrarSector])
 
-  if (sectores.estado === 'cargando') {
+  const esqueletoDeLaVista = (fase: 'espera' | 'esqueleto' | 'saliendo') => (
+    <EsqueletoVistaMapa
+      fase={fase}
+      etiqueta={fraseCarga}
+      vistas={vistasDisponibles}
+      silueta={siluetaRecordada}
+      conPanel={seleccion.sectorId !== null}
+    />
+  )
+
+  // Aunque los sectores ya hayan llegado, el esqueleto que apareció cumple su tiempo mínimo
+  if (sectores.estado === 'cargando' || faseSectores === 'esqueleto') {
     return (
-      <section className="vista-mapa">
-        <EstadoCarga etiqueta={fraseCarga} forma="bloque" proporcion={PROPORCION_MAPA} />
+      <section className="vista-mapa" aria-busy="true">
+        {esqueletoDeLaVista(faseSectores === 'esqueleto' ? 'esqueleto' : 'espera')}
       </section>
     )
   }
+
+  // Al irse, el esqueleto se funde encima de lo que ya cargó
+  const esqueletoQueSeVa = faseSectores === 'saliendo' ? esqueletoDeLaVista('saliendo') : null
 
   if (sectores.estado === 'error') {
     return (
       <section className="vista-mapa">
         <EstadoError mensaje={TEXTOS_MAPA.errorSectores} onReintentar={sectores.reintentar} />
+        {esqueletoQueSeVa}
       </section>
     )
   }
@@ -119,30 +154,41 @@ export function VistaMapa({
     if (sectorId !== sectorAbierto?.id) seleccion.seleccionarSector(sectorId)
   }
 
+  // Cada vez que se cambia de vista, el mapa de calles o satelital empieza a cargar de nuevo
+  const cambiarVista = (nueva: VistaMapaTipo) => {
+    setEstadoMapaReal('cargando')
+    setVista(nueva)
+  }
+
   return (
     <section className={`vista-mapa${sectorAbierto ? ' vista-mapa--con-sector' : ''}`}>
       <div className="vista-mapa__mapa">
-        <ControlVistaMapa vista={vista} vistas={vistasDisponibles} onCambiarVista={setVista} />
+        <ControlVistaMapa vista={vista} vistas={vistasDisponibles} onCambiarVista={cambiarVista} />
         {vista !== 'ilustrado' ? (
-          <Suspense
-            fallback={
-              <EstadoCarga
-                etiqueta={TEXTOS_SATELITE.cargando[vista]}
-                forma="bloque"
-                proporcion={PROPORCION_MAPA}
+          <div className="vista-mapa__mapa-real">
+            <Suspense fallback={null}>
+              <MapaReal
+                sectores={sectores.sectores}
+                sectorSeleccionado={sectorAbierto?.id ?? null}
+                arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
+                arbolResaltado={arbolResaltado}
+                config={configMapaReal}
+                base={vista}
+                onSeleccionar={alSeleccionarSector}
+                onAbrirArbol={abrirArbol}
+                onResaltarArbol={setArbolResaltado}
+                onCambioDeEstado={setEstadoMapaReal}
               />
-            }
-          >
-            <MapaReal
-              sectores={sectores.sectores}
-              sectorSeleccionado={sectorAbierto?.id ?? null}
-              arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
-              config={configMapaReal}
-              base={vista}
-              onSeleccionar={alSeleccionarSector}
-              onAbrirArbol={abrirArbol}
-            />
-          </Suspense>
+            </Suspense>
+            {faseMapaReal !== 'contenido' && (
+              <EsqueletoMapa
+                className="vista-mapa__cubierta esqueleto-capa"
+                etiqueta={TEXTOS_SATELITE.cargando[vista]}
+                silueta={silueta}
+                fase={faseMapaReal}
+              />
+            )}
+          </div>
         ) : (
           <MapaSectores
             sectores={sectores.sectores}
@@ -187,6 +233,7 @@ export function VistaMapa({
           )}
         </aside>
       )}
+      {esqueletoQueSeVa}
     </section>
   )
 }

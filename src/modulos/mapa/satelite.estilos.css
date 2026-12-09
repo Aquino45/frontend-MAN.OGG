@@ -45,31 +45,24 @@
   gap: var(--espacio-2);
 }
 
-.mapa-satelite__marco {
-  position: relative;
-  overflow: hidden;
+/* El marco del mapa y la cubierta que lo tapa mientras carga comparten la misma caja */
+.mapa-satelite__marco,
+.vista-mapa__cubierta {
   min-block-size: var(--mapa-alto-reserva);
   block-size: var(--mapa-alto-maximo);
   border-radius: var(--radio-tarjeta);
   background: var(--color-superficie);
 }
 
+.mapa-satelite__marco {
+  position: relative;
+  overflow: hidden;
+}
+
 /* Más específico que la clase de MapLibre (.maplibregl-map pone position: relative) */
 .mapa-satelite__marco .mapa-satelite__lienzo {
   position: absolute;
   inset: 0;
-}
-
-.mapa-satelite__cargando {
-  position: absolute;
-  inset-block-end: var(--espacio-3);
-  inset-inline-start: var(--espacio-3);
-  margin: 0;
-  padding: var(--espacio-1) var(--espacio-2);
-  border-radius: var(--radio-chip);
-  background: var(--color-fondo);
-  color: var(--color-texto);
-  font-size: var(--texto-sm);
 }
 
 .mapa-satelite__atribucion {
@@ -88,7 +81,7 @@
 }
 
 @media (max-width: 55.99rem) {
-  .vista-mapa--con-sector .mapa-satelite__marco {
+  .vista-mapa--con-sector :is(.mapa-satelite__marco, .vista-mapa__cubierta) {
     block-size: var(--mapa-alto-reserva);
   }
 }
@@ -113,4 +106,21 @@
   text-shadow:
     0 0 3px var(--texto-lectura),
     0 0 6px var(--texto-lectura);
+}
+
+/* Árboles sobre Calles y Satélite: cada marcador lleva el mismo punto del mapa ilustrado (sus clases
+   y animaciones están en estilos.css y destacados.estilos.css). MapLibre mueve el marcador; lo que
+   se toca es el punto, así el lienzo cuadrado no tapa a sus vecinos. */
+.marcador-arbol,
+.marcador-arbol__lienzo {
+  pointer-events: none;
+}
+
+.marcador-arbol__lienzo {
+  display: block;
+  overflow: visible;
+}
+
+.marcador-arbol .punto-arbol {
+  pointer-events: auto;
 }

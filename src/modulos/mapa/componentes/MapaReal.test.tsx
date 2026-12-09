@@ -7,112 +7,25 @@ import {
   ATRIBUCION_POR_BASE,
   ENLACE_ATRIBUCION_OSM,
   ENLACE_ATRIBUCION_POR_BASE,
-  SATELITE_CAPA_ARBOLES,
   SATELITE_CAPA_BORDE,
   SATELITE_CAPA_BORDE_PROVISIONAL,
-  SATELITE_CAPA_ESTRELLAS,
+  SATELITE_CAPA_CONTORNO,
   SATELITE_CAPA_RELLENO,
-  SATELITE_IMAGEN_ESTRELLA,
+  SATELITE_FUENTE_SECTORES,
   TEXTOS_SATELITE,
 } from '@/config/satelite'
 import { sectoresMock } from '@/mocks'
+import {
+  MapaFalso,
+  MarcadorFalso,
+  ponerTrabajador,
+  reiniciarMapLibreFalso,
+  ultimoMapa,
+} from './mapLibreFalso'
 import MapaReal from './MapaReal'
 
-// MapLibre necesita WebGL, que jsdom no tiene: se reemplaza por un mapa falso que registra lo que
-// se le pide y deja disparar sus eventos.
-const falso = vi.hoisted(() => {
-  type Manejador = (evento: unknown) => void
-  class MapaFalso {
-    static instancias: MapaFalso[] = []
-    static fallarAlCrear = false
-    opciones: Record<string, unknown>
-    manejadores = new Map<string, Manejador[]>()
-    capas: string[] = []
-    definiciones: Record<string, Record<string, unknown>> = {}
-    imagenes: string[] = []
-    pintura: Record<string, unknown> = {}
-    datos: Record<string, unknown> = {}
-    camara: string[] = []
-    consultas: Record<string, unknown[]> = {}
-    removido = false
-    constructor(opciones: Record<string, unknown>) {
-      if (MapaFalso.fallarAlCrear) throw new Error('sin WebGL')
-      this.opciones = opciones
-      MapaFalso.instancias.push(this)
-    }
-    on(evento: string, manejador: Manejador) {
-      this.manejadores.set(evento, [...(this.manejadores.get(evento) ?? []), manejador])
-    }
-    disparar(evento: string, carga: unknown = {}) {
-      this.manejadores.get(evento)?.forEach((manejador) => manejador(carga))
-    }
-    addSource(id: string) {
-      this.datos[id] = null
-    }
-    addLayer(capa: { id: string }) {
-      this.capas.push(capa.id)
-      this.definiciones[capa.id] = capa
-    }
-    addImage(id: string) {
-      this.imagenes.push(id)
-    }
-    getSource(id: string) {
-      return { setData: (datos: unknown) => (this.datos[id] = datos) }
-    }
-    setPaintProperty(capa: string, propiedad: string, valor: unknown) {
-      this.pintura[`${capa}.${propiedad}`] = valor
-    }
-    queryRenderedFeatures(_punto: unknown, { layers }: { layers: string[] }) {
-      return this.consultas[layers[0]] ?? []
-    }
-    resize() {
-      this.camara.push('resize')
-    }
-    cameraForBounds() {
-      return { center: [0, 0], zoom: 5 }
-    }
-    jumpTo() {
-      this.camara.push('jumpTo')
-    }
-    fitBounds() {
-      this.camara.push('fitBounds')
-    }
-    getCanvas() {
-      return document.createElement('canvas')
-    }
-    remove() {
-      this.removido = true
-    }
-  }
-  class MarcadorFalso {
-    static creados: { texto: string; posicion: [number, number]; removido: boolean }[] = []
-    static clases: string[] = []
-    registro: { texto: string; posicion: [number, number]; removido: boolean }
-    constructor({ element }: { element: HTMLElement }) {
-      this.registro = { texto: element.textContent ?? '', posicion: [0, 0], removido: false }
-      MarcadorFalso.clases.push(element.className)
-      MarcadorFalso.creados.push(this.registro)
-    }
-    setLngLat(posicion: [number, number]) {
-      this.registro.posicion = posicion
-      return this
-    }
-    addTo() {
-      return this
-    }
-    remove() {
-      this.registro.removido = true
-    }
-  }
-  const ponerTrabajador = vi.fn()
-  return { MapaFalso, MarcadorFalso, ponerTrabajador }
-})
-
-vi.mock('maplibre-gl', () => ({
-  Map: falso.MapaFalso,
-  Marker: falso.MarcadorFalso,
-  setWorkerUrl: falso.ponerTrabajador,
-}))
+// MapLibre necesita WebGL, que jsdom no tiene: se reemplaza por el doble compartido.
+vi.mock('maplibre-gl', async () => (await import('./mapLibreFalso')).moduloFalso)
 
 const CONFIG: ConfigMapaReal = {
   clave: 'k&1',
@@ -131,12 +44,12 @@ function pintar(propiedades: Partial<React.ComponentProps<typeof MapaReal>> = {}
     base: 'satelite' as const,
     onSeleccionar: vi.fn(),
     onAbrirArbol: vi.fn(),
+    onCambioDeEstado: vi.fn(),
     ...propiedades,
   }
   return { ...render(<MapaReal {...props} />), props }
 }
 
-const ultimoMapa = () => falso.MapaFalso.instancias[falso.MapaFalso.instancias.length - 1]
 const cargar = () => act(() => ultimoMapa().disparar('load'))
 
 function simularMovimientoReducido(reducido: boolean) {
@@ -150,8 +63,7 @@ function simularMovimientoReducido(reducido: boolean) {
 
 describe('MapaReal', () => {
   beforeEach(() => {
-    falso.MapaFalso.instancias = []
-    falso.MapaFalso.fallarAlCrear = false
+    reiniciarMapLibreFalso()
     simularMovimientoReducido(false)
   })
 
@@ -188,14 +100,33 @@ describe('MapaReal', () => {
     },
   )
 
-  it('al cargar agrega los sectores y los árboles, y encuadra el campus', async () => {
-    pintar()
-    expect(screen.getByRole('status')).toHaveTextContent(TEXTOS_SATELITE.cargando.satelite)
+  it('al cargar agrega los sectores, encuadra el campus y avisa que está listo', async () => {
+    const { props } = pintar()
+    expect(props.onCambioDeEstado).not.toHaveBeenCalledWith('listo')
     await cargar()
     expect(ultimoMapa().capas).toContain(SATELITE_CAPA_RELLENO)
-    expect(ultimoMapa().capas).toContain(SATELITE_CAPA_ARBOLES)
-    expect(screen.queryByRole('status')).toBeNull()
     expect(ultimoMapa().camara).toEqual(['resize', 'fitBounds'])
+    expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('listo')
+  })
+
+  it('los árboles ya no son capas del mapa: solo quedan la fuente y las capas de los sectores', async () => {
+    pintar()
+    await cargar()
+    expect(ultimoMapa().fuentes).toEqual([SATELITE_FUENTE_SECTORES])
+    expect([...ultimoMapa().capas].sort()).toEqual(
+      [
+        SATELITE_CAPA_RELLENO,
+        SATELITE_CAPA_CONTORNO,
+        SATELITE_CAPA_BORDE,
+        SATELITE_CAPA_BORDE_PROVISIONAL,
+      ].sort(),
+    )
+    expect(ultimoMapa().imagenes).toEqual([])
+  })
+
+  it('la espera la dibuja quien lo usa: el mapa no pinta su propio aviso de carga', () => {
+    pintar()
+    expect(screen.queryByRole('status')).toBeNull()
   })
 
   it('con movimiento reducido la cámara salta en vez de volar', async () => {
@@ -216,53 +147,16 @@ describe('MapaReal', () => {
     expect((provisional.paint as Record<string, unknown>)['line-dasharray']).toEqual([2, 2])
   })
 
-  describe('destacados', () => {
-    afterEach(() => vi.restoreAllMocks())
-
-    it('se dibujan como estrellas, no como puntos, y los demás árboles como puntos', async () => {
-      const contexto = {
-        beginPath: vi.fn(),
-        moveTo: vi.fn(),
-        lineTo: vi.fn(),
-        closePath: vi.fn(),
-        fill: vi.fn(),
-        stroke: vi.fn(),
-        getImageData: vi.fn(() => ({ width: 52, height: 52, data: new Uint8ClampedArray(4) })),
-      }
-      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-        contexto as unknown as CanvasRenderingContext2D,
-      )
-      pintar()
-      await cargar()
-      expect(ultimoMapa().imagenes).toEqual([SATELITE_IMAGEN_ESTRELLA])
-      expect(contexto.lineTo).toHaveBeenCalledTimes(9)
-      const estrellas = ultimoMapa().definiciones[SATELITE_CAPA_ESTRELLAS]
-      expect(estrellas.type).toBe('symbol')
-      expect(estrellas.filter).toEqual(['==', ['get', 'destacado'], true])
-      const puntos = ultimoMapa().definiciones[SATELITE_CAPA_ARBOLES]
-      expect(puntos.type).toBe('circle')
-      expect(puntos.filter).toEqual(['!=', ['get', 'destacado'], true])
-    })
-
-    it('si el navegador no puede dibujar la estrella, el destacado sigue viéndose como un punto mayor', async () => {
-      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-      pintar()
-      await cargar()
-      expect(ultimoMapa().imagenes).toEqual([])
-      expect(ultimoMapa().definiciones[SATELITE_CAPA_ESTRELLAS].type).toBe('circle')
-    })
-  })
-
   it('le da a MapLibre el worker empaquetado y pone el nombre de cada sector sobre el mapa', async () => {
-    falso.MarcadorFalso.creados = []
+    MarcadorFalso.creados = []
     pintar()
     await cargar()
-    expect(falso.ponerTrabajador).toHaveBeenCalledWith(expect.any(String))
-    expect(falso.MarcadorFalso.creados.map((marcador) => marcador.texto)).toEqual(
+    expect(ponerTrabajador).toHaveBeenCalledWith(expect.any(String))
+    expect(MarcadorFalso.creados.map((marcador) => marcador.texto)).toEqual(
       SECTORES.map((sector) => sector.properties.nombre),
     )
     expect(
-      falso.MarcadorFalso.creados.every(
+      MarcadorFalso.creados.every(
         (marcador) => marcador.posicion[0] !== 0 || marcador.posicion[1] !== 0,
       ),
     ).toBe(true)
@@ -272,28 +166,29 @@ describe('MapaReal', () => {
     ['calles', 'mapa-satelite__etiqueta--calles'],
     ['satelite', 'mapa-satelite__etiqueta--satelite'],
   ] as const)('en «%s» los nombres de sector llevan su clase de contraste', async (base, clase) => {
-    falso.MarcadorFalso.clases = []
     pintar({ base })
     await cargar()
-    expect(falso.MarcadorFalso.clases).toHaveLength(SECTORES.length)
+    expect(MarcadorFalso.creados).toHaveLength(SECTORES.length)
     // Los nombres son marcadores HTML: la clase se pone en el elemento que se le da al marcador
-    expect(falso.MarcadorFalso.clases.every((clases) => clases.includes(clase))).toBe(true)
+    expect(
+      MarcadorFalso.creados.every((marcador) => marcador.elemento.classList.contains(clase)),
+    ).toBe(true)
   })
 
   it('quita los nombres del mapa al salir y los vuelve a poner si cambian los sectores', async () => {
-    falso.MarcadorFalso.creados = []
+    MarcadorFalso.creados = []
     const { rerender, props, unmount } = pintar()
     await cargar()
-    expect(falso.MarcadorFalso.creados).toHaveLength(SECTORES.length)
-    expect(falso.MarcadorFalso.creados.some((marcador) => marcador.removido)).toBe(false)
+    expect(MarcadorFalso.creados).toHaveLength(SECTORES.length)
+    expect(MarcadorFalso.creados.some((marcador) => marcador.removido)).toBe(false)
 
     rerender(<MapaReal {...props} sectores={SECTORES.slice(0, 2)} />)
-    const primerosCreados = falso.MarcadorFalso.creados.slice(0, SECTORES.length)
+    const primerosCreados = MarcadorFalso.creados.slice(0, SECTORES.length)
     expect(primerosCreados.every((marcador) => marcador.removido)).toBe(true)
-    expect(falso.MarcadorFalso.creados).toHaveLength(SECTORES.length + 2)
+    expect(MarcadorFalso.creados).toHaveLength(SECTORES.length + 2)
 
     unmount()
-    expect(falso.MarcadorFalso.creados.every((marcador) => marcador.removido)).toBe(true)
+    expect(MarcadorFalso.creados.every((marcador) => marcador.removido)).toBe(true)
   })
 
   it('no recrea el mapa cuando la vista se vuelve a dibujar con la misma configuración', async () => {
@@ -301,22 +196,17 @@ describe('MapaReal', () => {
     await cargar()
     const primero = ultimoMapa()
     rerender(<MapaReal {...props} config={{ ...CONFIG }} sectorSeleccionado={1} />)
-    expect(falso.MapaFalso.instancias).toHaveLength(1)
+    expect(MapaFalso.instancias).toHaveLength(1)
     expect(primero.removido).toBe(false)
   })
 
-  it('un clic en un árbol lo abre y un clic en un sector lo selecciona', async () => {
+  it('un clic en un sector lo selecciona', async () => {
     const { props } = pintar()
     await cargar()
-    ultimoMapa().consultas[SATELITE_CAPA_ARBOLES] = [{ properties: { codigo: 'S01-A001' } }]
-    act(() => ultimoMapa().disparar('click', { point: { x: 1, y: 1 } }))
-    expect(props.onAbrirArbol).toHaveBeenCalledWith('S01-A001')
-    expect(props.onSeleccionar).not.toHaveBeenCalled()
-
-    ultimoMapa().consultas[SATELITE_CAPA_ARBOLES] = []
     ultimoMapa().consultas[SATELITE_CAPA_RELLENO] = [{ properties: { id: 3 } }]
-    act(() => ultimoMapa().disparar('click', { point: { x: 1, y: 1 } }))
+    act(() => ultimoMapa().disparar('click', { point: { x: 1, y: 1 }, originalEvent: {} }))
     expect(props.onSeleccionar).toHaveBeenCalledWith(3)
+    expect(props.onAbrirArbol).not.toHaveBeenCalled()
   })
 
   it('los sectores se pueden elegir con los botones, sin usar el mapa', () => {
@@ -332,14 +222,27 @@ describe('MapaReal', () => {
   })
 
   it('si el mapa no se puede crear avisa y Reintentar lo vuelve a intentar', async () => {
-    falso.MapaFalso.fallarAlCrear = true
+    MapaFalso.fallarAlCrear = true
     pintar()
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_SATELITE.errorTitulo.satelite)
 
-    falso.MapaFalso.fallarAlCrear = false
+    MapaFalso.fallarAlCrear = false
     fireEvent.click(screen.getByRole('button', { name: /reintentar/i }))
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull())
-    expect(falso.MapaFalso.instancias).toHaveLength(1)
+    expect(MapaFalso.instancias).toHaveLength(1)
+  })
+
+  it('avisa «cargando» al empezar y cada vez que el mapa se vuelve a crear, y «fallo» si no se puede', async () => {
+    const { props, rerender } = pintar()
+    expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('cargando')
+    await cargar()
+    rerender(<MapaReal {...props} base="calles" />)
+    expect(props.onCambioDeEstado).toHaveBeenLastCalledWith('cargando')
+
+    MapaFalso.fallarAlCrear = true
+    const otro = pintar()
+    await screen.findByRole('alert')
+    expect(otro.props.onCambioDeEstado).toHaveBeenLastCalledWith('fallo')
   })
 
   it('al salir destruye el mapa', () => {
