@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
-import { especiesPorZona } from './especiesPorZona'
+import { claveDeEspecie, especiesPorZona } from './especiesPorZona'
 
 function arbol(
   codigo: string,
@@ -34,6 +34,24 @@ function sector(id: number): SectorFeature {
     properties: { id, nombre: `Sector ${id}`, color: null, provisional: false, total_arboles: 0 },
   } as SectorFeature
 }
+
+describe('claveDeEspecie', () => {
+  it('es el nombre científico sin espacios de más y en minúsculas', () => {
+    expect(claveDeEspecie({ nombre_comun: 'Molle', nombre_cientifico: '  Schinus MOLLE ' })).toBe(
+      'schinus molle',
+    )
+  })
+
+  it('sin científico usa el nombre común', () => {
+    expect(claveDeEspecie({ nombre_comun: ' Molle ', nombre_cientifico: null })).toBe('molle')
+    expect(claveDeEspecie({ nombre_comun: 'Molle', nombre_cientifico: '   ' })).toBe('molle')
+  })
+
+  it('sin ningún nombre no hay especie', () => {
+    expect(claveDeEspecie({ nombre_comun: null, nombre_cientifico: null })).toBeNull()
+    expect(claveDeEspecie({ nombre_comun: ' ', nombre_cientifico: '' })).toBeNull()
+  })
+})
 
 describe('especiesPorZona', () => {
   const sectores = [sector(1), sector(2)]

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ArbolFeature } from '@/api/cliente'
 import { MAPA_PASOS_CASCADA } from '@/config/constantes'
 import { arbolesSector1Mock } from '@/mocks'
+import { arbolesDeVariasEspecies, ESPECIE_MOLLE } from './arbolesDePrueba'
 import { puntosDeArboles } from './puntosDeArboles'
 
 const ARBOLES = arbolesSector1Mock.features
@@ -14,20 +15,54 @@ describe('puntosDeArboles', () => {
     expect(puntos[0].posicion).toEqual(CON_UBICACION.geometry?.coordinates)
   })
 
-  it('pone los destacados al final (lo último que se dibuja queda encima) sin cambiar el resto del orden', () => {
-    const puntos = puntosDeArboles(ARBOLES)
-    const destacados = puntos.map((punto) => punto.arbol.destacado)
-    expect(destacados.lastIndexOf(false)).toBeLessThan(destacados.indexOf(true))
-    const comunes = ARBOLES.filter((arbol) => !arbol.properties.destacado)
-    expect(puntos.slice(0, comunes.length).map((punto) => punto.arbol.codigo)).toEqual(
-      comunes.map((arbol) => arbol.properties.codigo),
-    )
+  it('sin especie elegida ningún punto va resaltado y el orden no cambia', () => {
+    const puntos = puntosDeArboles(arbolesDeVariasEspecies())
+    expect(puntos.every((punto) => !punto.deEspecieResaltada)).toBe(true)
+    expect(puntos.map((punto) => punto.arbol.codigo)).toEqual([
+      'T-M1',
+      'T-H1',
+      'T-M2',
+      'T-SN',
+      'T-H2',
+    ])
+  })
+
+  it('marca todos los árboles con ubicación de la especie elegida', () => {
+    const puntos = puntosDeArboles(arbolesDeVariasEspecies(), ESPECIE_MOLLE.clave)
+    const marcados = puntos.filter((punto) => punto.deEspecieResaltada).map((p) => p.arbol.codigo)
+    expect(marcados.sort()).toEqual(['T-M1', 'T-M2'])
+  })
+
+  it('pone los de la especie elegida al final (lo último que se dibuja queda encima) sin cambiar el resto del orden', () => {
+    const puntos = puntosDeArboles(arbolesDeVariasEspecies(), ESPECIE_MOLLE.clave)
+    expect(puntos.map((punto) => punto.arbol.codigo)).toEqual([
+      'T-H1',
+      'T-SN',
+      'T-H2',
+      'T-M1',
+      'T-M2',
+    ])
+  })
+
+  it('una especie que no está en el sector no marca nada', () => {
+    const puntos = puntosDeArboles(arbolesDeVariasEspecies(), 'no existe')
+    expect(puntos.some((punto) => punto.deEspecieResaltada)).toBe(false)
+  })
+
+  it('el destacado de la API ya no cambia el dibujo', () => {
+    const destacado = {
+      ...CON_UBICACION,
+      properties: { ...CON_UBICACION.properties, destacado: true },
+    }
+    const puntos = puntosDeArboles([destacado, ...ARBOLES.slice(1)])
+    expect(puntos[0].arbol.codigo).toBe(CON_UBICACION.properties.codigo)
+    expect(puntos.some((punto) => punto.deEspecieResaltada)).toBe(false)
   })
 
   it('el paso de la cascada sube de a uno y se queda en el tope', () => {
     const muchos = Array.from({ length: MAPA_PASOS_CASCADA + 5 }, (_, indice) => ({
       ...CON_UBICACION,
-      properties: { ...CON_UBICACION.properties, codigo: `B-${indice}`, destacado: false },
+      properties: { ...CON_UBICACION.properties, codigo: `B-${indice}` },
     }))
     const pasos = puntosDeArboles(muchos).map((punto) => punto.paso)
     expect(pasos.slice(0, 3)).toEqual([0, 1, 2])

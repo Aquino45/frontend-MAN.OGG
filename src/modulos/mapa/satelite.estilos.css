@@ -109,7 +109,7 @@
 }
 
 /* Árboles sobre Calles y Satélite: cada marcador lleva el mismo punto del mapa ilustrado (sus clases
-   y animaciones están en estilos.css y destacados.estilos.css). MapLibre mueve el marcador; lo que
+   y animaciones están en estilos.css y especie.estilos.css). MapLibre mueve el marcador; lo que
    se toca es el punto, así el lienzo cuadrado no tapa a sus vecinos. */
 .marcador-arbol,
 .marcador-arbol__lienzo {

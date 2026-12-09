@@ -7,7 +7,7 @@ import {
 } from '@/config/constantes'
 import estilosBase from './estilos.css?raw'
 import estilosHoja from './hoja.estilos.css?raw'
-import estilosDestacados from './destacados.estilos.css?raw'
+import estilosEspecie from './especie.estilos.css?raw'
 import sateliteCss from './satelite.estilos.css?raw'
 import estilosBotones from '@/styles/botones.estilos.css?raw'
 import tokensMovimiento from '@/styles/movimiento.tokens.css?raw'
@@ -31,21 +31,33 @@ describe('estilos del mapa', () => {
   })
 
   it('la estrella usa solo tokens, sin colores literales', () => {
-    const reglas = estilosDestacados.match(/\.punto-arbol--destacado[^{]*\{[^}]*\}/g) ?? []
+    const reglas = estilosEspecie.match(/\.punto-arbol--especie[^{]*\{[^}]*\}/g) ?? []
     expect(reglas.length).toBeGreaterThan(0)
     expect(reglas.join('\n')).toContain('var(--punto-destacado)')
     expect(reglas.join('\n')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
   })
 
-  it('la estrella es ámbar fija: sin destello, sin brillo, sin animación', () => {
-    expect(estilosDestacados).not.toContain('@keyframes')
-    expect(estilosDestacados).not.toContain('brillo')
-    expect(estilosDestacados).not.toContain('brightness')
-    expect(estilosDestacados).not.toMatch(/animation\s*:/)
+  it('la estrella es fija: sin destello, sin brillo, sin animación', () => {
+    expect(estilosEspecie).not.toContain('@keyframes')
+    expect(estilosEspecie).not.toContain('brillo')
+    expect(estilosEspecie).not.toContain('brightness')
+    expect(estilosEspecie).not.toMatch(/animation\s*:/)
+  })
+
+  it('la estrella se distingue por forma y tamaño, no solo por color: lleva borde y crece', () => {
+    const reglas = estilosEspecie.match(/\.punto-arbol--especie[^{]*\{[^}]*\}/g)?.join('\n') ?? ''
+    expect(reglas).toContain('stroke: var(--punto-destacado-borde)')
+    expect(estilosEspecie).toContain('var(--punto-destacado-escala)')
+  })
+
+  it('el selector de especies marca la elegida con más que el color y tiene foco visible', () => {
+    expect(estilosEspecie).toMatch(/\.selector-especies__boton--elegida[^{]*\{[^}]*border/)
+    expect(estilosEspecie).toContain('.selector-especies__boton:focus-visible')
+    expect(estilosEspecie).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
   })
 
   it('la estrella tiene foco visible por teclado', () => {
-    expect(estilosDestacados).toContain('.punto-arbol--destacado:focus-visible')
+    expect(estilosEspecie).toContain('.punto-arbol--especie:focus-visible')
   })
 })
 
@@ -175,7 +187,7 @@ describe('fila del sector a 360 px', () => {
 
 describe('movimiento del mapa', () => {
   it('ninguna hoja del mapa usa ease-in ni las duraciones y escalas antiguas', () => {
-    for (const css of [estilosCss, estilosDestacados]) {
+    for (const css of [estilosCss, estilosEspecie]) {
       expect(css).not.toMatch(/(^|[\s:,])ease-in(?![\w-])/)
       expect(css).not.toMatch(/--duracion-media|--duracion-rapida|--escala-presion/)
     }

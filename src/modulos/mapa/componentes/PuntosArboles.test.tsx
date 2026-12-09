@@ -8,11 +8,13 @@ import {
   MAPA_PASOS_CASCADA,
 } from '@/config/constantes'
 import { arbolesSector1Mock } from '@/mocks'
+import { arbolesDeVariasEspecies, ESPECIE_MOLLE } from '../lib/arbolesDePrueba'
 import { PuntosArboles } from './PuntosArboles'
 
 const ARBOLES = arbolesSector1Mock.features
 const RADIO = 6
-const NOMBRE_DESTACADO = 'S01-A012, Huarango. Destacado: Copa más amplia del sector'
+const VARIAS = arbolesDeVariasEspecies()
+const NOMBRE_MOLLE_1 = 'T-M1, Molle. Especie seleccionada'
 
 function dibujar(
   arboles: readonly ArbolFeature[] = ARBOLES,
@@ -22,6 +24,7 @@ function dibujar(
   } = {},
   codigoResaltado: string | null = null,
   sectorId = 1,
+  claveEspecie: string | null = null,
 ) {
   return render(
     <svg>
@@ -31,6 +34,7 @@ function dibujar(
         proyectarPosicion={([lon, lat]) => ({ x: lon, y: -lat })}
         radio={RADIO}
         codigoResaltado={codigoResaltado}
+        claveEspecie={claveEspecie}
         onResaltar={acciones.onResaltar ?? (() => {})}
         onAbrir={acciones.onAbrir ?? (() => {})}
       />
@@ -82,55 +86,112 @@ describe('PuntosArboles', () => {
     expect(container.querySelectorAll('.punto-arbol--resaltado')).toHaveLength(1)
   })
 
-  it('un destacado se dibuja como estrella y los normales como círculo', () => {
+  it('el destacado de la API ya no se dibuja como estrella', () => {
     const { container } = dibujar()
-    const estrella = screen.getByRole('button', { name: NOMBRE_DESTACADO })
-    expect(estrella).toHaveClass('punto-arbol--destacado')
-    expect(estrella.tagName.toLowerCase()).toBe('g')
-    expect(estrella.querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
-    expect(container.querySelectorAll('.punto-arbol--destacado')).toHaveLength(1)
-    const molle = screen.getByRole('button', { name: 'S01-A001, Molle' })
-    expect(molle.tagName.toLowerCase()).toBe('circle')
-    expect(molle).not.toHaveClass('punto-arbol--destacado')
-  })
-
-  it('la estrella es más grande que el punto normal', () => {
-    dibujar()
-    const lado = RADIO * 2 * MAPA_ESCALA_ESTRELLA
-    const escala = lado / ESTRELLA_LADO_GRILLA
-    expect(
-      screen.getByRole('button', { name: NOMBRE_DESTACADO }).querySelector('path'),
-    ).toHaveAttribute('transform', expect.stringContaining(`scale(${escala})`))
-  })
-
-  it('la estrella se dibuja por encima de los demás puntos y conserva código y teclado', () => {
-    const { container } = dibujar()
-    const puntos = [...container.querySelectorAll('.punto-arbol')]
-    expect(puntos.at(-1)).toHaveClass('punto-arbol--destacado')
-    expect(puntos.at(-1)).toHaveAttribute('data-codigo', 'S01-A012')
-    expect(puntos.at(-1)).toHaveAttribute('tabindex', '0')
-  })
-
-  it('la estrella se abre y se resalta igual que un punto normal', () => {
-    const alAbrir = vi.fn()
-    const alResaltar = vi.fn()
-    dibujar(ARBOLES, { onAbrir: alAbrir, onResaltar: alResaltar })
-    const estrella = screen.getByRole('button', { name: NOMBRE_DESTACADO })
-    fireEvent.click(estrella)
-    fireEvent.keyDown(estrella, { key: 'Enter' })
-    expect(alAbrir).toHaveBeenCalledTimes(2)
-    fireEvent.focus(estrella)
-    expect(alResaltar).toHaveBeenLastCalledWith('S01-A012')
-    fireEvent.blur(estrella)
-    expect(alResaltar).toHaveBeenLastCalledWith(null)
-  })
-
-  it('la estrella resaltada lleva sus clases', () => {
-    dibujar(ARBOLES, {}, 'S01-A012')
-    expect(screen.getByRole('button', { name: NOMBRE_DESTACADO })).toHaveClass(
-      'punto-arbol--destacado',
-      'punto-arbol--resaltado',
+    expect(ARBOLES.some((arbol) => arbol.properties.destacado)).toBe(true)
+    expect(container.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
+    expect(container.querySelectorAll('path')).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'S01-A012, Huarango' }).tagName.toLowerCase()).toBe(
+      'circle',
     )
+  })
+
+  describe('especie seleccionada', () => {
+    const elegida = () => dibujar(VARIAS, {}, null, 910, ESPECIE_MOLLE.clave)
+
+    it('los árboles de esa especie con ubicación son estrellas y los demás, círculos', () => {
+      const { container } = elegida()
+      const estrellas = container.querySelectorAll('.punto-arbol--especie')
+      expect([...estrellas].map((e) => e.getAttribute('data-codigo')).sort()).toEqual([
+        'T-M1',
+        'T-M2',
+      ])
+      for (const estrella of estrellas) {
+        expect(estrella.tagName.toLowerCase()).toBe('g')
+        expect(estrella.querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
+      }
+      const huarango = screen.getByRole('button', { name: 'T-H1, Huarango' })
+      expect(huarango.tagName.toLowerCase()).toBe('circle')
+      expect(huarango).not.toHaveClass('punto-arbol--especie')
+    })
+
+    it('la estrella dice por texto que es de la especie seleccionada', () => {
+      elegida()
+      expect(screen.getByRole('button', { name: NOMBRE_MOLLE_1 })).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'T-H1, Huarango' })).toBeInTheDocument()
+    })
+
+    it('la estrella es más grande que el punto normal', () => {
+      elegida()
+      const lado = RADIO * 2 * MAPA_ESCALA_ESTRELLA
+      const escala = lado / ESTRELLA_LADO_GRILLA
+      expect(
+        screen.getByRole('button', { name: NOMBRE_MOLLE_1 }).querySelector('path'),
+      ).toHaveAttribute('transform', expect.stringContaining(`scale(${escala})`))
+      expect(lado).toBeGreaterThan(RADIO * 2)
+    })
+
+    it('las estrellas se dibujan por encima de los demás puntos y conservan código y teclado', () => {
+      const { container } = elegida()
+      const puntos = [...container.querySelectorAll('.punto-arbol')]
+      expect(
+        puntos.slice(-2).every((punto) => punto.classList.contains('punto-arbol--especie')),
+      ).toBe(true)
+      expect(puntos.at(-1)).toHaveAttribute('tabindex', '0')
+      expect(puntos.at(-1)).toHaveAttribute('role', 'button')
+    })
+
+    it('la estrella se abre y se resalta igual que un punto normal', () => {
+      const alAbrir = vi.fn()
+      const alResaltar = vi.fn()
+      dibujar(VARIAS, { onAbrir: alAbrir, onResaltar: alResaltar }, null, 911, ESPECIE_MOLLE.clave)
+      const estrella = screen.getByRole('button', { name: NOMBRE_MOLLE_1 })
+      fireEvent.click(estrella)
+      fireEvent.keyDown(estrella, { key: 'Enter' })
+      expect(alAbrir).toHaveBeenCalledTimes(2)
+      fireEvent.focus(estrella)
+      expect(alResaltar).toHaveBeenLastCalledWith('T-M1')
+      fireEvent.blur(estrella)
+      expect(alResaltar).toHaveBeenLastCalledWith(null)
+    })
+
+    it('al cambiar de especie el resaltado pasa a la nueva, y sin especie se quita', () => {
+      const { container, rerender } = dibujar(VARIAS, {}, null, 912, ESPECIE_MOLLE.clave)
+      const codigos = () =>
+        [...container.querySelectorAll('.punto-arbol--especie')]
+          .map((e) => e.getAttribute('data-codigo'))
+          .sort()
+      expect(codigos()).toEqual(['T-M1', 'T-M2'])
+      const propiedades = {
+        sectorId: 912,
+        arboles: VARIAS,
+        proyectarPosicion: ([lon, lat]: readonly [number, number]) => ({ x: lon, y: -lat }),
+        radio: RADIO,
+        codigoResaltado: null,
+        onResaltar: () => {},
+        onAbrir: () => {},
+      }
+      rerender(
+        <svg>
+          <PuntosArboles {...propiedades} claveEspecie="prosopis pallida" />
+        </svg>,
+      )
+      expect(codigos()).toEqual(['T-H1', 'T-H2'])
+      rerender(
+        <svg>
+          <PuntosArboles {...propiedades} claveEspecie={null} />
+        </svg>,
+      )
+      expect(codigos()).toEqual([])
+    })
+
+    it('una estrella resaltada desde la lista lleva las dos clases', () => {
+      dibujar(VARIAS, {}, 'T-M1', 913, ESPECIE_MOLLE.clave)
+      expect(screen.getByRole('button', { name: NOMBRE_MOLLE_1 })).toHaveClass(
+        'punto-arbol--especie',
+        'punto-arbol--resaltado',
+      )
+    })
   })
 })
 
@@ -153,7 +214,7 @@ describe('cascada de puntos', () => {
     const base = ARBOLES.find((arbol) => arbol.geometry !== null) as ArbolFeature
     const muchos = Array.from({ length: 20 }, (_, i) => ({
       ...base,
-      properties: { ...base.properties, codigo: `B-${i}`, destacado: false },
+      properties: { ...base.properties, codigo: `B-${i}` },
     }))
     const { container } = dibujar(muchos, {}, null, 902)
     const indices = [...container.querySelectorAll<SVGElement>('.punto-arbol')].map((punto) =>

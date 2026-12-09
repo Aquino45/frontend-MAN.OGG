@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
-import { TEXTOS_MAPA } from '@/config/constantes'
+import { TEXTOS_ESPECIE, TEXTOS_MAPA } from '@/config/constantes'
 import type { ConfigMapaReal } from '@/config/entorno'
 import { TEXTOS_SATELITE } from '@/config/satelite'
 import { sectoresMock } from '@/mocks'
@@ -18,10 +18,15 @@ const configsRecibidas = vi.hoisted(() => [] as unknown[])
 
 // MapLibre necesita WebGL, que jsdom no tiene: el mapa real se reemplaza por un testigo.
 vi.mock('../componentes/MapaReal', () => ({
-  default: (props: { base: string; config: unknown; onSeleccionar: (id: number) => void }) => {
+  default: (props: {
+    base: string
+    config: unknown
+    claveEspecie?: string | null
+    onSeleccionar: (id: number) => void
+  }) => {
     configsRecibidas.push(props.config)
     return (
-      <div data-testid="mapa-real" data-base={props.base}>
+      <div data-testid="mapa-real" data-base={props.base} data-especie={props.claveEspecie ?? ''}>
         <button type="button" onClick={() => props.onSeleccionar(1)}>
           elegir sector 1
         </button>
@@ -103,6 +108,26 @@ describe('VistaMapa: calles y satélite', () => {
       expect(lista.querySelectorAll('.leyenda-sectores__item')).toHaveLength(
         sectoresMock.features.length,
       )
+    },
+  )
+
+  it.each(['calles', 'satelite'] as const)(
+    'en «%s» la especie elegida llega al mapa y la leyenda explica la estrella',
+    async (base) => {
+      render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
+      await elegirVista(TEXTOS_SATELITE[base])
+      const mapa = await screen.findByTestId('mapa-real')
+      expect(mapa).toHaveAttribute('data-especie', '')
+      expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'elegir sector 1' }))
+      fireEvent.click(await screen.findByRole('button', { name: /^Huarango \(\d+\)$/ }))
+      expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-especie', 'prosopis pallida')
+      expect(screen.getByText(TEXTOS_ESPECIE.leyenda)).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: /^Huarango \(\d+\)$/ }))
+      expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-especie', '')
+      expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).toBeNull()
     },
   )
 

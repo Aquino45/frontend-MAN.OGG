@@ -3,14 +3,14 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ArbolFeature } from '@/api/cliente'
 import {
   ESTRELLA_CONTORNO,
-  TEXTOS_DESTACADO,
+  TEXTOS_ESPECIE,
   TEXTOS_ESTADOS,
   TEXTOS_MAPA,
   TEXTOS_PANEL,
 } from '@/config/constantes'
 import { arbolesSector1Mock, sectoresMock } from '@/mocks'
 import type { EstadoArbolesDeSector } from '../hooks/useArbolesDeSector'
-import { ordenarDestacadosPrimero } from '../lib/ordenArboles'
+import { arbolesDeVariasEspecies, ESPECIE_MOLLE } from '../lib/arbolesDePrueba'
 import { PanelSector } from './PanelSector'
 
 const SECTOR_1 = sectoresMock.features[0].properties
@@ -26,9 +26,11 @@ function montar(
     onAbrir: (codigo: string) => void
     onVolver: () => void
     onReintentar: () => void
+    onSeleccionarEspecie: (clave: string | null) => void
   }> = {},
   sector = SECTOR_1,
   codigoResaltado: string | null = null,
+  claveEspecie: string | null = null,
 ) {
   return render(
     <PanelSector
@@ -36,6 +38,8 @@ function montar(
       arboles={arboles}
       fraseCarga={FRASE}
       codigoResaltado={codigoResaltado}
+      claveEspecie={claveEspecie}
+      onSeleccionarEspecie={acciones.onSeleccionarEspecie ?? (() => {})}
       onResaltar={acciones.onResaltar ?? (() => {})}
       onAbrir={acciones.onAbrir ?? (() => {})}
       onVolver={acciones.onVolver ?? (() => {})}
@@ -88,13 +92,12 @@ describe('PanelSector', () => {
     expect(volver).not.toHaveClass('boton--texto')
   })
 
-  it('estado listo: una fila por árbol, con los destacados primero, y sus datos', () => {
+  it('estado listo: una fila por árbol, en el orden de la API, y sus datos', () => {
     montar({ estado: 'listo', arboles: arbolesSector1Mock.features })
     const filas = screen.getAllByRole('listitem')
     expect(filas.map((fila) => fila.querySelector('.mapa-fila__codigo')?.textContent)).toEqual(
-      ordenarDestacadosPrimero(arbolesSector1Mock.features).map((arbol) => arbol.properties.codigo),
+      arbolesSector1Mock.features.map((arbol) => arbol.properties.codigo),
     )
-    expect(filas[0].querySelector('.mapa-fila__codigo')).toHaveTextContent('S01-A012')
     expect(screen.getByText('Molle')).toBeInTheDocument()
     expect(screen.getByText('Prosopis pallida')).toBeInTheDocument()
     expect(screen.getByText('Regular')).toBeInTheDocument()
@@ -129,25 +132,79 @@ describe('PanelSector', () => {
     expect(alVolver).toHaveBeenCalledOnce()
   })
 
-  it('la fila de un destacado lleva la estrella y la palabra «Destacado», sin repetir el motivo', () => {
+  it('ninguna fila lleva «Destacado» ni estrella fija, aunque la API marque un destacado', () => {
     const { container } = montar({ estado: 'listo', arboles: arbolesSector1Mock.features })
-    const estrellas = container.querySelectorAll('.mapa-fila__estrella')
-    expect(estrellas).toHaveLength(1)
-    const fila = estrellas[0].closest('li') as HTMLElement
-    expect(fila.querySelector('.mapa-fila__codigo')).toHaveTextContent('S01-A012')
-    expect(fila).toHaveTextContent(TEXTOS_DESTACADO.etiqueta)
-    expect(fila).not.toHaveTextContent('ejemplar de mayor copa del sector')
-    expect(container.querySelector('.mapa-fila__motivo')).toBeNull()
-    expect(estrellas[0].querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
+    expect(arbolesSector1Mock.features.some((arbol) => arbol.properties.destacado)).toBe(true)
+    expect(screen.queryByText('Destacado')).toBeNull()
+    expect(container.querySelector('.mapa-fila__destacado')).toBeNull()
+    expect(container.querySelector('.mapa-fila__estrella')).toBeNull()
   })
 
-  it('un destacado sin motivo también muestra la etiqueta', () => {
-    const sinMotivo: ArbolFeature = {
-      ...arbolesSector1Mock.features[2],
-      properties: { ...arbolesSector1Mock.features[2].properties, motivo_destacado: null },
-    }
-    montar({ estado: 'listo', arboles: [sinMotivo] })
-    expect(screen.getByText(TEXTOS_DESTACADO.etiqueta)).toBeInTheDocument()
+  describe('especies del sector', () => {
+    const ARBOLES = arbolesDeVariasEspecies()
+
+    it('sobre la lista hay un selector con cada especie y su conteo', () => {
+      montar({ estado: 'listo', arboles: ARBOLES })
+      const grupo = screen.getByRole('group', { name: TEXTOS_ESPECIE.grupo })
+      expect(grupo).toHaveTextContent('Molle (3)')
+      expect(grupo).toHaveTextContent('Huarango (2)')
+    })
+
+    it('el selector va antes de la lista de árboles', () => {
+      montar({ estado: 'listo', arboles: ARBOLES })
+      const grupo = screen.getByRole('group', { name: TEXTOS_ESPECIE.grupo })
+      const lista = screen.getByRole('list', { name: TEXTOS_PANEL.tituloLista })
+      expect(grupo.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    })
+
+    it('no hay selector mientras carga, con error o sin árboles', () => {
+      for (const estado of [
+        { estado: 'cargando' },
+        { estado: 'error' },
+        { estado: 'listo', arboles: [] },
+      ] as EstadoArbolesDeSector[]) {
+        const { unmount } = montar(estado)
+        expect(screen.queryByRole('group', { name: TEXTOS_ESPECIE.grupo })).toBeNull()
+        unmount()
+      }
+    })
+
+    it('elegir una especie avisa su clave', () => {
+      const alSeleccionar = vi.fn()
+      montar({ estado: 'listo', arboles: ARBOLES }, { onSeleccionarEspecie: alSeleccionar })
+      fireEvent.click(screen.getByRole('button', { name: 'Molle (3)' }))
+      expect(alSeleccionar).toHaveBeenCalledWith(ESPECIE_MOLLE.clave)
+    })
+
+    it('la especie elegida se marca en el selector y en cada una de sus filas', () => {
+      const { container } = montar(
+        { estado: 'listo', arboles: ARBOLES },
+        {},
+        SECTOR_1,
+        null,
+        ESPECIE_MOLLE.clave,
+      )
+      expect(screen.getByRole('button', { name: 'Molle (3)' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(screen.getByRole('button', { name: 'Huarango (2)' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      )
+      const marcadas = [...container.querySelectorAll('.mapa-fila__especie-marca')].map(
+        (marca) => marca.closest('li')?.querySelector('.mapa-fila__codigo')?.textContent,
+      )
+      expect(marcadas).toEqual(['T-M1', 'T-M2', 'T-M3'])
+      const marca = container.querySelector('.mapa-fila__especie-marca') as HTMLElement
+      expect(marca).toHaveTextContent(TEXTOS_ESPECIE.seleccionada)
+      expect(marca.querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
+    })
+
+    it('sin especie elegida ninguna fila lleva la marca', () => {
+      const { container } = montar({ estado: 'listo', arboles: ARBOLES })
+      expect(container.querySelector('.mapa-fila__especie-marca')).toBeNull()
+    })
   })
 
   it('la fila del árbol resaltado se marca', () => {

@@ -3,7 +3,7 @@
 // los sectores, y mientras carga el mapa de calles o el satelital, se ve el esqueleto del mapa.
 import '../estilos.css'
 import '../hoja.estilos.css'
-import '../destacados.estilos.css'
+import '../especie.estilos.css'
 import '../satelite.estilos.css'
 import '../esqueleto.estilos.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
