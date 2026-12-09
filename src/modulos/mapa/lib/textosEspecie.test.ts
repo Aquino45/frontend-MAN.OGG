@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { anuncioDeEspecie, etiquetaDeEspecie } from './textosEspecie'
+import { anuncioDeEspecie, textoEjemplares } from './textosEspecie'
 
-describe('etiquetaDeEspecie', () => {
-  it('une el nombre y el conteo', () => {
-    expect(etiquetaDeEspecie('Molle', 3)).toBe('Molle (3)')
+describe('textoEjemplares', () => {
+  it('dice «1 ejemplar» en singular y «N ejemplares» en plural', () => {
+    expect(textoEjemplares(1)).toBe('1 ejemplar')
+    expect(textoEjemplares(34)).toBe('34 ejemplares')
+  })
+
+  it('separa los miles con el formato del sitio', () => {
+    expect(textoEjemplares(1234)).toBe('1 234 ejemplares')
   })
 })
 

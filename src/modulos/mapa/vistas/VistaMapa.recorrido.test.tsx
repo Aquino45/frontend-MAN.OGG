@@ -21,36 +21,146 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     irA('/')
   })
 
-  it('entra al sector 1, lista sus árboles y abre su cartilla; Esc la cierra y luego el sector', async () => {
+  const tarjeta = (nombre: string) => screen.findByRole('button', { name: new RegExp(`^${nombre}`) })
+  const estrellas = () =>
+    [...document.querySelectorAll('.punto-arbol--especie')].map((e) => e.getAttribute('data-codigo'))
+
+  it('entra al sector 1 y lista una tarjeta por especie, sin códigos de árbol', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
     expect(window.location.search).toBe('?sector=1')
-
     expect(await screen.findByRole('heading', { name: 'Sector 1' })).toBeInTheDocument()
-    expect(await screen.findAllByRole('listitem')).toHaveLength(4)
-    // Los 4 árboles también son puntos del mapa
+    const lista = await screen.findByRole('list', { name: TEXTOS_ESPECIE.grupo })
+    expect(within(lista).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringContaining('Huarango'),
+      expect.stringContaining('Molle'),
+      expect.stringContaining('Palma real'),
+    ])
+    expect(lista.textContent).not.toMatch(/S01-A\d+/)
+    // Los 4 árboles siguen siendo puntos del mapa
     expect(screen.getByRole('button', { name: /^S01-A012, Huarango$/ })).toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: /^S01-A012, Huarango$/ }))
+  it('elegir una tarjeta abre la cartilla con su árbol representativo; Esc la cierra y luego el sector', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    fireEvent.click(await tarjeta('Huarango'))
+    // El código solo va en la URL
     expect(window.location.search).toBe('?sector=1&arbol=S01-A012')
     const titulo = await screen.findByRole('heading', { name: 'Huarango' })
     await waitFor(() => expect(titulo).toHaveFocus())
     expect(screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })).toBeInTheDocument()
+    expect(screen.queryByText('S01-A012')).toBeNull()
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(window.location.search).toBe('?sector=1'))
-    expect(await screen.findAllByRole('listitem')).toHaveLength(4)
+    expect(await screen.findAllByRole('listitem')).toHaveLength(3)
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(window.location.search).toBe(''))
     expect(screen.queryByRole('heading', { name: 'Sector 1' })).not.toBeInTheDocument()
   })
 
+  it('el panel es el mismo elemento al abrir la cartilla y al cerrarla con Esc (no repite su entrada)', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    const panel = await screen.findByRole('complementary', { name: /Sector 1/ })
+
+    fireEvent.click(await tarjeta('Huarango'))
+    await screen.findByRole('heading', { name: 'Huarango' })
+    expect(screen.getByRole('complementary', { name: 'S01-A012' })).toBe(panel)
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(window.location.search).toBe('?sector=1'))
+    expect(await screen.findByRole('complementary', { name: /Sector 1/ })).toBe(panel)
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^Sector 2,/ })[0])
+    expect(await screen.findByRole('complementary', { name: /Sector 2/ })).toBe(panel)
+  })
+
+  it('ni la tarjeta del panel ni la cartilla traen el motivo del destacado de la API', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    const lista = await screen.findByRole('list', { name: TEXTOS_ESPECIE.grupo })
+    expect(lista).not.toHaveTextContent('Copa más amplia del sector')
+    fireEvent.click(within(lista).getByRole('button', { name: /^Huarango/ }))
+    await screen.findByRole('heading', { name: 'Huarango' })
+    expect(screen.queryByText(/Copa más amplia del sector/)).toBeNull()
+  })
+
+  it('elegir una tarjeta resalta con estrella todos los árboles de su especie, y sigue así al volver a la lista', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    await tarjeta('Huarango')
+    expect(estrellas()).toHaveLength(0)
+
+    fireEvent.click(await tarjeta('Huarango'))
+    await screen.findByRole('heading', { name: 'Huarango' })
+    expect(estrellas()).toEqual(['S01-A012'])
+    expect(screen.getByText(TEXTOS_ESPECIE.leyenda)).toBeInTheDocument()
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(window.location.search).toBe('?sector=1'))
+    expect(await tarjeta('Huarango')).toHaveAttribute('aria-pressed', 'true')
+    expect(estrellas()).toEqual(['S01-A012'])
+  })
+
+  it('elegir otra tarjeta mueve el resaltado y volver a elegir la misma lo quita sin abrir la cartilla', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    fireEvent.click(await tarjeta('Huarango'))
+    await screen.findByRole('heading', { name: 'Huarango' })
+    fireEvent.click(screen.getByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
+
+    fireEvent.click(await tarjeta('Molle'))
+    await screen.findByRole('heading', { name: 'Molle' })
+    expect(estrellas()).toEqual(['S01-A001'])
+    fireEvent.click(screen.getByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
+    expect(await tarjeta('Molle')).toHaveAttribute('aria-pressed', 'true')
+    expect(await tarjeta('Huarango')).toHaveAttribute('aria-pressed', 'false')
+
+    // La misma otra vez: se quita el resaltado y la cartilla no se abre
+    fireEvent.click(await tarjeta('Molle'))
+    expect(estrellas()).toHaveLength(0)
+    expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).not.toBeInTheDocument()
+    expect(window.location.search).toBe('?sector=1')
+    expect(await tarjeta('Molle')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('abrir un árbol desde el mapa también resalta su especie', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'S01-A001, Molle' }))
+    await screen.findByRole('heading', { name: 'Molle' })
+    expect(estrellas()).toEqual(['S01-A001'])
+  })
+
+  it('un enlace directo a un árbol deja resaltada su especie', async () => {
+    irA('/?sector=1&arbol=S01-A002')
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    await screen.findByRole('heading', { name: 'Palma real' })
+    await waitFor(() => expect(estrellas()).toEqual(['S01-A002']))
+  })
+
+  it('la especie elegida se olvida al cambiar de sector y al volver', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    fireEvent.click(await tarjeta('Huarango'))
+    await screen.findByRole('heading', { name: 'Huarango' })
+    fireEvent.click(screen.getByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
+    expect(estrellas()).toHaveLength(1)
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(TEXTOS_PANEL.volverASectores) }))
+    await waitFor(() => expect(window.location.search).toBe(''))
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    expect(await tarjeta('Huarango')).toHaveAttribute('aria-pressed', 'false')
+    expect(estrellas()).toHaveLength(0)
+  })
+
   it('«Volver a los sectores» y «← Lista del sector» deshacen cada paso', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    const lista = await screen.findByRole('list')
-    fireEvent.click(within(lista).getByRole('button', { name: /S01-A001/ }))
+    fireEvent.click(await tarjeta('Molle'))
     await screen.findByRole('heading', { name: 'Molle' })
 
     fireEvent.click(screen.getByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
@@ -60,20 +170,16 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     await waitFor(() => expect(window.location.search).toBe(''))
   })
 
-  it('al cerrar la cartilla el foco vuelve a la fila desde donde se abrió', async () => {
+  it('al cerrar la cartilla el foco vuelve a la tarjeta desde donde se abrió', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    const lista = await screen.findByRole('list')
-    const fila = within(lista).getByRole('button', { name: /S01-A012/ })
-    fila.focus()
-    fireEvent.click(fila)
+    const original = await tarjeta('Huarango')
+    original.focus()
+    fireEvent.click(original)
     await screen.findByRole('heading', { name: 'Huarango' })
 
     fireEvent.keyDown(window, { key: 'Escape' })
-    await waitFor(() => {
-      const filaNueva = within(screen.getByRole('list')).getByRole('button', { name: /S01-A012/ })
-      expect(filaNueva).toHaveFocus()
-    })
+    await waitFor(async () => expect(await tarjeta('Huarango')).toHaveFocus())
   })
 
   it('al cerrar la cartilla el foco vuelve al punto desde donde se abrió', async () => {
@@ -95,145 +201,8 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
     expect(await screen.findByRole('complementary', { name: /Sector 1/ })).toBeInTheDocument()
-    fireEvent.click(await screen.findByRole('button', { name: /^S01-A012, Huarango$/ }))
+    fireEvent.click(await tarjeta('Huarango'))
     expect(await screen.findByRole('complementary', { name: 'S01-A012' })).toBeInTheDocument()
-  })
-
-  it('el panel es el mismo elemento al abrir la cartilla y al cerrarla con Esc (no repite su entrada)', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    const panel = await screen.findByRole('complementary', { name: /Sector 1/ })
-
-    fireEvent.click(await screen.findByRole('button', { name: /^S01-A012, Huarango$/ }))
-    await screen.findByRole('heading', { name: 'Huarango' })
-    expect(screen.getByRole('complementary', { name: 'S01-A012' })).toBe(panel)
-
-    fireEvent.keyDown(window, { key: 'Escape' })
-    await waitFor(() => expect(window.location.search).toBe('?sector=1'))
-    expect(await screen.findByRole('complementary', { name: /Sector 1/ })).toBe(panel)
-
-    fireEvent.click(screen.getAllByRole('button', { name: /^Sector 2,/ })[0])
-    expect(await screen.findByRole('complementary', { name: /Sector 2/ })).toBe(panel)
-  })
-
-  it('ni la fila del panel ni la cartilla traen el motivo del destacado de la API', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    const lista = await screen.findByRole('list')
-    expect(lista).not.toHaveTextContent('Copa más amplia del sector')
-    fireEvent.click(within(lista).getByRole('button', { name: /S01-A012/ }))
-    await screen.findByRole('heading', { name: 'Huarango' })
-    expect(screen.queryByText(/Copa más amplia del sector/)).toBeNull()
-  })
-
-  it('abrir un árbol resalta todos los árboles de su especie, y sigue así al volver a la lista', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    const lista = await screen.findByRole('list')
-    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
-
-    fireEvent.click(within(lista).getByRole('button', { name: /S01-A012/ }))
-    await screen.findByRole('heading', { name: 'Huarango' })
-    expect(window.location.search).toBe('?sector=1&arbol=S01-A012')
-    expect(
-      [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
-        e.getAttribute('data-codigo'),
-      ),
-    ).toEqual(['S01-A012'])
-
-    fireEvent.keyDown(window, { key: 'Escape' })
-    await waitFor(() => expect(window.location.search).toBe('?sector=1'))
-    expect(await screen.findByRole('button', { name: 'Huarango (1)' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(1)
-  })
-
-  it('abrir un árbol desde el mapa también resalta su especie', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    fireEvent.click(await screen.findByRole('button', { name: 'S01-A001, Molle' }))
-    await screen.findByRole('heading', { name: 'Molle' })
-    expect(
-      [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
-        e.getAttribute('data-codigo'),
-      ),
-    ).toEqual(['S01-A001'])
-  })
-
-  it('un enlace directo a un árbol deja resaltada su especie', async () => {
-    irA('/?sector=1&arbol=S01-A002')
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    await screen.findByRole('heading', { name: 'Palma real' })
-    await waitFor(() =>
-      expect(
-        [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
-          e.getAttribute('data-codigo'),
-        ),
-      ).toEqual(['S01-A002']),
-    )
-  })
-
-  it('elegir una especie en la lista pone estrella a sus árboles en el mapa y no toca la URL', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    await screen.findByRole('group', { name: TEXTOS_ESPECIE.grupo })
-    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
-
-    fireEvent.click(screen.getByRole('button', { name: 'Huarango (1)' }))
-    expect(screen.getByRole('button', { name: 'Huarango (1)' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-    const estrellas = document.querySelectorAll('.punto-arbol--especie')
-    expect([...estrellas].map((e) => e.getAttribute('data-codigo'))).toEqual(['S01-A012'])
-    expect(
-      screen.getByRole('button', { name: 'S01-A012, Huarango. Especie seleccionada' }),
-    ).toBeInTheDocument()
-    expect(screen.getByText(TEXTOS_ESPECIE.leyenda)).toBeInTheDocument()
-    expect(window.location.search).toBe('?sector=1')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Molle (1)' }))
-    expect(
-      [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
-        e.getAttribute('data-codigo'),
-      ),
-    ).toEqual(['S01-A001'])
-
-    fireEvent.click(screen.getByRole('button', { name: 'Molle (1)' }))
-    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
-    expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).not.toBeInTheDocument()
-  })
-
-  it('la especie elegida se olvida al cambiar de sector y al volver', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Huarango (1)' }))
-    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(1)
-
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(TEXTOS_PANEL.volverASectores) }))
-    await waitFor(() => expect(window.location.search).toBe(''))
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    const huarango = await screen.findByRole('button', { name: 'Huarango (1)' })
-    expect(huarango).toHaveAttribute('aria-pressed', 'false')
-    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
-  })
-
-  it('la especie elegida sigue al abrir un árbol y volver a la lista', async () => {
-    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
-    fireEvent.click(await screen.findByRole('button', { name: 'Huarango (1)' }))
-    fireEvent.click(
-      screen.getByRole('button', { name: 'S01-A012, Huarango. Especie seleccionada' }),
-    )
-    await screen.findByRole('heading', { name: 'Huarango' })
-    fireEvent.keyDown(window, { key: 'Escape' })
-    await waitFor(() => expect(window.location.search).toBe('?sector=1'))
-    expect(await screen.findByRole('button', { name: 'Huarango (1)' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
   })
 
   it('una URL con sector y árbol lleva directo a la cartilla', async () => {

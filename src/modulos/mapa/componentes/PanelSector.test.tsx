@@ -1,16 +1,10 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import type { ArbolFeature } from '@/api/cliente'
-import {
-  ESTRELLA_CONTORNO,
-  TEXTOS_ESPECIE,
-  TEXTOS_ESTADOS,
-  TEXTOS_MAPA,
-  TEXTOS_PANEL,
-} from '@/config/constantes'
+import { TEXTOS_ESPECIE, TEXTOS_ESTADOS, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
 import { arbolesSector1Mock, sectoresMock } from '@/mocks'
 import type { EstadoArbolesDeSector } from '../hooks/useArbolesDeSector'
 import { arbolesDeVariasEspecies, ESPECIE_MOLLE } from '../lib/arbolesDePrueba'
+import type { EspecieDelSector } from '../lib/especiesDeSector'
 import { PanelSector } from './PanelSector'
 
 const SECTOR_1 = sectoresMock.features[0].properties
@@ -22,14 +16,11 @@ const FRASE = 'Contando árboles…'
 function montar(
   arboles: EstadoArbolesDeSector,
   acciones: Partial<{
-    onResaltar: (codigo: string | null) => void
-    onAbrir: (codigo: string) => void
+    onElegirEspecie: (especie: EspecieDelSector) => void
     onVolver: () => void
     onReintentar: () => void
-    onSeleccionarEspecie: (clave: string | null) => void
   }> = {},
   sector = SECTOR_1,
-  codigoResaltado: string | null = null,
   claveEspecie: string | null = null,
 ) {
   return render(
@@ -37,11 +28,8 @@ function montar(
       sector={sector}
       arboles={arboles}
       fraseCarga={FRASE}
-      codigoResaltado={codigoResaltado}
       claveEspecie={claveEspecie}
-      onSeleccionarEspecie={acciones.onSeleccionarEspecie ?? (() => {})}
-      onResaltar={acciones.onResaltar ?? (() => {})}
-      onAbrir={acciones.onAbrir ?? (() => {})}
+      onElegirEspecie={acciones.onElegirEspecie ?? (() => {})}
       onVolver={acciones.onVolver ?? (() => {})}
       onReintentar={acciones.onReintentar ?? (() => {})}
     />,
@@ -92,132 +80,69 @@ describe('PanelSector', () => {
     expect(volver).not.toHaveClass('boton--texto')
   })
 
-  it('estado listo: una fila por árbol, en el orden de la API, y sus datos', () => {
+  it('estado listo: una tarjeta por especie, de más a menos ejemplares, sin códigos', () => {
+    montar({ estado: 'listo', arboles: arbolesDeVariasEspecies() })
+    const lista = screen.getByRole('list', { name: TEXTOS_ESPECIE.grupo })
+    const tarjetas = within(lista).getAllByRole('listitem')
+    expect(tarjetas).toHaveLength(2)
+    expect(tarjetas[0]).toHaveTextContent('Molle')
+    expect(tarjetas[0]).toHaveTextContent('3 ejemplares')
+    expect(tarjetas[1]).toHaveTextContent('Huarango')
+    expect(tarjetas[1]).toHaveTextContent('2 ejemplares')
+    expect(lista).not.toHaveTextContent(/T-[MH]\d|T-SN/)
+  })
+
+  it('con los árboles del mock no muestra códigos, estados ni «Sin ubicación»', () => {
     montar({ estado: 'listo', arboles: arbolesSector1Mock.features })
-    const filas = screen.getAllByRole('listitem')
-    expect(filas.map((fila) => fila.querySelector('.mapa-fila__codigo')?.textContent)).toEqual(
-      arbolesSector1Mock.features.map((arbol) => arbol.properties.codigo),
+    const lista = screen.getByRole('list', { name: TEXTOS_ESPECIE.grupo })
+    expect(lista).not.toHaveTextContent(/S01-A\d+/)
+    expect(lista).not.toHaveTextContent('Regular')
+    expect(lista).not.toHaveTextContent(TEXTOS_PANEL.sinUbicacion)
+    expect(lista).toHaveTextContent('Prosopis pallida')
+  })
+
+  it('no hay botones de filtro por especie ni un grupo «Especies del sector»', () => {
+    montar({ estado: 'listo', arboles: arbolesDeVariasEspecies() })
+    expect(screen.queryByRole('group', { name: TEXTOS_ESPECIE.grupo })).toBeNull()
+    expect(screen.queryByRole('button', { name: /\(\d+\)/ })).toBeNull()
+  })
+
+  it('elegir una tarjeta avisa la especie con su árbol representativo', () => {
+    const alElegir = vi.fn()
+    montar({ estado: 'listo', arboles: arbolesDeVariasEspecies() }, { onElegirEspecie: alElegir })
+    fireEvent.click(screen.getByRole('button', { name: /^Molle/ }))
+    expect(alElegir).toHaveBeenCalledWith(
+      expect.objectContaining({ clave: ESPECIE_MOLLE.clave, codigoRepresentativo: 'T-M1' }),
     )
-    expect(screen.getByText('Molle')).toBeInTheDocument()
-    expect(screen.getByText('Prosopis pallida')).toBeInTheDocument()
-    expect(screen.getByText('Regular')).toBeInTheDocument()
   })
 
-  it('un árbol sin nombre dice «Sin dato» y uno sin ubicación dice «Sin ubicación»', () => {
-    const sinUbicacion: ArbolFeature = {
-      ...arbolesSector1Mock.features[3],
-      geometry: null,
-    }
-    montar({ estado: 'listo', arboles: [sinUbicacion] })
-    expect(screen.getAllByText(TEXTOS_PANEL.sinDatoNombre).length).toBeGreaterThanOrEqual(1)
-    expect(screen.getByText(TEXTOS_PANEL.sinUbicacion)).toBeInTheDocument()
-  })
-
-  it('click abre el árbol; hover y foco lo resaltan, y «Volver» sale del sector', () => {
-    const alAbrir = vi.fn()
-    const alResaltar = vi.fn()
+  it('«Volver» sale del sector', () => {
     const alVolver = vi.fn()
-    montar(
-      { estado: 'listo', arboles: arbolesSector1Mock.features },
-      { onAbrir: alAbrir, onResaltar: alResaltar, onVolver: alVolver },
-    )
-    const [primera] = screen.getAllByRole('button', { name: /S01-A001/ })
-    fireEvent.pointerEnter(primera)
-    expect(alResaltar).toHaveBeenLastCalledWith('S01-A001')
-    fireEvent.pointerLeave(primera)
-    expect(alResaltar).toHaveBeenLastCalledWith(null)
-    fireEvent.click(primera)
-    expect(alAbrir).toHaveBeenCalledWith('S01-A001')
+    montar({ estado: 'listo', arboles: arbolesDeVariasEspecies() }, { onVolver: alVolver })
     fireEvent.click(screen.getByRole('button', { name: new RegExp(TEXTOS_PANEL.volverASectores) }))
     expect(alVolver).toHaveBeenCalledOnce()
   })
 
-  it('ninguna fila lleva «Destacado» ni estrella fija, aunque la API marque un destacado', () => {
-    const { container } = montar({ estado: 'listo', arboles: arbolesSector1Mock.features })
-    expect(arbolesSector1Mock.features.some((arbol) => arbol.properties.destacado)).toBe(true)
-    expect(screen.queryByText('Destacado')).toBeNull()
-    expect(container.querySelector('.mapa-fila__destacado')).toBeNull()
-    expect(container.querySelector('.mapa-fila__estrella')).toBeNull()
+  it('la especie elegida se marca con aria-pressed y con texto', () => {
+    montar({ estado: 'listo', arboles: arbolesDeVariasEspecies() }, {}, SECTOR_1, ESPECIE_MOLLE.clave)
+    const molle = screen.getByRole('button', { name: /^Molle/ })
+    expect(molle).toHaveAttribute('aria-pressed', 'true')
+    expect(molle).toHaveTextContent(TEXTOS_ESPECIE.seleccionada)
+    expect(screen.getByRole('button', { name: /^Huarango/ })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
   })
 
-  describe('especies del sector', () => {
-    const ARBOLES = arbolesDeVariasEspecies()
-
-    it('sobre la lista hay un selector con cada especie y su conteo', () => {
-      montar({ estado: 'listo', arboles: ARBOLES })
-      const grupo = screen.getByRole('group', { name: TEXTOS_ESPECIE.grupo })
-      expect(grupo).toHaveTextContent('Molle (3)')
-      expect(grupo).toHaveTextContent('Huarango (2)')
-    })
-
-    it('el selector va antes de la lista de árboles', () => {
-      montar({ estado: 'listo', arboles: ARBOLES })
-      const grupo = screen.getByRole('group', { name: TEXTOS_ESPECIE.grupo })
-      const lista = screen.getByRole('list', { name: TEXTOS_PANEL.tituloLista })
-      expect(grupo.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    })
-
-    it('no hay selector mientras carga, con error o sin árboles', () => {
-      for (const estado of [
-        { estado: 'cargando' },
-        { estado: 'error' },
-        { estado: 'listo', arboles: [] },
-      ] as EstadoArbolesDeSector[]) {
-        const { unmount } = montar(estado)
-        expect(screen.queryByRole('group', { name: TEXTOS_ESPECIE.grupo })).toBeNull()
-        unmount()
-      }
-    })
-
-    it('elegir una especie avisa su clave', () => {
-      const alSeleccionar = vi.fn()
-      montar({ estado: 'listo', arboles: ARBOLES }, { onSeleccionarEspecie: alSeleccionar })
-      fireEvent.click(screen.getByRole('button', { name: 'Molle (3)' }))
-      expect(alSeleccionar).toHaveBeenCalledWith(ESPECIE_MOLLE.clave)
-    })
-
-    it('la especie elegida se marca en el selector y en cada una de sus filas', () => {
-      const { container } = montar(
-        { estado: 'listo', arboles: ARBOLES },
-        {},
-        SECTOR_1,
-        null,
-        ESPECIE_MOLLE.clave,
-      )
-      expect(screen.getByRole('button', { name: 'Molle (3)' })).toHaveAttribute(
-        'aria-pressed',
-        'true',
-      )
-      expect(screen.getByRole('button', { name: 'Huarango (2)' })).toHaveAttribute(
-        'aria-pressed',
-        'false',
-      )
-      const marcadas = [...container.querySelectorAll('.mapa-fila__especie-marca')].map(
-        (marca) => marca.closest('li')?.querySelector('.mapa-fila__codigo')?.textContent,
-      )
-      expect(marcadas).toEqual(['T-M1', 'T-M2', 'T-M3'])
-      const marca = container.querySelector('.mapa-fila__especie-marca') as HTMLElement
-      expect(marca).toHaveTextContent(TEXTOS_ESPECIE.seleccionada)
-      expect(marca.querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
-    })
-
-    it('sin especie elegida ninguna fila lleva la marca', () => {
-      const { container } = montar({ estado: 'listo', arboles: ARBOLES })
-      expect(container.querySelector('.mapa-fila__especie-marca')).toBeNull()
-    })
-  })
-
-  it('la fila del árbol resaltado se marca', () => {
-    const { container } = montar(
-      { estado: 'listo', arboles: arbolesSector1Mock.features },
-      {},
-      SECTOR_1,
-      'S01-A012',
-    )
-    expect(container.querySelectorAll('.mapa-fila--resaltada')).toHaveLength(1)
-    expect(container.querySelector('.mapa-fila--resaltada')).toHaveAttribute(
-      'data-codigo',
-      'S01-A012',
-    )
+  it('no hay lista mientras carga, con error o sin árboles', () => {
+    for (const estado of [
+      { estado: 'cargando' },
+      { estado: 'error' },
+      { estado: 'listo', arboles: [] },
+    ] as EstadoArbolesDeSector[]) {
+      const { unmount } = montar(estado)
+      expect(screen.queryByRole('list', { name: TEXTOS_ESPECIE.grupo })).toBeNull()
+      unmount()
+    }
   })
 })

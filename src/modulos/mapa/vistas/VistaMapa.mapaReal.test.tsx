@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
-import { TEXTOS_ESPECIE, TEXTOS_MAPA } from '@/config/constantes'
+import { TEXTOS_CARTILLA, TEXTOS_ESPECIE, TEXTOS_MAPA } from '@/config/constantes'
 import type { ConfigMapaReal } from '@/config/entorno'
 import { TEXTOS_SATELITE } from '@/config/satelite'
 import { sectoresMock } from '@/mocks'
@@ -121,11 +121,13 @@ describe('VistaMapa: calles y satélite', () => {
       expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).toBeNull()
 
       fireEvent.click(screen.getByRole('button', { name: 'elegir sector 1' }))
-      fireEvent.click(await screen.findByRole('button', { name: /^Huarango \(\d+\)$/ }))
+      fireEvent.click(await screen.findByRole('button', { name: /^Huarango/ }))
       expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-especie', 'prosopis pallida')
       expect(screen.getByText(TEXTOS_ESPECIE.leyenda)).toBeInTheDocument()
 
-      fireEvent.click(screen.getByRole('button', { name: /^Huarango \(\d+\)$/ }))
+      // Con la cartilla abierta vuelve a la lista y, al elegir de nuevo la misma, se quita
+      fireEvent.click(await screen.findByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
+      fireEvent.click(await screen.findByRole('button', { name: /^Huarango/ }))
       expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-especie', '')
       expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).toBeNull()
     },

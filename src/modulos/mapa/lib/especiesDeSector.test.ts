@@ -57,6 +57,20 @@ describe('especiesDelSector', () => {
   })
 })
 
+describe('especiesDelSector: árbol representativo', () => {
+  it('cada especie trae el código del árbol que abre su cartilla', () => {
+    const arboles = [
+      arbolDePrueba('Z-9', 'Molle', 'Schinus molle'),
+      arbolDePrueba('Z-1', 'Molle', 'Schinus molle'),
+      arbolDePrueba('Y-1', 'Huarango', 'Prosopis pallida'),
+    ]
+    const porClave = Object.fromEntries(
+      especiesDelSector(arboles).map((especie) => [especie.clave, especie.codigoRepresentativo]),
+    )
+    expect(porClave).toEqual({ 'schinus molle': 'Z-1', 'prosopis pallida': 'Y-1' })
+  })
+})
+
 describe('nombreDeEspecie', () => {
   it('prefiere el nombre común y, sin él, el científico', () => {
     expect(nombreDeEspecie({ nombreComun: 'Molle', nombreCientifico: 'Schinus molle' })).toBe(
