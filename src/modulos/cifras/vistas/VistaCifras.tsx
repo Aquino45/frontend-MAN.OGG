@@ -1,7 +1,9 @@
-// Página «Cifras del censo»: el tablero. Todo sale de los árboles y los sectores que entrega la API
-// y se mueve con los filtros de arriba (sector y datos de campo o de ejemplo, que viven en la URL, y
-// la especie y el sector que se eligen con un clic en la dona y en el mapa). Campo y ejemplo se
-// cuentan siempre por separado y cada gráfico trae su tabla.
+// Página «Cifras del censo»: el tablero. Cuenta el censo en orden: unas cifras de un vistazo, qué
+// especies hay, de qué tamaño son, en qué estado están, cuánto CO₂ guardan y cómo se reparten por
+// sector. Todo sale de los árboles y los sectores que entrega la API y se mueve con los filtros de
+// arriba (sector y datos de campo o de ejemplo, que viven en la URL, y la especie y el sector que se
+// eligen con un clic en la dona y en el mapa). Lo elegido se resalta en todos los gráficos. Campo y
+// ejemplo se cuentan siempre por separado y cada gráfico trae su tabla.
 import '../estilos.css'
 import '../co2.estilos.css'
 import '../tablero.estilos.css'
@@ -9,8 +11,8 @@ import '../tarjetas.estilos.css'
 import '../graficos.estilos.css'
 import '../donas.estilos.css'
 import '../barras.estilos.css'
+import '../historia.estilos.css'
 import { useEffect, useMemo, useRef } from 'react'
-import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
@@ -20,21 +22,18 @@ import {
   CANTIDAD_TOP_ARBOLES_CO2,
   TEXTOS_CIFRAS,
 } from '@/config/constantes'
-import {
-  ANCHO_RANGO_DAP_CM,
-  BLOQUES_ESQUELETO_TABLERO,
-  CANTIDAD_ESPECIES_DONA,
-  TEXTOS_TABLERO,
-} from '@/config/tablero'
+import { ANCHO_RANGO_DAP_CM, CANTIDAD_ESPECIES_DONA, TEXTOS_TABLERO } from '@/config/tablero'
 import { Dispersion } from '../componentes/Dispersion'
 import { DonaEspecies } from '../componentes/DonaEspecies'
+import { EsqueletoTablero } from '../componentes/EsqueletoTablero'
 import { EstadoPorSector } from '../componentes/EstadoPorSector'
 import { FiltrosTablero } from '../componentes/FiltrosTablero'
-import { GrupoKpis } from '../componentes/GrupoKpis'
 import { Histograma } from '../componentes/Histograma'
+import { IndicadoresTablero } from '../componentes/IndicadoresTablero'
 import { MapaCalor } from '../componentes/MapaCalor'
 import { MediaDonaNativas } from '../componentes/MediaDonaNativas'
 import { SeccionCo2 } from '../componentes/SeccionCo2'
+import { SeccionTablero } from '../componentes/SeccionTablero'
 import { useFiltrosTablero } from '../hooks/useFiltrosTablero'
 import { calcularCifrasCo2 } from '../lib/cifrasCo2'
 import { aplicarFiltros, FILTROS_INICIALES } from '../lib/filtrosTablero'
@@ -60,15 +59,19 @@ export function VistaCifras() {
   const tablero = useMemo(() => {
     if (!sectoresListos || !arbolesListos) return null
     const visibles = aplicarFiltros(arbolesListos, filtros)
-    // El mapa, el estado y los mini gráficos comparan sectores; la dona compara especies
+    // El mapa, el estado y el CO₂ por sector comparan sectores; la dona y el CO₂ por especie,
+    // especies: lo elegido se resalta en ellos y lo demás queda de contexto
     const entreSectores = aplicarFiltros(arbolesListos, filtros, { sector: false })
     const entreEspecies = aplicarFiltros(arbolesListos, filtros, { especie: false })
     const codigos = new Set(visibles.map(({ properties }) => properties.codigo))
     const orden = especiesPorCantidad(arbolesListos)
-    const sectoresDelCo2 =
-      filtros.sector === null
-        ? sectoresListos
-        : sectoresListos.filter((sector) => sector.properties.id === filtros.sector)
+    const co2De = (lista: typeof visibles) =>
+      calcularCifrasCo2(
+        sectoresListos,
+        lista,
+        CANTIDAD_ESPECIES_CO2_CIFRAS,
+        CANTIDAD_TOP_ARBOLES_CO2,
+      )
     return {
       visibles,
       entreSectores,
@@ -78,12 +81,9 @@ export function VistaCifras() {
       nativas: calcularKpis(visibles).nativas,
       dispersion: calcularDispersion(arbolesListos, codigos, CANTIDAD_ESPECIES_DONA),
       histograma: calcularHistogramaDap(arbolesListos, codigos, ANCHO_RANGO_DAP_CM),
-      co2: calcularCifrasCo2(
-        sectoresDelCo2,
-        visibles,
-        CANTIDAD_ESPECIES_CO2_CIFRAS,
-        CANTIDAD_TOP_ARBOLES_CO2,
-      ),
+      co2: co2De(visibles),
+      co2EntreSectores: co2De(entreSectores),
+      co2EntreEspecies: co2De(entreEspecies),
     }
   }, [sectoresListos, arbolesListos, filtros])
 
@@ -103,25 +103,19 @@ export function VistaCifras() {
     nombre: properties.nombre,
   }))
 
-  // Lo que cambia en cada gráfico al filtrar (hace entrar los valores nuevos con un fundido)
+  // Lo que cambia en la dona, el mapa y las medias donas al filtrar (sus valores entran con un fundido)
   const claves = {
     todo: `${filtros.sector}|${filtros.datos}|${filtros.especie}|${filtros.metrica}`,
     dona: `${filtros.sector}|${filtros.datos}`,
     mapa: `${filtros.datos}|${filtros.especie}|${filtros.metrica}`,
-    estado: `${filtros.datos}|${filtros.especie}`,
   }
+  const secciones = TEXTOS_TABLERO.secciones
 
   return (
     <section className="cifras tablero">
       <h1 className="cifras__titulo">{TEXTOS_CIFRAS.titulo}</h1>
       {hayError && <EstadoError mensaje={TEXTOS_CIFRAS.error} onReintentar={reintentar} />}
-      {!hayError && tablero === null && (
-        <EstadoCarga
-          etiqueta={TEXTOS_CIFRAS.cargando}
-          forma="lista"
-          cantidad={BLOQUES_ESQUELETO_TABLERO}
-        />
-      )}
+      {!hayError && tablero === null && <EsqueletoTablero />}
       {!hayError && sinArboles && <EstadoVacio mensaje={TEXTOS_CIFRAS.sinArboles} />}
       {!hayError && tablero !== null && sectoresListos && arbolesListos && !sinArboles && (
         <>
@@ -141,15 +135,43 @@ export function VistaCifras() {
             </div>
           ) : (
             <>
-              <GrupoKpis
-                visibles={tablero.visibles}
-                porSector={tablero.entreSectores}
-                todos={arbolesListos}
-                sectores={sectoresListos}
+              <SeccionTablero titulo={secciones.vistazo} paso={0}>
+                <IndicadoresTablero
+                  visibles={tablero.visibles}
+                  porSector={tablero.entreSectores}
+                  sectores={sectoresListos}
+                />
+              </SeccionTablero>
+              <SeccionTablero titulo={secciones.especies} paso={1}>
+                <div className="tablero-fila">
+                  <DonaEspecies
+                    filas={tablero.especies}
+                    especieElegida={filtros.especie}
+                    onElegir={(especie) => cambiar({ especie })}
+                    clave={claves.dona}
+                  />
+                  <MediaDonaNativas nativas={tablero.nativas} clave={claves.todo} />
+                </div>
+              </SeccionTablero>
+              <SeccionTablero titulo={secciones.tamano} paso={2}>
+                <div className="tablero-fila tablero-fila--desigual">
+                  <Dispersion dispersion={tablero.dispersion} especies={tablero.especies} />
+                  <Histograma histograma={tablero.histograma} />
+                </div>
+              </SeccionTablero>
+              <SeccionTablero titulo={secciones.estado} paso={3}>
+                <EstadoPorSector filas={tablero.estado} sectorElegido={filtros.sector} />
+              </SeccionTablero>
+              <SeccionCo2
+                titulo={secciones.co2}
+                paso={4}
+                cifras={tablero.co2}
+                entreSectores={tablero.co2EntreSectores}
+                entreEspecies={tablero.co2EntreEspecies}
                 sectorElegido={filtros.sector}
-                clave={claves.todo}
+                especieElegida={filtros.especie}
               />
-              <div className="tablero-fila">
+              <SeccionTablero titulo={secciones.sectores} paso={5}>
                 <MapaCalor
                   sectores={sectoresListos}
                   datos={tablero.mapa}
@@ -159,26 +181,7 @@ export function VistaCifras() {
                   onElegirSector={(sector) => cambiar({ sector })}
                   clave={claves.mapa}
                 />
-                <DonaEspecies
-                  filas={tablero.especies}
-                  especieElegida={filtros.especie}
-                  onElegir={(especie) => cambiar({ especie })}
-                  clave={claves.dona}
-                />
-              </div>
-              <div className="tablero-fila">
-                <EstadoPorSector
-                  filas={tablero.estado}
-                  sectorElegido={filtros.sector}
-                  clave={claves.estado}
-                />
-                <MediaDonaNativas nativas={tablero.nativas} clave={claves.todo} />
-              </div>
-              <div className="tablero-fila tablero-fila--desigual">
-                <Dispersion dispersion={tablero.dispersion} especies={tablero.especies} />
-                <Histograma histograma={tablero.histograma} />
-              </div>
-              <SeccionCo2 cifras={tablero.co2} />
+              </SeccionTablero>
             </>
           )}
         </>

@@ -41,8 +41,11 @@ describe('VistaCifras: los filtros viven en la URL', () => {
     await esperarTablero()
     fireEvent.click(botonDeSector('Sector 2'))
     expect(busqueda().get('sector')).toBe('2')
-    // Solo quedan los árboles de ejemplo del sector 2
-    expect(kpi(TEXTOS_TABLERO.kpis.arboles)).not.toHaveTextContent(TEXTOS_TABLERO.kpis.campo)
+    // Solo quedan los árboles de ejemplo del sector 2: la cifra de campo ya no sale
+    const origenes = [
+      ...kpi(TEXTOS_TABLERO.kpis.arboles).querySelectorAll('.tablero-kpi__linea'),
+    ].map((linea) => linea.getAttribute('data-origen'))
+    expect(origenes).toEqual(['ejemplo'])
     expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent('S02-D001')
     expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).not.toHaveTextContent('S01-A001')
     fireEvent.click(botonDeSector(TEXTOS_TABLERO.filtros.todos))

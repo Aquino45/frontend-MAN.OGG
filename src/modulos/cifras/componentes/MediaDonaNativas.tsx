@@ -3,6 +3,7 @@ import { TEXTOS_TABLERO } from '@/config/tablero'
 import { MEDIA_DONA } from '../lib/medidasGraficos'
 import type { Par, ProporcionNativas } from '../lib/tablero'
 import { trazoArco } from '../lib/trazosSvg'
+import { hallazgoNativas } from '../lib/hallazgos'
 import { Aparece } from './Aparece'
 import { TarjetaGrafico } from './TarjetaGrafico'
 
@@ -88,6 +89,7 @@ export function MediaDonaNativas({ nativas, clave }: PropsMediaDonaNativas) {
   return (
     <TarjetaGrafico
       titulo={textos.titulo}
+      hallazgo={hallazgoNativas(nativas)}
       descripcion={textos.descripcion}
       tabla={{
         grafico: textos.titulo,
