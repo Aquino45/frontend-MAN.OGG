@@ -46,7 +46,6 @@ describe('especiesDeSector', () => {
       nombreComun: 'Palma real',
       nombreCientifico: 'Roystonea regia',
       cantidad: 3,
-      demo: false,
     })
     expect(new Set(lista.map((e) => e.id)).size).toBe(lista.length)
     expect(JSON.stringify(lista)).not.toMatch(/uid|codigo|S0\d-A/i)

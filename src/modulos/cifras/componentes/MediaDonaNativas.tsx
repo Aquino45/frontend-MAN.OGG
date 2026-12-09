@@ -1,7 +1,7 @@
-// Media dona de nativas y exóticas, una por origen del dato presente (campo y ejemplo no se mezclan).
+// Media dona de nativas y exóticas de los árboles a la vista.
 import { TEXTOS_TABLERO } from '@/config/tablero'
 import { MEDIA_DONA } from '../lib/medidasGraficos'
-import type { Par, ProporcionNativas } from '../lib/tablero'
+import type { ProporcionNativas } from '../lib/tablero'
 import { trazoArco } from '../lib/trazosSvg'
 import { Aparece } from './Aparece'
 import { TarjetaGrafico } from './TarjetaGrafico'
@@ -10,16 +10,11 @@ const PORCENTAJE = 100
 const entero = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 0 })
 
 interface PropsMediaDonaNativas {
-  nativas: Par<ProporcionNativas | null>
+  nativas: ProporcionNativas | null
   clave: string
 }
 
-const ORIGENES = [
-  { clave: 'campo', texto: TEXTOS_TABLERO.especies.columnaCampo },
-  { clave: 'ejemplo', texto: TEXTOS_TABLERO.especies.columnaEjemplo },
-] as const
-
-function MediaDona({ datos, grupo }: { datos: ProporcionNativas; grupo: string }) {
+function MediaDona({ datos }: { datos: ProporcionNativas }) {
   const textos = TEXTOS_TABLERO.nativas
   const proporcion = datos.nativas / datos.total
   const centroX = MEDIA_DONA.ancho / 2
@@ -27,12 +22,12 @@ function MediaDona({ datos, grupo }: { datos: ProporcionNativas; grupo: string }
   const corte = Math.PI + proporcion * Math.PI
   const porcentaje = entero.format(proporcion * PORCENTAJE)
   return (
-    <div className="tablero-media" data-origen={grupo.toLowerCase()}>
+    <div className="tablero-media">
       <svg
         className="tablero-media__svg"
         viewBox={`0 0 ${MEDIA_DONA.ancho} ${MEDIA_DONA.alto}`}
         role="img"
-        aria-label={textos.etiquetaMedia.replace('{p}', porcentaje).replace('{grupo}', grupo)}
+        aria-label={textos.etiquetaMedia.replace('{p}', porcentaje)}
       >
         <path
           className="tablero-media__pista"
@@ -49,7 +44,6 @@ function MediaDona({ datos, grupo }: { datos: ProporcionNativas; grupo: string }
           {textos.nativas.toLowerCase()}
         </text>
       </svg>
-      <p className="tablero-media__titulo">{grupo}</p>
       <ul className="tablero-leyenda">
         <li className="tablero-leyenda__fila">
           <i className="tablero-leyenda__muestra" data-nativa="si" aria-hidden="true" />
@@ -81,10 +75,6 @@ function MediaDona({ datos, grupo }: { datos: ProporcionNativas; grupo: string }
 
 export function MediaDonaNativas({ nativas, clave }: PropsMediaDonaNativas) {
   const textos = TEXTOS_TABLERO.nativas
-  const presentes = ORIGENES.flatMap(({ clave: origen, texto }) => {
-    const datos = nativas[origen]
-    return datos ? [{ origen, texto, datos }] : []
-  })
   return (
     <TarjetaGrafico
       titulo={textos.titulo}
@@ -92,20 +82,20 @@ export function MediaDonaNativas({ nativas, clave }: PropsMediaDonaNativas) {
       tabla={{
         grafico: textos.titulo,
         cabecera: [textos.columnaGrupo, textos.nativas, textos.exoticas, textos.sinDato],
-        filas: presentes.map(({ texto, datos }) => [
-          texto,
-          String(datos.nativas),
-          String(datos.exoticas),
-          String(datos.sinDato),
-        ]),
+        filas: nativas
+          ? [
+              [
+                String(nativas.total),
+                String(nativas.nativas),
+                String(nativas.exoticas),
+                String(nativas.sinDato),
+              ],
+            ]
+          : [],
       }}
     >
       <Aparece clave={clave}>
-        <div className="tablero-medias">
-          {presentes.map(({ origen, texto, datos }) => (
-            <MediaDona key={origen} datos={datos} grupo={texto} />
-          ))}
-        </div>
+        <div className="tablero-medias">{nativas && <MediaDona datos={nativas} />}</div>
       </Aparece>
     </TarjetaGrafico>
   )

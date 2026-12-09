@@ -21,7 +21,6 @@ const ARBOLES = [
     co2_almacenado_kg: 50,
   }),
   arbolDePrueba('S03-D015', {
-    demo: true,
     nombre_cientifico: 'Schinus',
     dap_cm: 422,
     altura_total_m: 9,

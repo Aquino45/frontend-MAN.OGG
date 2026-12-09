@@ -5,7 +5,6 @@ import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
-import { SelloDemo } from '@/compartido/SelloDemo'
 import { SinDato } from '@/compartido/SinDato'
 import { TEXTOS_DESTACADO, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
 import type { EstadoArbolesDeSector } from '../hooks/useArbolesDeSector'
@@ -35,15 +34,8 @@ function FilaArbol({
   onResaltar: (codigo: string | null) => void
   onAbrir: (codigo: string) => void
 }) {
-  const {
-    codigo,
-    nombre_comun,
-    nombre_cientifico,
-    estado_general,
-    foto_miniatura_url,
-    demo,
-    destacado,
-  } = arbol.properties
+  const { codigo, nombre_comun, nombre_cientifico, estado_general, foto_miniatura_url, destacado } =
+    arbol.properties
   return (
     <li>
       <button
@@ -70,7 +62,6 @@ function FilaArbol({
             <span className="mapa-fila__codigo">{codigo}</span>
             {estado_general !== null && <span>{estado_general}</span>}
             {arbol.geometry === null && <span>{TEXTOS_PANEL.sinUbicacion}</span>}
-            {demo && <SelloDemo />}
           </span>
           {destacado && (
             <span className="mapa-fila__destacado">

@@ -13,10 +13,6 @@
   overflow-wrap: anywhere;
 }
 
-.sobre-arbol__demo {
-  margin: 0;
-}
-
 .sobre-arbol__titulo {
   margin: 0;
   font-family: var(--fuente-display);

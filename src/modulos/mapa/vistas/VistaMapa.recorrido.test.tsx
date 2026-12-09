@@ -21,7 +21,7 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     irA('/')
   })
 
-  it('entra al sector 1, lista sus árboles y abre la cartilla demo; Esc la cierra y luego el sector', async () => {
+  it('entra al sector 1, lista sus árboles y abre su cartilla; Esc la cierra y luego el sector', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
     expect(window.location.search).toBe('?sector=1')
@@ -37,10 +37,7 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     expect(window.location.search).toBe('?sector=1&arbol=S01-A012')
     const titulo = await screen.findByRole('heading', { name: 'Huarango' })
     await waitFor(() => expect(titulo).toHaveFocus())
-    // El sello de la foto y la nota al inicio de «Sobre este árbol»
-    expect(screen.getAllByText(TEXTOS_CARTILLA.selloDemo)).toHaveLength(2)
-    const sobreArbol = screen.getByRole('region', { name: TEXTOS_SOBRE_ARBOL.titulo })
-    expect(within(sobreArbol).getByText(TEXTOS_CARTILLA.selloDemo)).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: TEXTOS_SOBRE_ARBOL.titulo })).toBeInTheDocument()
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(window.location.search).toBe('?sector=1'))
@@ -124,13 +121,13 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
     const lista = await screen.findByRole('list')
-    expect(lista).not.toHaveTextContent('ejemplar de mayor copa del sector')
+    expect(lista).not.toHaveTextContent('Copa más amplia del sector')
     fireEvent.click(within(lista).getByRole('button', { name: /S01-A012/ }))
     await screen.findByRole('heading', { name: 'Huarango' })
     // El motivo va en la insignia del destacado y en «Sobre este árbol»
-    expect(screen.getAllByText(/ejemplar de mayor copa del sector/)).toHaveLength(2)
+    expect(screen.getAllByText(/Copa más amplia del sector/)).toHaveLength(2)
     const sobreArbol = screen.getByRole('region', { name: TEXTOS_SOBRE_ARBOL.titulo })
-    expect(within(sobreArbol).getByText(/ejemplar de mayor copa del sector/)).toBeInTheDocument()
+    expect(within(sobreArbol).getByText(/Copa más amplia del sector/)).toBeInTheDocument()
   })
 
   it('una URL con sector y árbol lleva directo a la cartilla', async () => {

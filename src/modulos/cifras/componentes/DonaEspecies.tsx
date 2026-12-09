@@ -1,6 +1,6 @@
 // Dona de especies: las más frecuentes, «Otras» con el resto y, si los hay, los árboles sin especie.
 // Un clic en un trozo (o en su renglón de la leyenda, que es lo que se usa con el teclado) elige esa
-// especie como filtro de todo el tablero; otro clic la quita. Cuenta campo y ejemplo juntos y lo dice.
+// especie como filtro de todo el tablero; otro clic la quita.
 import { TEXTOS_TABLERO } from '@/config/tablero'
 import { repartirAngulos, trazoAnillo } from '../lib/trazosSvg'
 import { LADO_DONA, RADIO_DONA, SEPARACION_TROZOS_RAD } from '../lib/medidasGraficos'
@@ -37,21 +37,11 @@ export function DonaEspecies({ filas, especieElegida, onElegir, clave }: PropsDo
   return (
     <TarjetaGrafico
       titulo={textos.titulo}
-      descripcion={`${textos.descripcion} · ${TEXTOS_TABLERO.kpis.campo} + ${TEXTOS_TABLERO.kpis.ejemplo}`}
+      descripcion={textos.descripcion}
       tabla={{
         grafico: textos.titulo,
-        cabecera: [
-          textos.columnaEspecie,
-          textos.columnaArboles,
-          textos.columnaCampo,
-          textos.columnaEjemplo,
-        ],
-        filas: filas.map((fila) => [
-          fila.etiqueta,
-          String(fila.cantidad),
-          String(fila.campo),
-          String(fila.ejemplo),
-        ]),
+        cabecera: [textos.columnaEspecie, textos.columnaArboles],
+        filas: filas.map((fila) => [fila.etiqueta, String(fila.cantidad)]),
       }}
     >
       <Aparece clave={clave}>

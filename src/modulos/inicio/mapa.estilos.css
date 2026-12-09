@@ -25,14 +25,9 @@
   opacity: var(--mapa-opacidad-presion);
 }
 
-.inicio-sector--campo .inicio-sector__forma {
-  fill: var(--mapa-inicio-relleno-campo);
-  stroke: var(--mapa-inicio-borde-campo);
-}
-
-.inicio-sector--ejemplo .inicio-sector__forma {
-  fill: var(--mapa-inicio-relleno-ejemplo);
-  stroke: var(--mapa-inicio-borde-ejemplo);
+.inicio-sector__forma {
+  fill: var(--mapa-inicio-relleno);
+  stroke: var(--mapa-inicio-borde);
 }
 
 .inicio-sector--provisional .inicio-sector__forma {
@@ -56,16 +51,10 @@
   text-anchor: middle;
   pointer-events: none;
   paint-order: stroke;
+  fill: var(--mapa-inicio-etiqueta);
+  stroke: var(--mapa-inicio-relleno);
   stroke-width: var(--mapa-inicio-grosor-halo);
   stroke-linejoin: round;
-}
-
-.inicio-sector__texto--campo {
-  stroke: var(--mapa-inicio-relleno-campo);
-}
-
-.inicio-sector__texto--ejemplo {
-  stroke: var(--mapa-inicio-relleno-ejemplo);
 }
 
 .inicio-sector__nombre {
@@ -76,19 +65,6 @@
 .inicio-sector__conteo {
   font-size: var(--mapa-inicio-texto-conteo);
   font-weight: 600;
-}
-
-.inicio-sector__texto--campo .inicio-sector__nombre,
-.inicio-sector__texto--campo .inicio-sector__conteo {
-  fill: var(--mapa-inicio-etiqueta-campo);
-}
-
-.inicio-sector__texto--ejemplo .inicio-sector__nombre {
-  fill: var(--mapa-inicio-etiqueta);
-}
-
-.inicio-sector__texto--ejemplo .inicio-sector__conteo {
-  fill: var(--mapa-inicio-nota);
 }
 
 /* En pantallas angostas el mapa se ve más chico: el texto crece para seguir legible. */

@@ -70,8 +70,7 @@ describe('cartilla a 360 px: reglas que evitan el desborde', () => {
     expect(reglaDe('.foto-arbol__estado')).toMatch(/min-inline-size:\s*0/)
   })
 
-  it('«Foto pendiente» deja sitio al sello: sprite más chico y desplazado hacia abajo', () => {
-    expect(reglaDe('.foto-arbol__pendiente')).toMatch(/padding-block-start:/)
+  it('«Foto pendiente» lleva el sprite más chico', () => {
     expect(estilosCss).toMatch(
       /\.foto-arbol__pendiente .sprite-arbol\s*\{[^}]*var\(--foto-glifo-pendiente\)/,
     )

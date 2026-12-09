@@ -1,8 +1,7 @@
-// Los árboles con más CO₂ almacenado: una sola lista ordenada por valor (campo y ejemplo juntos,
-// cada fila de ejemplo con su sello), cada fila enlaza a su cartilla, y la tabla accesible debajo.
+// Los árboles con más CO₂ almacenado: una sola lista ordenada por valor, cada fila enlaza a su
+// cartilla, y la tabla accesible debajo.
 import { useId } from 'react'
 import { Link } from 'react-router'
-import { SelloDemo } from '@/compartido/SelloDemo'
 import { SinDato } from '@/compartido/SinDato'
 import { useEnlaceConTransicion } from '@/compartido/useEnlaceConTransicion'
 import { TEXTOS_CIFRAS } from '@/config/constantes'
@@ -40,7 +39,6 @@ export function BloqueTopCo2({ filas, sinDato }: PropsBloqueTopCo2) {
               >
                 {fila.codigo}
               </Link>
-              {fila.demo && <SelloDemo />}
             </span>
             <span className="cifras-top__detalle">
               {fila.especie ?? <SinDato />} · {fila.sector}
@@ -50,7 +48,7 @@ export function BloqueTopCo2({ filas, sinDato }: PropsBloqueTopCo2) {
             </span>
             <span className="cifras-grafico__barra cifras-top__barra" aria-hidden="true">
               <span
-                className={fila.demo ? 'cifras-grafico__ejemplo' : 'cifras-grafico__campo'}
+                className="cifras-grafico__relleno"
                 style={{
                   inlineSize: `${maximo === 0 ? 0 : (fila.co2_almacenado_kg / maximo) * PORCENTAJE_COMPLETO}%`,
                 }}
@@ -81,9 +79,7 @@ export function BloqueTopCo2({ filas, sinDato }: PropsBloqueTopCo2) {
           <tbody>
             {filas.map((fila) => (
               <tr key={fila.codigo}>
-                <th scope="row">
-                  {fila.codigo} {fila.demo && <SelloDemo />}
-                </th>
+                <th scope="row">{fila.codigo}</th>
                 <td>{fila.especie ?? <SinDato />}</td>
                 <td>{fila.sector}</td>
                 <td className="cifras-tabla__numero">

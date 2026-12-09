@@ -3,10 +3,8 @@
 import '../sobre.estilos.css'
 import { useId } from 'react'
 import type { Arbol } from '@/api/cliente'
-import { SelloDemo } from '@/compartido/SelloDemo'
 import { MARCADOR_FUENTE, TEXTOS_SOBRE_ARBOL } from '@/config/constantes'
 import { explicacionesDelEstado, llenarPlantilla } from '../lib/capsulas'
-import { CapsulaAyuda } from './CapsulaAyuda'
 
 interface PropsSobreEsteArbol {
   arbol: Arbol
@@ -24,17 +22,10 @@ export function SobreEsteArbol({ arbol }: PropsSobreEsteArbol) {
       ? fichaCompleta
       : null
 
-  // La nota de ejemplo sola no hace aparecer la sección
   if (explicaciones.length === 0 && !motivo && !ficha) return null
 
   return (
     <section className="sobre-arbol" aria-labelledby={idTitulo}>
-      {arbol.demo && (
-        <p className="sobre-arbol__demo">
-          <SelloDemo />
-          <CapsulaAyuda campo="demo" />
-        </p>
-      )}
       <h3 id={idTitulo} className="sobre-arbol__titulo">
         {TEXTOS_SOBRE_ARBOL.titulo}
       </h3>

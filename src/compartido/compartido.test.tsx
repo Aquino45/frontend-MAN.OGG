@@ -5,15 +5,9 @@ import { EstadoCarga } from './EstadoCarga'
 import { EstadoError } from './EstadoError'
 import { EstadoVacio } from './EstadoVacio'
 import estadosCss from './estados.estilos.css?raw'
-import { SelloDemo } from './SelloDemo'
 import { SinDato } from './SinDato'
 
 describe('componentes compartidos', () => {
-  it('SelloDemo dice «Dato de ejemplo»', () => {
-    render(<SelloDemo />)
-    expect(screen.getByText(TEXTOS_CARTILLA.selloDemo)).toBeInTheDocument()
-  })
-
   it('SinDato dice «Sin dato»', () => {
     render(<SinDato />)
     expect(screen.getByText(TEXTOS_CARTILLA.sinDato)).toBeInTheDocument()

@@ -6,10 +6,7 @@
       "id": "S01-A001",
       "geometry": {
         "type": "Point",
-        "coordinates": [
-          -76.841165,
-          -11.993641
-        ]
+        "coordinates": [-76.841165, -11.993641]
       },
       "properties": {
         "codigo": "S01-A001",
@@ -17,17 +14,16 @@
         "sector": 1,
         "nombre_comun": "Molle",
         "nombre_cientifico": "Schinus",
+        "origen": "Nativa",
+        "altura_total_m": 12.0,
+        "dap_cm": 392.0,
         "estado_general": null,
         "foto_miniatura_url": null,
         "co2_almacenado_kg": 104658.7,
         "co2_captura_anual_kg": 1593.38,
         "co2_simulado": true,
-        "demo": false,
         "destacado": false,
-        "motivo_destacado": null,
-        "dap_cm": 392,
-        "altura_total_m": 12,
-        "origen": "Nativa"
+        "motivo_destacado": null
       }
     },
     {
@@ -35,10 +31,7 @@
       "id": "S01-A002",
       "geometry": {
         "type": "Point",
-        "coordinates": [
-          -76.841193,
-          -11.993614
-        ]
+        "coordinates": [-76.841193, -11.993614]
       },
       "properties": {
         "codigo": "S01-A002",
@@ -46,17 +39,16 @@
         "sector": 1,
         "nombre_comun": "Palma real",
         "nombre_cientifico": "Roystonea",
+        "origen": "Introducida / exótica",
+        "altura_total_m": 5.5,
+        "dap_cm": 75.0,
         "estado_general": null,
         "foto_miniatura_url": null,
         "co2_almacenado_kg": 96.59,
         "co2_captura_anual_kg": 4.1,
         "co2_simulado": true,
-        "demo": false,
         "destacado": false,
-        "motivo_destacado": null,
-        "dap_cm": 75,
-        "altura_total_m": 5.5,
-        "origen": "Introducida / exótica"
+        "motivo_destacado": null
       }
     },
     {
@@ -64,10 +56,7 @@
       "id": "S01-A012",
       "geometry": {
         "type": "Point",
-        "coordinates": [
-          -76.841485,
-          -11.993413
-        ]
+        "coordinates": [-76.841485, -11.993413]
       },
       "properties": {
         "codigo": "S01-A012",
@@ -80,9 +69,8 @@
         "co2_almacenado_kg": 75185.25,
         "co2_captura_anual_kg": 1459.49,
         "co2_simulado": true,
-        "demo": true,
         "destacado": true,
-        "motivo_destacado": "Dato de ejemplo: ejemplar de mayor copa del sector",
+        "motivo_destacado": "Copa más amplia del sector",
         "dap_cm": 310,
         "altura_total_m": 9.4,
         "origen": "Nativa"
@@ -93,10 +81,7 @@
       "id": "S01-A015",
       "geometry": {
         "type": "Point",
-        "coordinates": [
-          -76.841112,
-          -11.993904
-        ]
+        "coordinates": [-76.841112, -11.993904]
       },
       "properties": {
         "codigo": "S01-A015",
@@ -104,17 +89,16 @@
         "sector": 1,
         "nombre_comun": null,
         "nombre_cientifico": null,
+        "origen": "Nativa",
+        "altura_total_m": 7.5,
+        "dap_cm": 90.0,
         "estado_general": null,
         "foto_miniatura_url": null,
         "co2_almacenado_kg": 5394.65,
         "co2_captura_anual_kg": 177.08,
         "co2_simulado": true,
-        "demo": false,
         "destacado": false,
-        "motivo_destacado": null,
-        "dap_cm": 90,
-        "altura_total_m": 7.5,
-        "origen": "Nativa"
+        "motivo_destacado": null
       }
     }
   ]

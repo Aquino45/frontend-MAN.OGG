@@ -1,5 +1,4 @@
 // Mini gráficos de las tarjetas de resumen. Son decorativos: el valor va escrito junto a ellos.
-// Campo va relleno y ejemplo con borde punteado, igual que en los gráficos grandes.
 import { escalaLineal } from '../lib/escalas'
 import { MINI } from '../lib/medidasGraficos'
 
@@ -17,37 +16,28 @@ function Lienzo({ children }: { children: React.ReactNode }) {
 }
 
 export interface ColumnaMini {
-  campo: number
-  ejemplo: number
+  valor: number
   // La columna del sector elegido en el filtro
   elegida?: boolean
 }
 
-// Una columna por sector: el campo abajo y el ejemplo encima
+// Una columna por sector
 export function MiniColumnas({ columnas }: { columnas: readonly ColumnaMini[] }) {
-  const maximo = Math.max(0, ...columnas.map((columna) => columna.campo + columna.ejemplo))
+  const maximo = Math.max(0, ...columnas.map((columna) => columna.valor))
   const alto = escalaLineal(0, maximo, 0, MINI.base - MINI.margen)
   return (
     <Lienzo>
       {columnas.map((columna, indice) => {
         const x = MINI.margen + indice * MINI.paso
-        const altoCampo = maximo > 0 ? alto(columna.campo) : 0
-        const altoEjemplo = maximo > 0 ? alto(columna.ejemplo) : 0
+        const altoColumna = maximo > 0 ? alto(columna.valor) : 0
         return (
           <g key={indice} data-elegida={columna.elegida ? 'si' : undefined}>
             <rect
-              className="mini-campo"
+              className="mini-columna"
               x={x}
-              y={MINI.base - altoCampo}
+              y={MINI.base - altoColumna}
               width={MINI.columna}
-              height={altoCampo}
-            />
-            <rect
-              className="mini-ejemplo"
-              x={x}
-              y={MINI.base - altoCampo - altoEjemplo}
-              width={MINI.columna}
-              height={altoEjemplo}
+              height={altoColumna}
             />
           </g>
         )
@@ -87,13 +77,12 @@ export function MiniBarras({ barras }: { barras: readonly BarraMini[] }) {
 
 export interface PuntoMini {
   dapCm: number
-  ejemplo: boolean
   resaltado: boolean
 }
 
 const FILAS_DE_PUNTOS = 4
 
-// Todos los DAP en una sola línea (los de ejemplo con borde punteado) y el mayor resaltado
+// Todos los DAP en una sola línea y el mayor resaltado
 export function MiniPuntosDap({ puntos }: { puntos: readonly PuntoMini[] }) {
   const maximo = Math.max(0, ...puntos.map((punto) => punto.dapCm))
   const x = escalaLineal(0, maximo, MINI.margen, MINI.ancho - MINI.margen)
@@ -109,9 +98,7 @@ export function MiniPuntosDap({ puntos }: { puntos: readonly PuntoMini[] }) {
       {puntos.map((punto, indice) => (
         <circle
           key={indice}
-          className={
-            punto.resaltado ? 'mini-resalte' : punto.ejemplo ? 'mini-punto-ejemplo' : 'mini-punto'
-          }
+          className={punto.resaltado ? 'mini-resalte' : 'mini-punto'}
           cx={maximo > 0 ? x(punto.dapCm) : MINI.margen}
           cy={8 + ((indice * 7) % (FILAS_DE_PUNTOS * 6))}
           r={punto.resaltado ? 3.4 : 1.8}
@@ -128,7 +115,7 @@ export interface ParteMini {
 
 const ALTO_BARRA_MINI = 9
 
-// Una barra partida en proporción por fila (nativas y exóticas de campo, y las de ejemplo)
+// Una barra partida en proporción por fila (nativas, exóticas y sin dato)
 export function MiniProporciones({ filas }: { filas: readonly (readonly ParteMini[])[] }) {
   const separacion = ALTO_BARRA_MINI + 5
   const arriba = (MINI.alto - (filas.length * ALTO_BARRA_MINI + (filas.length - 1) * 5)) / 2

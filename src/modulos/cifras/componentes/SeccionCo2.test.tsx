@@ -17,7 +17,6 @@ const CIFRAS: CifrasCo2 = {
       especie: 'Alfa',
       sector: 'Sector 1',
       co2_almacenado_kg: 100,
-      demo: false,
       enlace: '/mapa?sector=1&arbol=S01-A001',
     },
   ],

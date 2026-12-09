@@ -1,5 +1,5 @@
 // Dispersión DAP × altura: un punto por árbol, del color de su especie y con el tamaño que va con su
-// CO₂ (simulado); los de ejemplo con borde punteado. Un clic en un punto abre su cartilla. Los
+// CO₂ (simulado). Un clic en un punto abre su cartilla. Los
 // ejes no se mueven al filtrar: lo que no cumple los filtros se apaga en su sitio.
 import { useNavigate } from 'react-router'
 import type { MouseEvent } from 'react'
@@ -82,7 +82,6 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
           textos.columnaDap,
           textos.columnaAltura,
           textos.columnaCo2,
-          textos.columnaDatos,
         ],
         filas: [...visibles]
           .sort((a, b) => (b.co2Kg ?? 0) - (a.co2Kg ?? 0))
@@ -93,7 +92,6 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
             String(punto.dapCm),
             String(punto.alturaM),
             punto.co2Kg === null ? TEXTOS_TABLERO.sinDato : formatearCo2(punto.co2Kg, 'almacenado'),
-            punto.ejemplo ? textos.ejemplo : textos.campo,
           ]),
       }}
     >
@@ -155,7 +153,6 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
               href={punto.enlace}
               className="tablero-punto"
               data-serie={punto.serie}
-              data-ejemplo={punto.ejemplo ? 'si' : undefined}
               data-apagado={punto.visible ? undefined : 'si'}
               aria-label={etiquetaDe(punto)}
               tabIndex={punto.visible ? 0 : -1}
@@ -183,14 +180,6 @@ export function Dispersion({ dispersion, especies }: PropsDispersion) {
             {fila.comun ?? fila.etiqueta}
           </li>
         ))}
-        <li className="tablero-apoyo__item">
-          <i className="tablero-punto-muestra" aria-hidden="true" />
-          {textos.campo}
-        </li>
-        <li className="tablero-apoyo__item">
-          <i className="tablero-punto-muestra" data-ejemplo="si" aria-hidden="true" />
-          {textos.ejemplo}
-        </li>
         <li className="tablero-apoyo__item">
           {textos.tamano} {formatearCo2(dominio.co2Maximo, 'almacenado') || <SinDato />}
         </li>

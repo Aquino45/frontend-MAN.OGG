@@ -38,7 +38,7 @@ vi.mock('maplibre-gl', () => ({ Marker: falso.MarcadorFalso }))
 
 const ARBOLES = arbolesSector1Mock.features
 const NOMBRE_DESTACADO =
-  'S01-A012, Huarango. Destacado: Dato de ejemplo: ejemplar de mayor copa del sector'
+  'S01-A012, Huarango. Destacado: Copa más amplia del sector'
 let sectorDePrueba = 500
 
 function simularMovimientoReducido(reducido: boolean) {
@@ -100,7 +100,7 @@ describe('MarcadoresArboles', () => {
     expect(molle).toHaveAttribute('tabindex', '0')
     expect(molle.tagName.toLowerCase()).toBe('circle')
     const estrella = screen.getByRole('button', { name: NOMBRE_DESTACADO })
-    expect(estrella).toHaveClass('punto-arbol--destacado', 'punto-arbol--demo')
+    expect(estrella).toHaveClass('punto-arbol--destacado')
     expect(estrella.querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
   })
 

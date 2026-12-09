@@ -344,7 +344,6 @@ export const TEXTOS_CARTILLA = {
   cargando: 'Abriendo la cartilla…',
   error: 'No pudimos cargar la cartilla.',
   noEncontrado: 'No encontramos el árbol',
-  selloDemo: 'Dato de ejemplo',
   fotoPendiente: 'Foto pendiente',
   fotoDelArbol: 'Foto del árbol',
   estado: 'Estado',
@@ -511,18 +510,6 @@ export const TEXTOS_ARMAZON = {
   volverAlInicio: 'Volver al inicio',
 } as const
 
-// PLANTILLAS DE LA NOTA DEL PIE SOBRE EL ORIGEN DE LOS DATOS. Los nombres de sector salen de la API
-// y reemplazan el marcador; nada de aquí afirma qué sector es de campo.
-export const MARCADOR_SECTORES = '{sectores}'
-export const PLANTILLAS_NOTA_DATOS = {
-  campoUno: '{sectores} tiene datos de campo.',
-  campoVarios: '{sectores} tienen datos de campo.',
-  ejemploUno: '{sectores} solo tiene datos de ejemplo.',
-  ejemploVarios: '{sectores} solo tienen datos de ejemplo.',
-  todosCampo: 'Todos los sectores tienen datos de campo.',
-  todosEjemplo: 'Por ahora todos los sectores tienen solo datos de ejemplo.',
-} as const
-
 // ENLACES DE LA NAVEGACIÓN PRINCIPAL, EN ORDEN (agregar una página es agregar una fila).
 // «exacta» evita que Inicio quede activo en todas las rutas.
 export const ENLACES_NAVEGACION = [
@@ -537,7 +524,7 @@ export const ENLACES_NAVEGACION = [
 // RUTA ANTERIOR DE LA PÁGINA DE ESPECIES (antes «Árboles»): redirige a RUTAS.especies
 export const RUTA_ARBOLES_ANTERIOR = '/arboles'
 
-// TEXTOS DE LA PÁGINA DE ESPECIES (una tarjeta por especie, sector y origen del dato)
+// TEXTOS DE LA PÁGINA DE ESPECIES (una tarjeta por especie y sector)
 export const TEXTOS_EXPLORAR = {
   titulo: 'Especies',
   ariaFiltros: 'Buscar y filtrar especies',
@@ -546,10 +533,6 @@ export const TEXTOS_EXPLORAR = {
   sector: 'Sector',
   todosSectores: 'Todos los sectores',
   sectorDesconocido: 'Sector {id}',
-  origen: 'Origen del dato',
-  todosOrigenes: 'Todos los orígenes',
-  origenCampo: 'Datos de campo',
-  origenEjemplo: 'Datos de ejemplo',
   resultados: 'Resultados',
   especieSingular: 'especie',
   especiePlural: 'especies',
@@ -561,15 +544,11 @@ export const TEXTOS_EXPLORAR = {
   sinEspecies: 'Aún no hay especies registradas.',
 } as const
 
-// NOMBRES DE LOS PARÁMETROS DE LA URL DE ESPECIES (?q=…&sector=…&origen=…)
+// NOMBRES DE LOS PARÁMETROS DE LA URL DE ESPECIES (?q=…&sector=…)
 export const PARAMETROS_EXPLORAR = {
   busqueda: 'q',
   sector: 'sector',
-  origen: 'origen',
 } as const
-
-// VALORES DEL FILTRO «ORIGEN DEL DATO» EN LA URL (campo = registrado por la brigada; ejemplo = demo)
-export const ORIGENES_DATO = { campo: 'campo', ejemplo: 'ejemplo' } as const
 
 // PAUSA, EN ms, ANTES DE ESCRIBIR EN LA URL LO QUE SE TECLEA EN EL BUSCADOR
 export const DEBOUNCE_BUSQUEDA_MS = 200
@@ -582,15 +561,7 @@ export const TEXTOS_CIFRAS = {
   cargando: 'Cargando las cifras del censo…',
   error: 'No pudimos cargar las cifras del censo.',
   sinArboles: 'Aún no hay árboles registrados.',
-  campo: 'Datos de campo',
-  ejemplo: 'Datos de ejemplo',
-  total: 'Total',
-  unidadCampo: 'campo',
-  unidadEjemplo: 'ejemplo',
-  notaSeparados: 'Los datos de campo y los de ejemplo se cuentan siempre por separado.',
   resumen: 'Resumen',
-  arbolesDeCampo: 'Árboles de campo',
-  arbolesDeEjemplo: 'Árboles de ejemplo',
   otras: 'Otras',
   sinEspecie: 'Sin especie identificada',
   sectorSinNombre: 'Sector {id}',
@@ -598,31 +569,28 @@ export const TEXTOS_CIFRAS = {
   porSector: {
     titulo: 'Árboles por sector',
     columna: 'Sector',
-    descripcion: 'Árboles por sector, separados en datos de campo y datos de ejemplo',
+    descripcion: 'Árboles por sector',
   },
   porEstado: {
     titulo: 'Árboles por estado general',
     columna: 'Estado general',
-    descripcion: 'Árboles por estado general, separados en datos de campo y datos de ejemplo',
+    descripcion: 'Árboles por estado general',
   },
   porEspecie: {
     titulo: 'Árboles por especie',
     columna: 'Especie (nombre científico)',
-    descripcion: 'Especies más frecuentes, separadas en datos de campo y datos de ejemplo',
+    descripcion: 'Especies más frecuentes',
   },
   destacados: {
     titulo: 'Árboles destacados por sector',
     columna: 'Sector',
-    descripcion: 'Árboles destacados por sector, separados en datos de campo y datos de ejemplo',
+    descripcion: 'Árboles destacados por sector',
   },
   co2: {
     titulo: 'CO₂ del campus',
     simulado: 'Estimaciones simuladas: se reemplazarán con los datos reales',
     sinDato: '{n} árboles sin dato de CO₂',
     sinDatoUno: '1 árbol sin dato de CO₂',
-    campo: 'Campo',
-    ejemplo: 'Ejemplo',
-    total: 'Total',
     arbol: 'Árbol',
     especie: 'Especie',
     sector: 'Sector',
@@ -631,18 +599,17 @@ export const TEXTOS_CIFRAS = {
     almacenadoPorSector: {
       titulo: 'CO₂ almacenado por sector',
       columna: 'Sector',
-      descripcion: 'CO₂ almacenado por sector, separado en datos de campo y datos de ejemplo',
+      descripcion: 'CO₂ almacenado por sector',
     },
     almacenadoPorEspecie: {
       titulo: 'CO₂ almacenado por especie',
       columna: 'Especie (nombre científico)',
-      descripcion:
-        'Especies con más CO₂ almacenado, separadas en datos de campo y datos de ejemplo',
+      descripcion: 'Especies con más CO₂ almacenado',
     },
     capturaPorSector: {
       titulo: 'Captura anual de CO₂ por sector',
       columna: 'Sector',
-      descripcion: 'Captura anual de CO₂ por sector, separada en datos de campo y datos de ejemplo',
+      descripcion: 'Captura anual de CO₂ por sector',
     },
     top: {
       titulo: 'Los 10 árboles con más CO₂ almacenado',
@@ -682,15 +649,11 @@ export const TEXTOS_INICIO = {
   verEspecies: 'Ver especies por zona',
   contadorArboles: 'Contador de árboles',
   contadorCargando: 'Cargando',
-  contadorDetalle: { deCampo: 'de campo', deEjemplo: 'de ejemplo' },
   tituloFranja: 'El campus, árbol por árbol.',
   fraseFranja:
     'Elige un sector en el mapa para ver sus árboles. Cada punto abre una cartilla con su especie, sus medidas y su estado.',
-  leyendaCampo: 'Datos de campo',
-  leyendaEjemplo: 'Datos de ejemplo · límites provisionales',
-  conteoDeCampo: 'de campo',
-  conteoDeEjemplo: 'de ejemplo',
-  sinArbolesAun: 'Sin árboles aún',
+  leyendaDefinido: 'Límites definidos',
+  leyendaProvisional: 'Límites provisionales',
   cargandoSectores: 'Cargando los sectores…',
   errorSectores: 'No pudimos cargar los sectores.',
   tituloEspecies: 'Especies principales por zona',
@@ -698,8 +661,6 @@ export const TEXTOS_INICIO = {
   errorEspecies: 'No pudimos cargar las especies de las zonas.',
   sinEspecies: 'Aún no hay especies identificadas.',
   especies: {
-    deCampo: 'Datos de campo',
-    deEjemplo: 'Datos de ejemplo',
     ejemplar: 'ejemplar',
     ejemplares: 'ejemplares',
     verSector: 'Ver en el mapa',
@@ -708,17 +669,16 @@ export const TEXTOS_INICIO = {
   cargandoCifras: 'Cargando las cifras del censo…',
   errorCifras: 'No pudimos cargar las cifras del censo.',
   cifras: {
-    arbolesDeCampo: { etiqueta: 'Árboles de campo', nota: 'registrados por la brigada' },
+    totalArboles: { etiqueta: 'Árboles registrados', nota: 'los que devuelve la API' },
     sectores: { etiqueta: 'Sectores del campus', nota: 'los que muestra el mapa' },
     especiesIdentificadas: {
       etiqueta: 'Especies identificadas',
-      nota: 'nombres científicos distintos, sin contar los de ejemplo',
+      nota: 'nombres científicos distintos',
     },
-    arbolesDeEjemplo: { etiqueta: 'Árboles de ejemplo', nota: 'hasta que llegue la data real' },
   },
 } as const
 
-// CUÁNTAS ESPECIES PRINCIPALES MUESTRA INICIO POR ZONA (como máximo, en cada grupo: campo y ejemplo)
+// CUÁNTAS ESPECIES PRINCIPALES MUESTRA INICIO POR ZONA (como máximo)
 export const ESPECIES_PRINCIPALES_POR_ZONA = 3
 
 // ID DEL TÍTULO DEL BLOQUE DE ESPECIES (a él apunta «Ver especies por zona» de la portada)

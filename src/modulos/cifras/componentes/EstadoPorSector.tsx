@@ -1,5 +1,5 @@
 // Estado de los árboles por sector: una barra al 100 % por sector, con los colores de estado de
-// los tokens. Los segmentos de ejemplo llevan borde punteado (campo y ejemplo no se mezclan).
+// los tokens.
 import { ESTILO_ESTADO_GENERAL, ESTILO_ESTADO_OTRO } from '@/config/constantes'
 import { TEXTOS_TABLERO } from '@/config/tablero'
 import type { FilaEstado } from '../lib/tableroGraficos'
@@ -75,10 +75,9 @@ export function EstadoPorSector({ filas, sectorElegido, clave }: PropsEstadoPorS
                   >
                     {fila.segmentos.map((segmento) => (
                       <span
-                        key={`${segmento.estado}|${segmento.ejemplo}`}
+                        key={segmento.estado}
                         className="tablero-estados__segmento"
                         data-estilo={segmento.estilo}
-                        data-ejemplo={segmento.ejemplo ? 'si' : undefined}
                         style={{ flexGrow: segmento.cantidad }}
                       >
                         {(segmento.cantidad / fila.total) * PORCENTAJE >= PORCENTAJE_PARA_ESCRIBIR
@@ -104,15 +103,6 @@ export function EstadoPorSector({ filas, sectorElegido, clave }: PropsEstadoPorS
             {estado}
           </span>
         ))}
-        <span className="tablero-apoyo__item">
-          <i
-            className="tablero-apoyo__muestra tablero-estados__segmento"
-            data-ejemplo="si"
-            data-estilo="vacio"
-            aria-hidden="true"
-          />
-          {textos.ejemplo}
-        </span>
       </p>
     </TarjetaGrafico>
   )

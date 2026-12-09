@@ -75,13 +75,6 @@
   background: none;
 }
 
-/* Los de ejemplo, con borde punteado (no solo por color) */
-.tablero-estados__segmento[data-ejemplo='si'] {
-  box-shadow: none;
-  outline: 1.5px dashed var(--color-texto);
-  outline-offset: -1.5px;
-}
-
 .tablero-apoyo__muestra {
   flex: none;
   inline-size: 0.75rem;
@@ -146,14 +139,6 @@
   stroke-width: 1;
 }
 
-/* Los de ejemplo: relleno tenue y borde punteado */
-.tablero-punto[data-ejemplo='si'] circle {
-  fill-opacity: 0.28;
-  stroke: var(--color-texto);
-  stroke-width: 1.6;
-  stroke-dasharray: 3 2;
-}
-
 /* Lo que no cumple los filtros se queda en su sitio, apagado */
 .tablero-punto[data-apagado='si'] {
   opacity: 0;
@@ -176,18 +161,6 @@
   }
 }
 
-.tablero-punto-muestra {
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  border-radius: 50%;
-  background: var(--color-texto);
-}
-
-.tablero-punto-muestra[data-ejemplo='si'] {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px var(--color-texto);
-}
-
 .tablero-barra {
   fill: var(--color-realce);
   transform-box: fill-box;
@@ -195,23 +168,3 @@
   transition: transform var(--duracion-filtro) var(--curva-movimiento);
 }
 
-/* Las de ejemplo van encima de las de campo, con borde punteado que no se estira al escalar */
-.tablero-barra--ejemplo {
-  fill: color-mix(in srgb, var(--color-realce) 25%, transparent);
-  stroke: var(--color-realce);
-  stroke-width: 1.5;
-  stroke-dasharray: 3 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.tablero-barra-muestra {
-  inline-size: 0.75rem;
-  block-size: 0.75rem;
-  border-radius: 2px;
-  background: var(--color-realce);
-}
-
-.tablero-barra-muestra[data-ejemplo='si'] {
-  background: color-mix(in srgb, var(--color-realce) 25%, transparent);
-  box-shadow: inset 0 0 0 1.5px var(--color-realce);
-}

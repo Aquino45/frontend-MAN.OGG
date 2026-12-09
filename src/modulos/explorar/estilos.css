@@ -160,21 +160,7 @@
 }
 
 .explorar-especie__cantidad {
+  font-size: var(--texto-sm);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-}
-
-.explorar-especie__marcas {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-1) var(--espacio-2);
-  font-size: var(--texto-sm);
-}
-
-/* El sello «Dato de ejemplo» siempre empieza su propio renglón (el margen lo saca de la línea de la
-   cantidad), así las tarjetas no quedan unas con el sello al lado y otras con el sello debajo */
-.explorar-especie__marcas .sello-demo {
-  margin-inline-end: 100%;
-  white-space: nowrap;
 }

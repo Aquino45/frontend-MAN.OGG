@@ -18,7 +18,7 @@ import { VistaCifras } from './VistaCifras'
 export const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 export const obtenerArbolesFalso = vi.mocked(obtenerArbolesDeSector)
 
-// Como en los datos reales: el mayor DAP de todos es de un árbol de ejemplo y el de campo es otro
+// El mayor DAP de todos es de un árbol del sector 2 y el del sector 1 es otro
 const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
   1: [
     arbolDePrueba('S01-A001', {
@@ -47,7 +47,6 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
   ],
   2: [
     arbolDePrueba('S02-D001', {
-      demo: true,
       nombre_comun: 'Molle',
       nombre_cientifico: 'Schinus molle',
       estado_general: 'Bueno',
@@ -59,7 +58,6 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
       co2_simulado: true,
     }),
     arbolDePrueba('S02-D002', {
-      demo: true,
       nombre_comun: 'Huarango',
       nombre_cientifico: 'Prosopis pallida',
       estado_general: 'Malo',

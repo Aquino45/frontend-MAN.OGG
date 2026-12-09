@@ -36,7 +36,6 @@ function arbol(sectorId: number, cambios: Partial<ArbolResumen> = {}): ArbolFeat
       nombre_cientifico: null,
       estado_general: null,
       foto_miniatura_url: null,
-      demo: false,
       destacado: false,
       motivo_destacado: null,
       co2_almacenado_kg: null,

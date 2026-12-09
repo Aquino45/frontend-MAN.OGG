@@ -1,15 +1,13 @@
-// Filtros del tablero de Cifras: qué sector, qué datos (campo o ejemplo), qué especie y qué mide el
+// Filtros del tablero de Cifras: qué sector, qué especie y qué mide el
 // mapa de calor. Viven en la URL (sin parámetro, «todos»). Funciones puras.
 import type { ArbolFeature } from '@/api/cliente'
-import { DATOS_TABLERO, METRICAS_MAPA_CALOR, PARAMETROS_TABLERO } from '@/config/tablero'
+import { METRICAS_MAPA_CALOR, PARAMETROS_TABLERO } from '@/config/tablero'
 
-export type DatosFiltro = (typeof DATOS_TABLERO)[keyof typeof DATOS_TABLERO]
 export type MetricaMapa = (typeof METRICAS_MAPA_CALOR)[keyof typeof METRICAS_MAPA_CALOR]
 
 export interface FiltrosTablero {
   // null = todos los sectores
   sector: number | null
-  datos: DatosFiltro
   // Nombre científico; null = todas
   especie: string | null
   metrica: MetricaMapa
@@ -17,7 +15,6 @@ export interface FiltrosTablero {
 
 export const FILTROS_INICIALES: FiltrosTablero = {
   sector: null,
-  datos: DATOS_TABLERO.todos,
   especie: null,
   metrica: METRICAS_MAPA_CALOR.arboles,
 }
@@ -35,7 +32,6 @@ export function leerFiltros(
   const especie = parametros.get(PARAMETROS_TABLERO.especie)?.trim()
   return {
     sector: sectoresConocidos.includes(sector) ? sector : FILTROS_INICIALES.sector,
-    datos: esDe(DATOS_TABLERO, parametros.get(PARAMETROS_TABLERO.datos)) ?? FILTROS_INICIALES.datos,
     especie: especie ? especie : FILTROS_INICIALES.especie,
     metrica:
       esDe(METRICAS_MAPA_CALOR, parametros.get(PARAMETROS_TABLERO.metrica)) ??
@@ -55,7 +51,6 @@ export function escribirFiltros(
     else nuevos.set(clave, valor)
   }
   poner(PARAMETROS_TABLERO.sector, filtros.sector === null ? null : String(filtros.sector))
-  poner(PARAMETROS_TABLERO.datos, filtros.datos === FILTROS_INICIALES.datos ? null : filtros.datos)
   poner(PARAMETROS_TABLERO.especie, filtros.especie)
   poner(
     PARAMETROS_TABLERO.metrica,
@@ -65,7 +60,7 @@ export function escribirFiltros(
 }
 
 export const hayFiltros = (filtros: FiltrosTablero): boolean =>
-  filtros.sector !== null || filtros.datos !== DATOS_TABLERO.todos || filtros.especie !== null
+  filtros.sector !== null || filtros.especie !== null
 
 // Qué filtros se aplican: el mapa de calor y el estado por sector comparan los sectores entre sí,
 // así que no se achican por el sector elegido; la dona compara las especies, así que tampoco por la
@@ -83,8 +78,6 @@ export function aplicarFiltros(
   const { sector = true, especie = true } = alcance
   return arboles.filter(({ properties }) => {
     if (sector && filtros.sector !== null && properties.sector !== filtros.sector) return false
-    if (filtros.datos === DATOS_TABLERO.campo && properties.demo) return false
-    if (filtros.datos === DATOS_TABLERO.ejemplo && !properties.demo) return false
     if (especie && filtros.especie !== null && properties.nombre_cientifico !== filtros.especie) {
       return false
     }

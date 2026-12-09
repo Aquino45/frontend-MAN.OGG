@@ -8,27 +8,13 @@
   block-size: 2rem;
 }
 
-.mini-campo,
+.mini-columna,
 .mini-punto {
   fill: var(--color-realce);
 }
 
-.mini-ejemplo,
-.mini-punto-ejemplo {
-  fill: color-mix(in srgb, var(--color-realce) 18%, transparent);
-  stroke: var(--color-realce);
-  stroke-width: 1;
-  stroke-dasharray: 2 2;
-}
-
 .mini-punto {
   fill: var(--color-texto);
-}
-
-.mini-punto-ejemplo {
-  fill: none;
-  stroke: var(--color-texto);
-  stroke-dasharray: 1.5 1.5;
 }
 
 .mini-resalte {

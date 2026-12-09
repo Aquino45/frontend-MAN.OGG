@@ -1,7 +1,6 @@
 // Página «Cifras del censo»: el tablero. Todo sale de los árboles y los sectores que entrega la API
-// y se mueve con los filtros de arriba (sector y datos de campo o de ejemplo, que viven en la URL, y
-// la especie y el sector que se eligen con un clic en la dona y en el mapa). Campo y ejemplo se
-// cuentan siempre por separado y cada gráfico trae su tabla.
+// y se mueve con los filtros de arriba (sector, que vive en la URL, y la especie y el sector que se
+// eligen con un clic en la dona y en el mapa). Cada gráfico trae su tabla.
 import '../estilos.css'
 import '../co2.estilos.css'
 import '../tablero.estilos.css'
@@ -105,10 +104,10 @@ export function VistaCifras() {
 
   // Lo que cambia en cada gráfico al filtrar (hace entrar los valores nuevos con un fundido)
   const claves = {
-    todo: `${filtros.sector}|${filtros.datos}|${filtros.especie}|${filtros.metrica}`,
-    dona: `${filtros.sector}|${filtros.datos}`,
-    mapa: `${filtros.datos}|${filtros.especie}|${filtros.metrica}`,
-    estado: `${filtros.datos}|${filtros.especie}`,
+    todo: `${filtros.sector}|${filtros.especie}|${filtros.metrica}`,
+    dona: `${filtros.sector}`,
+    mapa: `${filtros.especie}|${filtros.metrica}`,
+    estado: `${filtros.especie}`,
   }
 
   return (

@@ -9,7 +9,7 @@ import {
   TEXTOS_DESTACADO,
   TEXTOS_SOBRE_ARBOL,
 } from '@/config/constantes'
-import { arbolDemoMock, arbolRealMock } from '@/mocks'
+import { arbolCompletoMock, arbolRealMock } from '@/mocks'
 import { CAMPOS_AYUDA_VISIBLES } from '../lib/capsulas'
 import { CartillaArbol } from './CartillaArbol'
 
@@ -38,14 +38,13 @@ function mostrar(arbol: Arbol) {
 
 describe('CartillaArbol', () => {
   it('muestra el código, el sector y el campus en la franja', () => {
-    mostrar(arbolDemoMock)
-    expect(screen.getByText(arbolDemoMock.codigo)).toBeInTheDocument()
+    mostrar(arbolCompletoMock)
+    expect(screen.getByText(arbolCompletoMock.codigo)).toBeInTheDocument()
     expect(screen.getByText(`${NOMBRE_SECTOR} · ${NOMBRE_CAMPUS}`)).toBeInTheDocument()
   })
 
-  it('muestra la cartilla demo completa con su sello y sus valores formateados', () => {
-    const { container } = mostrar(arbolDemoMock)
-    expect(screen.getAllByText(TEXTOS_CARTILLA.selloDemo)).not.toHaveLength(0)
+  it('muestra la cartilla completa con sus valores formateados', () => {
+    const { container } = mostrar(arbolCompletoMock)
     expect(screen.getByRole('heading', { name: 'Huarango' })).toBeInTheDocument()
     expect(screen.getByText('Prosopis pallida')).toBeInTheDocument()
     expect(screen.getByText('Nativa')).toBeInTheDocument()
@@ -58,19 +57,18 @@ describe('CartillaArbol', () => {
     expect(screen.getByText(/E-O 18\.4 m/)).toBeInTheDocument()
     expect(container.textContent).toContain('75 185')
     expect(container.textContent).toContain('+1 503.7 kg/año')
-    expect(screen.getByText(arbolDemoMock.observaciones ?? '')).toBeInTheDocument()
+    expect(screen.getByText(arbolCompletoMock.observaciones ?? '')).toBeInTheDocument()
     expect(screen.getByText(/UTM 18S 299 501 E 8 673 505 N/)).toBeInTheDocument()
     expect(screen.getByText(`${TEXTOS_CARTILLA.registrado}: 2026-10-07`)).toBeInTheDocument()
   })
 
-  it('un árbol destacado muestra la insignia con la estrella y el motivo, junto al sello demo', () => {
-    const { container } = mostrar(arbolDemoMock)
+  it('un árbol destacado muestra la insignia con la estrella y el motivo', () => {
+    const { container } = mostrar(arbolCompletoMock)
     const insignia = container.querySelector('.insignia-destacado')
     expect(insignia).not.toBeNull()
     expect(insignia?.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
     expect(insignia).toHaveTextContent(TEXTOS_DESTACADO.etiqueta)
-    expect(insignia).toHaveTextContent(arbolDemoMock.motivo_destacado ?? '')
-    expect(screen.getAllByText(TEXTOS_CARTILLA.selloDemo)[0]).toBeVisible()
+    expect(insignia).toHaveTextContent(arbolCompletoMock.motivo_destacado ?? '')
   })
 
   it('un destacado sin motivo muestra solo «Destacado»', () => {
@@ -85,9 +83,8 @@ describe('CartillaArbol', () => {
     expect(screen.queryByText(TEXTOS_DESTACADO.etiqueta)).not.toBeInTheDocument()
   })
 
-  it('la cartilla real no lleva sello y dice «Sin dato» donde falta el valor', () => {
+  it('la cartilla con pocos datos dice «Sin dato» donde falta el valor', () => {
     mostrar(arbolRealMock)
-    expect(screen.queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
     expect(screen.getByText(`${TEXTOS_CARTILLA.estado}: ${TEXTOS_CARTILLA.sinDato}`)).toBeVisible()
     expect(
       screen.getByText(`${TEXTOS_CARTILLA.conservacion}: ${TEXTOS_CARTILLA.sinDato}`),
@@ -120,21 +117,21 @@ describe('CartillaArbol', () => {
   })
 
   it('el chip de estado cambia de estilo según el valor, y «otro valor» es neutro', () => {
-    const { rerender } = mostrar({ ...arbolDemoMock, estado_general: 'Bueno' })
+    const { rerender } = mostrar({ ...arbolCompletoMock, estado_general: 'Bueno' })
     expect(screen.getByText(/Estado: Bueno/)).toHaveClass('chip-estado--bueno')
     rerender(
-      <CartillaArbol arbol={{ ...arbolDemoMock, estado_general: 'Malo' }} nombreSector="S" />,
+      <CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: 'Malo' }} nombreSector="S" />,
     )
     expect(screen.getByText(/Estado: Malo/)).toHaveClass('chip-estado--malo')
     rerender(
-      <CartillaArbol arbol={{ ...arbolDemoMock, estado_general: 'Regular' }} nombreSector="S" />,
+      <CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: 'Regular' }} nombreSector="S" />,
     )
     expect(screen.getByText(/Estado: Regular/)).toHaveClass('chip-estado--regular')
     rerender(
-      <CartillaArbol arbol={{ ...arbolDemoMock, estado_general: 'Crítico' }} nombreSector="S" />,
+      <CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: 'Crítico' }} nombreSector="S" />,
     )
     expect(screen.getByText(/Estado: Crítico/)).toHaveClass('chip-estado--otro')
-    rerender(<CartillaArbol arbol={{ ...arbolDemoMock, estado_general: null }} nombreSector="S" />)
+    rerender(<CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: null }} nombreSector="S" />)
     expect(screen.getByText(/Estado: Sin dato/)).toHaveClass('chip-estado--otro')
   })
 
@@ -178,9 +175,9 @@ describe('CartillaArbol', () => {
 
   describe('cápsulas «?» y «Sobre este árbol»', () => {
     it('con las cápsulas de los ejemplos hay un botón «?» por cada dato visible, con el título de la API', () => {
-      mostrar(arbolDemoMock)
+      mostrar(arbolCompletoMock)
       for (const campo of CAMPOS_AYUDA_VISIBLES) {
-        const capsula = arbolDemoMock.capsulas.find((c) => c.campo === campo)
+        const capsula = arbolCompletoMock.capsulas.find((c) => c.campo === campo)
         expect(capsula, campo).toBeDefined()
         const nombre = TEXTOS_CAPSULA.etiquetaBoton.replace(MARCADOR_TITULO, capsula?.titulo ?? '')
         const conTitulo = screen.queryAllByRole('button', {
@@ -203,8 +200,8 @@ describe('CartillaArbol', () => {
       expect(container.querySelector('.capsula')).toBeNull()
     })
 
-    it('el árbol de ejemplo trae la sección «Sobre este árbol» como h3, tras el h2 del nombre', () => {
-      mostrar(arbolDemoMock)
+    it('el árbol completo trae la sección «Sobre este árbol» como h3, tras el h2 del nombre', () => {
+      mostrar(arbolCompletoMock)
       const niveles = screen.getAllByRole('heading').map((titulo) => titulo.tagName)
       expect(niveles.indexOf('H2')).toBeLessThan(niveles.indexOf('H3'))
       expect(
@@ -213,8 +210,8 @@ describe('CartillaArbol', () => {
     })
 
     it('abrir una cápsula dentro de la cartilla muestra lo que dice la API', () => {
-      mostrar(arbolDemoMock)
-      const dap = arbolDemoMock.capsulas.find((c) => c.campo === 'dap_cm')
+      mostrar(arbolCompletoMock)
+      const dap = arbolCompletoMock.capsulas.find((c) => c.campo === 'dap_cm')
       fireEvent.click(screen.getByRole('button', { name: `Qué significa ${dap?.titulo}` }))
       expect(screen.getAllByText(dap?.que_es ?? '')[0]).toBeVisible()
     })

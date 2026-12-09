@@ -1,7 +1,7 @@
 // Buscador y filtros de la lista de especies: controles nativos con etiqueta visible.
 import { useId } from 'react'
-import { ORIGENES_DATO, TEXTOS_EXPLORAR } from '@/config/constantes'
-import type { FiltrosExplorar, OrigenDato } from '../lib/filtros'
+import { TEXTOS_EXPLORAR } from '@/config/constantes'
+import type { FiltrosExplorar } from '../lib/filtros'
 
 export interface OpcionSector {
   id: number
@@ -77,25 +77,6 @@ export function BarraFiltros({
               {sector.nombre}
             </option>
           ))}
-        </select>
-      </div>
-      <div className="explorar-campo">
-        <label className="explorar-campo__etiqueta" htmlFor={`${id}-origen`}>
-          {TEXTOS_EXPLORAR.origen}
-        </label>
-        <select
-          id={`${id}-origen`}
-          className="explorar-control"
-          value={filtros.origen ?? ''}
-          onChange={(evento) =>
-            onCambiar({
-              origen: evento.target.value === '' ? null : (evento.target.value as OrigenDato),
-            })
-          }
-        >
-          <option value="">{TEXTOS_EXPLORAR.todosOrigenes}</option>
-          <option value={ORIGENES_DATO.campo}>{TEXTOS_EXPLORAR.origenCampo}</option>
-          <option value={ORIGENES_DATO.ejemplo}>{TEXTOS_EXPLORAR.origenEjemplo}</option>
         </select>
       </div>
     </form>

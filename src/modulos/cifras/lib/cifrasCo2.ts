@@ -1,6 +1,5 @@
 // Cifras de CO₂ de la página «Cifras del censo»: sumas de lo que entrega la API, nunca calculadas
-// aquí. Función pura. Regla dura: campo (demo = false) y ejemplo (demo = true) van SIEMPRE
-// separados en sectores y especies; un árbol sin dato (null) no suma y se cuenta aparte.
+// aquí. Función pura. Un árbol sin dato (null) no suma y se cuenta aparte.
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
 import {
   KG_POR_TONELADA,
@@ -13,16 +12,11 @@ import {
 import { formatearMedida } from '@/lib/formatear'
 import { listarSectores } from './sectores'
 
-// kg de CO₂ de campo y de ejemplo, siempre por separado
-export interface ValorCo2 {
-  campo: number
-  ejemplo: number
-}
-
 export interface FilaCo2 {
   clave: string
   etiqueta: string
-  valor: ValorCo2
+  // kg de CO₂
+  valor: number
 }
 
 export interface FilaTopCo2 {
@@ -30,7 +24,6 @@ export interface FilaTopCo2 {
   especie: string | null
   sector: string
   co2_almacenado_kg: number
-  demo: boolean
   // Ruta a la cartilla del árbol en el mapa
   enlace: string
 }
@@ -55,32 +48,18 @@ const FORMATO_ENTERO = new Intl.NumberFormat(REGION_INTERFAZ, { maximumFractionD
 const CLAVE_OTRAS = 'otras'
 const CLAVE_SIN_ESPECIE = 'sin-especie'
 
-export const totalCo2De = (valor: ValorCo2): number => valor.campo + valor.ejemplo
-
-const vacio = (): ValorCo2 => ({ campo: 0, ejemplo: 0 })
-
-function sumarEn(valor: ValorCo2, kg: number, esEjemplo: boolean): void {
-  if (esEjemplo) valor.ejemplo += kg
-  else valor.campo += kg
-}
-
 // Más CO₂ primero; a igual valor, por nombre
 function porValorYNombre(a: FilaCo2, b: FilaCo2): number {
-  return (
-    totalCo2De(b.valor) - totalCo2De(a.valor) ||
-    a.etiqueta.localeCompare(b.etiqueta, REGION_INTERFAZ)
-  )
+  return b.valor - a.valor || a.etiqueta.localeCompare(b.etiqueta, REGION_INTERFAZ)
 }
 
-function agruparPorSector(arboles: readonly ArbolFeature[], campo: CampoKg): Map<string, ValorCo2> {
-  const grupos = new Map<string, ValorCo2>()
+function agruparPorSector(arboles: readonly ArbolFeature[], campo: CampoKg): Map<string, number> {
+  const grupos = new Map<string, number>()
   for (const { properties } of arboles) {
     const kg = properties[campo]
     if (kg === null) continue
     const clave = String(properties.sector)
-    const valor = grupos.get(clave) ?? vacio()
-    sumarEn(valor, kg, properties.demo)
-    grupos.set(clave, valor)
+    grupos.set(clave, (grupos.get(clave) ?? 0) + kg)
   }
   return grupos
 }
@@ -94,13 +73,13 @@ function porSector(
   return listarSectores(sectores, arboles).map(({ clave, etiqueta }) => ({
     clave,
     etiqueta,
-    valor: grupos.get(clave) ?? vacio(),
+    valor: grupos.get(clave) ?? 0,
   }))
 }
 
 function porEspecie(arboles: readonly ArbolFeature[], maximo: number): FilaCo2[] {
-  const sinEspecie = vacio()
-  const grupos = new Map<string, ValorCo2>()
+  let sinEspecie = 0
+  const grupos = new Map<string, number>()
   let haySinEspecie = false
   for (const { properties } of arboles) {
     const kg = properties.co2_almacenado_kg
@@ -108,12 +87,10 @@ function porEspecie(arboles: readonly ArbolFeature[], maximo: number): FilaCo2[]
     const nombre = properties.nombre_cientifico?.trim()
     if (!nombre) {
       haySinEspecie = true
-      sumarEn(sinEspecie, kg, properties.demo)
+      sinEspecie += kg
       continue
     }
-    const valor = grupos.get(nombre) ?? vacio()
-    sumarEn(valor, kg, properties.demo)
-    grupos.set(nombre, valor)
+    grupos.set(nombre, (grupos.get(nombre) ?? 0) + kg)
   }
   const ordenadas = [...grupos.entries()]
     .map(([etiqueta, valor]) => ({ clave: etiqueta, etiqueta, valor }))
@@ -121,11 +98,7 @@ function porEspecie(arboles: readonly ArbolFeature[], maximo: number): FilaCo2[]
   const filas = ordenadas.slice(0, maximo)
   const resto = ordenadas.slice(maximo)
   if (resto.length > 0) {
-    const otras = vacio()
-    for (const { valor } of resto) {
-      otras.campo += valor.campo
-      otras.ejemplo += valor.ejemplo
-    }
+    const otras = resto.reduce((suma, { valor }) => suma + valor, 0)
     filas.push({ clave: CLAVE_OTRAS, etiqueta: TEXTOS_CIFRAS.otras, valor: otras })
   }
   if (haySinEspecie) {
@@ -161,7 +134,6 @@ function topPorAlmacenado(
       especie: propiedades.nombre_cientifico?.trim() || null,
       sector: nombres.get(String(propiedades.sector)) ?? String(propiedades.sector),
       co2_almacenado_kg: propiedades.co2_almacenado_kg ?? 0,
-      demo: propiedades.demo,
       enlace: enlaceDeCartilla(propiedades),
     }))
 }

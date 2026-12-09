@@ -29,7 +29,6 @@ export function feature(codigo: string, cambios: Partial<ArbolResumen> = {}): Ar
     nombre_cientifico: null,
     estado_general: null,
     foto_miniatura_url: null,
-    demo: false,
     destacado: false,
     motivo_destacado: null,
     co2_almacenado_kg: null,
@@ -55,7 +54,6 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
     feature('S02-A001', {
       nombre_comun: 'Huarango',
       nombre_cientifico: 'Prosopis pallida',
-      demo: true,
       destacado: true,
     }),
     feature('S02-A002', { nombre_comun: 'Álamo' }),

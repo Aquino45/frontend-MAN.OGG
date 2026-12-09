@@ -16,7 +16,6 @@ const ARBOLES = [
     dap_cm: 75,
   }),
   arbolDePrueba('S02-D001', {
-    demo: true,
     nombre_cientifico: 'Roystonea',
     estado_general: 'Bueno',
     dap_cm: 70,
@@ -24,7 +23,6 @@ const ARBOLES = [
     co2_almacenado_kg: 50,
   }),
   arbolDePrueba('S02-D002', {
-    demo: true,
     nombre_cientifico: 'Roystonea',
     estado_general: 'Estado raro',
     dap_cm: 110,

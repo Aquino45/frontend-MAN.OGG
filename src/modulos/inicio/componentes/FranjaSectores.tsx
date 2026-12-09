@@ -4,7 +4,6 @@ import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { TEXTOS_INICIO } from '@/config/constantes'
 import { useAparicion } from '../hooks/useAparicion'
-import type { ConteoDeSector } from '../lib/cifras'
 import { EnlaceMapa } from './EnlaceMapa'
 import { LeyendaInicio } from './LeyendaInicio'
 import { MapaInicio } from './MapaInicio'
@@ -12,13 +11,11 @@ import { MapaInicio } from './MapaInicio'
 interface PropsFranjaSectores {
   estado: 'cargando' | 'listo' | 'error'
   sectores: readonly SectorFeature[]
-  // Árboles de campo y de ejemplo por sector; null si aún no se tienen
-  conteos: ReadonlyMap<number, ConteoDeSector> | null
   onReintentar: () => void
 }
 
 // Franja de contraste a todo el ancho con el mapa compacto de los sectores.
-export function FranjaSectores({ estado, sectores, conteos, onReintentar }: PropsFranjaSectores) {
+export function FranjaSectores({ estado, sectores, onReintentar }: PropsFranjaSectores) {
   const idTitulo = useId()
   const [anclarAparicion, claseAparicion] = useAparicion('alEntrar')
   return (
@@ -39,7 +36,7 @@ export function FranjaSectores({ estado, sectores, conteos, onReintentar }: Prop
           <LeyendaInicio />
         </div>
         <div className="inicio-franja__mapa">
-          {estado === 'listo' && <MapaInicio sectores={sectores} conteos={conteos} />}
+          {estado === 'listo' && <MapaInicio sectores={sectores} />}
           {estado === 'cargando' && (
             <EstadoCarga
               etiqueta={TEXTOS_INICIO.cargandoSectores}

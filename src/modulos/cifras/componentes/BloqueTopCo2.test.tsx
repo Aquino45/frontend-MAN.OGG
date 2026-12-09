@@ -13,7 +13,6 @@ function fila(codigo: string, cambios: Partial<FilaTopCo2> = {}): FilaTopCo2 {
     especie: 'Prosopis pallida',
     sector: 'Sector 1',
     co2_almacenado_kg: 500,
-    demo: false,
     enlace: `${RUTAS.mapa}?${PARAMETROS_URL.sector}=1&${PARAMETROS_URL.arbol}=${codigo}`,
     ...cambios,
   }

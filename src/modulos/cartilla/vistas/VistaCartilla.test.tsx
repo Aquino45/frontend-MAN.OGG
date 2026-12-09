@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TEXTOS_CARTILLA, TEXTOS_DESTACADO, TEXTOS_ESTADOS } from '@/config/constantes'
-import { arbolDemoMock } from '@/mocks'
+import { arbolCompletoMock } from '@/mocks'
 import { VistaCartilla } from './VistaCartilla'
 
 describe('VistaCartilla', () => {
@@ -24,7 +24,7 @@ describe('VistaCartilla', () => {
   it('la cartilla de un destacado muestra su motivo al cargar', async () => {
     render(<VistaCartilla codigo="S01-A012" nombreSector="Sector 1" onVolver={() => {}} />)
     await screen.findByRole('heading', { name: 'Huarango' })
-    expect(screen.getAllByText(arbolDemoMock.motivo_destacado ?? '').length).toBeGreaterThanOrEqual(
+    expect(screen.getAllByText(arbolCompletoMock.motivo_destacado ?? '').length).toBeGreaterThanOrEqual(
       1,
     )
     expect(screen.getByText(TEXTOS_DESTACADO.etiqueta)).toBeInTheDocument()
@@ -52,7 +52,7 @@ describe('VistaCartilla', () => {
       vi
         .fn()
         .mockResolvedValueOnce(new Response('{}', { status: 503 }))
-        .mockResolvedValueOnce(new Response(JSON.stringify(arbolDemoMock), { status: 200 })),
+        .mockResolvedValueOnce(new Response(JSON.stringify(arbolCompletoMock), { status: 200 })),
     )
     render(<VistaCartilla codigo="S01-A012" nombreSector="Sector 1" onVolver={() => {}} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_CARTILLA.error)
