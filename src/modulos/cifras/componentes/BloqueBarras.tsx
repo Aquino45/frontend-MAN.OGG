@@ -24,8 +24,6 @@ interface PropsBloqueBarras {
   filas: readonly FilaBarras[]
   // Aviso bajo el gráfico (por ejemplo, los árboles que no entran)
   nota?: ReactNode
-  // Aviso destacado, con borde punteado, sobre el gráfico (por ejemplo, que el CO₂ es simulado)
-  aviso?: string
 }
 
 const PORCENTAJE_COMPLETO = 100
@@ -33,14 +31,7 @@ const PORCENTAJE_COMPLETO = 100
 const porcentaje = (valor: number, maximo: number): string =>
   `${maximo === 0 ? 0 : (valor / maximo) * PORCENTAJE_COMPLETO}%`
 
-export function BloqueBarras({
-  titulo,
-  descripcion,
-  columnas,
-  filas,
-  nota,
-  aviso,
-}: PropsBloqueBarras) {
+export function BloqueBarras({ titulo, descripcion, columnas, filas, nota }: PropsBloqueBarras) {
   const idTitulo = useId()
   const maximo = Math.max(0, ...filas.map(({ valor }) => valor))
   return (
@@ -48,7 +39,6 @@ export function BloqueBarras({
       <h3 id={idTitulo} className="cifras-bloque__titulo">
         {titulo}
       </h3>
-      {aviso && <p className="cifras-aviso">{aviso}</p>}
       {filas.length === 0 ? (
         <p className="cifras-nota">{TEXTOS_BLOQUES_CIFRAS.sinDato}</p>
       ) : (

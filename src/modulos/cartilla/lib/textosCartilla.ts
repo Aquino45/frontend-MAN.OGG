@@ -10,6 +10,3 @@ export const textoMedidos = (cantidad: number) =>
 
 export const textoSinCo2 = (cantidad: number) =>
   `${plural(cantidad, 'árbol', 'árboles')} sin dato de CO₂ ${cantidad === 1 ? 'no se suma' : 'no se suman'}`
-
-export const textoSimulados = (cantidad: number) =>
-  `Incluye ${plural(cantidad, 'valor simulado', 'valores simulados')}`

@@ -64,7 +64,7 @@ export function VistaCifras() {
           <BloquesPorEspecie
             filas={cifras.porEspecie}
             sinEspecie={cifras.sinEspecie}
-            hayCo2Simulado={cifras.hayCo2Simulado}
+            sinDatoCo2={cifras.sinDatoCo2}
           />
         </>
       )}

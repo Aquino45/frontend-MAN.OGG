@@ -1,5 +1,5 @@
 // Números de una especie, calculados de los árboles que trae la API (nada escrito en el código):
-// altura promedio y rango, y CO₂ almacenado total. Un árbol sin dato no se suma ni entra al promedio:
+// altura promedio y rango, y CO₂ almacenado total (sin distinguir si la API lo marca como simulado). Un árbol sin dato no se suma ni entra al promedio:
 // se cuenta aparte. Función pura.
 import type { ArbolResumen } from '@/api/cliente'
 
@@ -16,8 +16,6 @@ export interface Co2DeEspecie {
   totalKg: number | null
   conDato: number
   sinDato: number
-  // De los que tienen dato, cuántos son valores simulados
-  simulados: number
 }
 
 export interface EstadisticasEspecie {
@@ -44,7 +42,6 @@ export function estadisticasDeEspecie(arboles: readonly ArbolResumen[]): Estadis
       totalKg: conCo2.length === 0 ? null : sumaCo2,
       conDato: conCo2.length,
       sinDato: arboles.length - conCo2.length,
-      simulados: conCo2.filter((arbol) => arbol.co2_simulado).length,
     },
   }
 }

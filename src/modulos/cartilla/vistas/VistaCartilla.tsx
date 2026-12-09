@@ -1,7 +1,6 @@
 // Pantalla de la cartilla: pide la especie del árbol, muestra sus estados y devuelve el foco al abrir.
 import '../estilos.css'
 import '../especie.estilos.css'
-import '../co2.estilos.css'
 import { useEffect, useRef } from 'react'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'

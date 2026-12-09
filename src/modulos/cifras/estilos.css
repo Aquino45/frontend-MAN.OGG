@@ -148,17 +148,6 @@
   color: var(--color-texto-suave);
 }
 
-/* Aviso de estimaciones simuladas: borde punteado, no solo color */
-.cifras-aviso {
-  margin: 0;
-  max-inline-size: var(--medida-cuerpo);
-  padding: var(--espacio-2) var(--espacio-3);
-  border: var(--grosor-borde-ui) dashed currentColor;
-  border-radius: var(--radio-control);
-  font-weight: 600;
-  color: var(--color-texto);
-}
-
 /* ---------- Secciones y resumen ---------- */
 .cifras-seccion {
   min-inline-size: 0;

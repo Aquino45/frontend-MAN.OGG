@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import estilosCo2 from './co2.estilos.css?raw'
 import estilosBase from './estilos.css?raw'
 import estilosEspecie from './especie.estilos.css?raw'
 
 // Toda la hoja de la cartilla: la base, la de la especie y la del CO₂
-const estilosCss = [estilosBase, estilosEspecie, estilosCo2].join('\n')
+const estilosCss = [estilosBase, estilosEspecie].join('\n')
 
 // Cuerpo de la primera regla cuyo selector es exactamente `selector`
 function reglaDe(selector: string): string {
@@ -15,7 +14,7 @@ function reglaDe(selector: string): string {
 
 describe('estilos de la cartilla por especie', () => {
   it('cada hoja cabe en ~300 líneas', () => {
-    for (const hoja of [estilosBase, estilosEspecie, estilosCo2]) {
+    for (const hoja of [estilosBase, estilosEspecie]) {
       expect(hoja.split('\n').length).toBeLessThanOrEqual(300)
     }
   })

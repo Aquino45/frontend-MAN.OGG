@@ -36,8 +36,8 @@ export interface CifrasCenso {
   sinEspecie: number
   porSector: FilaSectorCifras[]
   porEspecie: FilaEspecieCifras[]
-  // Verdadero si algún CO₂ viene marcado como simulado por la API
-  hayCo2Simulado: boolean
+  // Árboles de las especies sin dato de CO₂: no entran a la suma
+  sinDatoCo2: number
 }
 
 type Propiedades = ArbolFeature['properties']
@@ -93,6 +93,6 @@ export function calcularCifrasCenso(
     sinEspecie: arboles.filter(({ properties }) => claveDeEspecie(properties) === null).length,
     porSector,
     porEspecie,
-    hayCo2Simulado: porEspecie.some((fila) => fila.co2.simulados > 0),
+    sinDatoCo2: porEspecie.reduce((suma, fila) => suma + fila.co2.sinDato, 0),
   }
 }

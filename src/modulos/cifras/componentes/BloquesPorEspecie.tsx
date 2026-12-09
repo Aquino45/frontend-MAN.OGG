@@ -1,5 +1,5 @@
 // Por especie: ejemplares, altura (promedio con mínimo y máximo) y CO₂ total. Un valor sin dato se
-// dice con texto, y el CO₂ simulado se escribe «Simulado» en la barra y en la tabla.
+// dice con texto. El CO₂ no distingue si la API lo marca como simulado.
 import { useId } from 'react'
 import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
 import type { FilaEspecieCifras } from '../lib/cifrasCenso'
@@ -9,7 +9,7 @@ import { BloqueBarras, type FilaBarras } from './BloqueBarras'
 interface PropsBloquesPorEspecie {
   filas: readonly FilaEspecieCifras[]
   sinEspecie: number
-  hayCo2Simulado: boolean
+  sinDatoCo2: number
 }
 
 const o = (texto: string | null) => texto ?? T.sinDato
@@ -44,23 +44,18 @@ function filasDeAltura(filas: readonly FilaEspecieCifras[]): FilaBarras[] {
 
 function filasDeCo2(filas: readonly FilaEspecieCifras[]): FilaBarras[] {
   return filas.map(({ clave, etiqueta, co2 }) => {
-    const simulado = co2.simulados > 0
     const total = co2.totalKg === null ? null : formatearCo2(co2.totalKg)
     return {
       clave,
       etiqueta,
       valor: co2.totalKg ?? 0,
-      texto: total === null ? T.sinDato : simulado ? `${total} · ${T.especie.co2.simulado}` : total,
-      celdas: [
-        o(total),
-        formatearEntero(co2.sinDato),
-        co2.conDato === 0 ? T.sinDato : simulado ? T.especie.co2.simulado : '—',
-      ],
+      texto: o(total),
+      celdas: [o(total), formatearEntero(co2.sinDato)],
     }
   })
 }
 
-export function BloquesPorEspecie({ filas, sinEspecie, hayCo2Simulado }: PropsBloquesPorEspecie) {
+export function BloquesPorEspecie({ filas, sinEspecie, sinDatoCo2 }: PropsBloquesPorEspecie) {
   const idTitulo = useId()
   const textos = T.especie
   const notaSinEspecie =
@@ -69,6 +64,12 @@ export function BloquesPorEspecie({ filas, sinEspecie, hayCo2Simulado }: PropsBl
       : sinEspecie === 1
         ? textos.ejemplares.sinEspecieUno
         : textos.ejemplares.sinEspecie.replace('{n}', formatearEntero(sinEspecie))
+  const notaSinDatoCo2 =
+    sinDatoCo2 === 0
+      ? undefined
+      : sinDatoCo2 === 1
+        ? textos.co2.sinDatoNotaUno
+        : textos.co2.sinDatoNota.replace('{n}', formatearEntero(sinDatoCo2))
   return (
     <section className="cifras-seccion" aria-labelledby={idTitulo}>
       <h2 id={idTitulo} className="cifras-bloque__titulo">
@@ -97,9 +98,9 @@ export function BloquesPorEspecie({ filas, sinEspecie, hayCo2Simulado }: PropsBl
         <BloqueBarras
           titulo={textos.co2.titulo}
           descripcion={textos.co2.descripcion}
-          columnas={[textos.co2.columna, textos.co2.total, textos.co2.sinDato, textos.co2.simulado]}
+          columnas={[textos.co2.columna, textos.co2.total, textos.co2.sinDato]}
           filas={filasDeCo2(filas)}
-          aviso={hayCo2Simulado ? textos.co2.avisoSimulado : undefined}
+          nota={notaSinDatoCo2}
         />
       </div>
     </section>

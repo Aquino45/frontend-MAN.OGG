@@ -363,8 +363,6 @@ export const TEXTOS_CARTILLA = {
   alturaMinima: 'Mínima',
   alturaMaxima: 'Máxima',
   co2Almacenado: 'CO₂ almacenado',
-  co2Simulado: 'Simulado',
-  co2SimuladoAccesible: 'Valor simulado; se reemplazará con el dato real',
   historia: 'Historia de la especie',
   datosCuriosos: 'Datos curiosos',
   // Texto que aún no está redactado: se ve como provisional, nunca como dato de la API

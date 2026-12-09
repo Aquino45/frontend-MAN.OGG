@@ -51,8 +51,9 @@ export const TEXTOS_BLOQUES_CIFRAS = {
       columna: 'Especie',
       total: 'CO₂ total',
       sinDato: 'Árboles sin dato',
-      simulado: 'Simulado',
-      avisoSimulado: 'Estimaciones simuladas: se reemplazarán con los datos reales',
+      // Aviso bajo el gráfico: los árboles sin CO₂ no entran a la suma
+      sinDatoNota: '{n} árboles sin dato de CO₂ no se suman',
+      sinDatoNotaUno: '1 árbol sin dato de CO₂ no se suma',
     },
   },
   tablaConDesplazamiento: 'Tabla (se desplaza hacia los lados en pantallas angostas)',
