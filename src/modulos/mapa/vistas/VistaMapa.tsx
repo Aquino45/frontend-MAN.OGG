@@ -35,6 +35,7 @@ import { LeyendaMapa } from '../componentes/LeyendaMapa'
 import { sectoresParaLeyenda } from '../lib/leyendaSectores'
 import { MapaSectores } from '../componentes/MapaSectores'
 import { PanelSector } from '../componentes/PanelSector'
+import type { EspecieDelSector } from '../lib/especiesDeSector'
 import { useArbolesDeSector } from '../hooks/useArbolesDeSector'
 import { useCargaSinParpadeo } from '../hooks/useCargaSinParpadeo'
 import { useRetornoDeFoco } from '../hooks/useRetornoDeFoco'
@@ -120,10 +121,6 @@ export function VistaMapa({
     (especieElegida !== null && especieElegida.sectorId === sectorAbierto?.id
       ? especieElegida.clave
       : null)
-  const seleccionarEspecie = (clave: string | null) =>
-    setEspecieElegida(
-      clave !== null && sectorAbierto ? { sectorId: sectorAbierto.id, clave } : null,
-    )
   const { arbolCodigo, cerrarArbol, cerrarSector } = seleccion
   // Bajar la hoja del celular cierra un nivel, como Esc: con la cartilla abierta vuelve a la lista.
   const { refHoja, propsAsa } = useHojaArrastrable({
@@ -187,6 +184,19 @@ export function VistaMapa({
         : null
     if (clave !== null && sectorAbierto) setEspecieElegida({ sectorId: sectorAbierto.id, clave })
     seleccion.seleccionarArbol(codigo)
+  }
+
+  // Una tarjeta de especie: si ya estaba resaltada se quita y no se abre nada; si no, se resalta y se
+  // abre la cartilla con su árbol representativo (su código solo va en la URL).
+  const elegirEspecie = (especie: EspecieDelSector) => {
+    if (!sectorAbierto) return
+    if (especie.clave === claveEspecie) {
+      setEspecieElegida(null)
+      return
+    }
+    recordarOrigen(especie.codigoRepresentativo)
+    setEspecieElegida({ sectorId: sectorAbierto.id, clave: especie.clave })
+    seleccion.seleccionarArbol(especie.codigoRepresentativo)
   }
 
   const alSeleccionarSector = (sectorId: number) => {
@@ -266,11 +276,8 @@ export function VistaMapa({
               sector={sectorAbierto.properties}
               arboles={arboles}
               fraseCarga={fraseCarga}
-              codigoResaltado={arbolResaltado}
               claveEspecie={claveEspecie}
-              onSeleccionarEspecie={seleccionarEspecie}
-              onResaltar={setArbolResaltado}
-              onAbrir={abrirArbol}
+              onElegirEspecie={elegirEspecie}
               onVolver={cerrarSector}
               onReintentar={arboles.reintentar}
             />

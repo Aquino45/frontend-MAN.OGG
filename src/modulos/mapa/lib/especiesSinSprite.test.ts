@@ -13,8 +13,8 @@ describe('especiesSinSprite', () => {
       arbolDePrueba('D', null, 'Cedrela odorata'),
     ])
     expect(especiesSinSprite(especies).map((especie) => especie.clave)).toEqual([
-      'eucalyptus globulus',
       'cedrela odorata',
+      'eucalyptus globulus',
     ])
   })
 

@@ -29,12 +29,16 @@ describe('TarjetaEspecie', () => {
   it('nunca muestra el código de un árbol ni su estado', () => {
     const { boton } = ver()
     expect(boton).not.toHaveTextContent('S03-001')
-    expect(boton).not.toHaveTextContent(TEXTOS_PANEL.sinUbicacion)
+    expect(boton).not.toHaveTextContent('Sin ubicación')
     expect(boton.getAttribute('data-codigo')).toBeNull()
   })
 
   it('una especie sin sprite propio usa el genérico', () => {
-    const { container } = ver({ ...MOLLE, nombreComun: 'Eucalipto', nombreCientifico: 'Eucalyptus' })
+    const { container } = ver({
+      ...MOLLE,
+      nombreComun: 'Eucalipto',
+      nombreCientifico: 'Eucalyptus',
+    })
     expect(container.querySelector('.sprite-arbol')).toHaveAttribute('data-especie', 'generico')
   })
 

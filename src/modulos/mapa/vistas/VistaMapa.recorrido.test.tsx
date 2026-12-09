@@ -21,9 +21,12 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     irA('/')
   })
 
-  const tarjeta = (nombre: string) => screen.findByRole('button', { name: new RegExp(`^${nombre}`) })
+  const tarjeta = (nombre: string) =>
+    screen.findByRole('button', { name: new RegExp(`^${nombre}`) })
   const estrellas = () =>
-    [...document.querySelectorAll('.punto-arbol--especie')].map((e) => e.getAttribute('data-codigo'))
+    [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
+      e.getAttribute('data-codigo'),
+    )
 
   it('entra al sector 1 y lista una tarjeta por especie, sin códigos de árbol', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
@@ -31,7 +34,11 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     expect(window.location.search).toBe('?sector=1')
     expect(await screen.findByRole('heading', { name: 'Sector 1' })).toBeInTheDocument()
     const lista = await screen.findByRole('list', { name: TEXTOS_ESPECIE.grupo })
-    expect(within(lista).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+    expect(
+      within(lista)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual([
       expect.stringContaining('Huarango'),
       expect.stringContaining('Molle'),
       expect.stringContaining('Palma real'),
@@ -150,7 +157,9 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     fireEvent.click(screen.getByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
     expect(estrellas()).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(TEXTOS_PANEL.volverASectores) }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: new RegExp(TEXTOS_PANEL.volverASectores) }),
+    )
     await waitFor(() => expect(window.location.search).toBe(''))
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
     expect(await tarjeta('Huarango')).toHaveAttribute('aria-pressed', 'false')

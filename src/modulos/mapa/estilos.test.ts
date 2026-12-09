@@ -12,7 +12,7 @@ import sateliteCss from './satelite.estilos.css?raw'
 import estilosBotones from '@/styles/botones.estilos.css?raw'
 import tokensMovimiento from '@/styles/movimiento.tokens.css?raw'
 import tokensBase from '@/styles/tokens.css?raw'
-import panelSector from './componentes/PanelSector.tsx?raw'
+import tarjetaEspecie from './componentes/TarjetaEspecie.tsx?raw'
 
 // Los dos archivos del módulo: el mapa y la lista, y la hoja inferior con la barra de volver
 const estilosCss = `${estilosBase}
@@ -184,7 +184,9 @@ describe('cascada de puntos al entrar a un sector', () => {
 
 describe('tarjeta de especie a 360 px', () => {
   it('no se corta: min-width 0, texto que parte palabras largas y objetivo de 44 px', () => {
-    expect(estilosCss).toMatch(/\.tarjeta-especie\s*\{[^}]*min-block-size:\s*var\(--tamano-control\)/)
+    expect(estilosCss).toMatch(
+      /\.tarjeta-especie\s*\{[^}]*min-block-size:\s*var\(--tamano-control\)/,
+    )
     expect(estilosCss).toMatch(/\.tarjeta-especie__texto\s*\{[^}]*min-inline-size:\s*0/)
     expect(estilosCss).toMatch(/\.tarjeta-especie__texto\s*\{[^}]*overflow-wrap:\s*anywhere/)
     expect(estilosCss).toMatch(/\.tarjeta-especie\s*\{[^}]*inline-size:\s*100%/)
@@ -214,9 +216,9 @@ describe('movimiento del mapa', () => {
   })
 })
 
-describe('filas vivas del panel', () => {
-  it('la fila del panel es elevable', () => {
-    expect(panelSector).toContain('elevable')
+describe('tarjetas vivas del panel', () => {
+  it('la tarjeta de especie es elevable', () => {
+    expect(tarjetaEspecie).toContain('elevable')
   })
 })
 

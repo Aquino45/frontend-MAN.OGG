@@ -97,7 +97,7 @@ describe('PanelSector', () => {
     const lista = screen.getByRole('list', { name: TEXTOS_ESPECIE.grupo })
     expect(lista).not.toHaveTextContent(/S01-A\d+/)
     expect(lista).not.toHaveTextContent('Regular')
-    expect(lista).not.toHaveTextContent(TEXTOS_PANEL.sinUbicacion)
+    expect(lista).not.toHaveTextContent('Sin ubicación')
     expect(lista).toHaveTextContent('Prosopis pallida')
   })
 
@@ -124,7 +124,12 @@ describe('PanelSector', () => {
   })
 
   it('la especie elegida se marca con aria-pressed y con texto', () => {
-    montar({ estado: 'listo', arboles: arbolesDeVariasEspecies() }, {}, SECTOR_1, ESPECIE_MOLLE.clave)
+    montar(
+      { estado: 'listo', arboles: arbolesDeVariasEspecies() },
+      {},
+      SECTOR_1,
+      ESPECIE_MOLLE.clave,
+    )
     const molle = screen.getByRole('button', { name: /^Molle/ })
     expect(molle).toHaveAttribute('aria-pressed', 'true')
     expect(molle).toHaveTextContent(TEXTOS_ESPECIE.seleccionada)

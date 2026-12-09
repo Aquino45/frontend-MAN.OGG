@@ -197,10 +197,10 @@ describe('App: rutas', () => {
     const panel = await screen.findByRole('heading', { level: 2, name: 'Sector 1' })
     const lista = await waitFor(() => {
       const encontrada = panel.closest('.panel-sector')?.querySelector('ul')
-      if (!encontrada) throw new Error('Aún no carga la lista de árboles')
+      if (!encontrada) throw new Error('Aún no carga la lista de especies')
       return encontrada as HTMLElement
     })
-    fireEvent.click(within(lista).getByRole('button', { name: /S01-A001/ }))
+    fireEvent.click(within(lista).getByRole('button', { name: /^Molle/ }))
     expect(window.location.search).toBe('?sector=1&arbol=S01-A001')
     expect(await screen.findByRole('heading', { level: 2, name: 'Molle' })).toBeInTheDocument()
 

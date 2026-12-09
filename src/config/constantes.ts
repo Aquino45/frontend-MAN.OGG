@@ -289,6 +289,8 @@ export const MAPA_ESCALA_ESTRELLA = 2.4
 export const TEXTOS_ESPECIE = {
   grupo: 'Especies del sector',
   seleccionada: 'Especie seleccionada',
+  ejemplar: 'ejemplar',
+  ejemplares: 'ejemplares',
   leyenda: 'Estrella: especie seleccionada',
   sinResaltado: 'Sin especie resaltada',
   resaltandoSingular: 'Resaltando 1 árbol de',
@@ -301,14 +303,12 @@ export const CORTE_PANEL_LATERAL_REM = 56
 // TEXTOS FIJOS DEL PANEL DEL SECTOR
 export const TEXTOS_PANEL = {
   volverASectores: '← Volver a los sectores',
-  tituloLista: 'Árboles del sector',
   sinDatoNombre: 'Sin dato',
-  sinUbicacion: 'Sin ubicación',
   sinNombreComun: 'especie sin dato',
   errorArboles: 'No pudimos cargar los árboles del sector.',
   reintentar: 'Reintentar',
   sinArboles: 'Aún sin árboles registrados',
-  hojaInferior: 'Árboles del sector',
+  hojaInferior: 'Especies del sector',
 } as const
 
 // ---------- CARTILLA DEL ÁRBOL ----------

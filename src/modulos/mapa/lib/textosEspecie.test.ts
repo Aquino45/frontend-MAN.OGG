@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { REGION_INTERFAZ } from '@/config/constantes'
 import { anuncioDeEspecie, textoEjemplares } from './textosEspecie'
 
 describe('textoEjemplares', () => {
@@ -8,7 +9,8 @@ describe('textoEjemplares', () => {
   })
 
   it('separa los miles con el formato del sitio', () => {
-    expect(textoEjemplares(1234)).toBe('1 234 ejemplares')
+    const miles = new Intl.NumberFormat(REGION_INTERFAZ).format(1234)
+    expect(textoEjemplares(1234)).toBe(`${miles} ejemplares`)
   })
 })
 

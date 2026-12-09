@@ -69,9 +69,7 @@ describe('ListaEspecies', () => {
     render(<Conectada />)
     expect(screen.getByRole('status')).toHaveTextContent('')
     fireEvent.click(tarjeta('Molle'))
-    expect(screen.getByRole('status')).toHaveTextContent(
-      'Resaltando 3 árboles de Molle en el mapa',
-    )
+    expect(screen.getByRole('status')).toHaveTextContent('Resaltando 3 árboles de Molle en el mapa')
     fireEvent.click(tarjeta('Molle'))
     expect(screen.getByRole('status')).toHaveTextContent('Sin especie resaltada')
   })

@@ -104,7 +104,7 @@
   min-inline-size: 0;
 }
 
-.mapa-fila {
+.tarjeta-especie {
   inline-size: 100%;
   min-inline-size: 0;
   min-block-size: var(--tamano-control);
@@ -124,22 +124,21 @@
     border-color var(--duracion-hover) var(--curva-hover);
 }
 
-.mapa-fila:active {
+.tarjeta-especie:active {
   transform: scale(var(--escala-activo));
 }
 
-.mapa-fila--resaltada,
-.mapa-fila:focus-visible {
+.tarjeta-especie:focus-visible {
   border-color: var(--color-acento);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .mapa-fila:hover {
+  .tarjeta-especie:hover {
     border-color: var(--color-acento);
   }
 }
 
-.mapa-fila__miniatura {
+.tarjeta-especie__miniatura {
   flex: none;
   inline-size: var(--miniatura-lado);
   block-size: var(--miniatura-lado);
@@ -150,17 +149,11 @@
   background: var(--color-superficie);
 }
 
-.mapa-fila__miniatura img {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: cover;
+.tarjeta-especie__miniatura .sprite-arbol {
+  inline-size: 70%;
 }
 
-.mapa-fila__miniatura .sprite-arbol {
-  inline-size: 60%;
-}
-
-.mapa-fila__texto {
+.tarjeta-especie__texto {
   flex: 1;
   min-inline-size: 0;
   display: flex;
@@ -168,44 +161,32 @@
   overflow-wrap: anywhere;
 }
 
-.mapa-fila__nombre {
+.tarjeta-especie__nombre {
   font-family: var(--fuente-display);
   font-weight: 600;
 }
 
-.mapa-fila__cientifico {
+.tarjeta-especie__ejemplares {
+  font-size: var(--texto-cartilla-menor);
+  color: var(--color-texto-tenue);
+}
+
+.tarjeta-especie__cientifico {
   font-size: var(--texto-pequeno);
   font-style: italic;
   color: var(--color-texto-suave);
 }
 
-.mapa-fila__datos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-1) var(--espacio-2);
-  font-size: var(--texto-cartilla-menor);
-  color: var(--color-texto-tenue);
-}
-
-.mapa-fila__codigo {
-  font-family: var(--fuente-etiqueta);
-  font-weight: var(--etiqueta-peso);
-  text-transform: uppercase;
-  letter-spacing: var(--etiqueta-espaciado);
-  font-size: var(--texto-cartilla-etiqueta);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sector__etiqueta,
   .punto-arbol,
-  .mapa-fila {
+  .tarjeta-especie {
     transition: none;
   }
 
   .punto-arbol--resaltado,
   .punto-arbol:focus-visible,
-  .mapa-fila:active {
+  .tarjeta-especie:active {
     transform: none;
   }
 }
