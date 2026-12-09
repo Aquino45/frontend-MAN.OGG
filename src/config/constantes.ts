@@ -241,6 +241,14 @@ export const SPRITES_POR_ESPECIE = {
 export const SPRITE_GENERICO = 'generico'
 export type ClaveSprite = keyof typeof SPRITES_POR_ESPECIE | typeof SPRITE_GENERICO
 
+// LA ESPECIE «SIN IDENTIFICAR» (los árboles que aún no tienen especie confirmada): va siempre al final de
+// la lista de especies del panel del sector. Se reconoce por su nombre común o por su nombre científico,
+// sin importar mayúsculas, tildes ni espacios de más.
+export const ESPECIE_SIN_IDENTIFICAR = {
+  nombresComunes: ['No identificado'],
+  nombresCientificos: ['Por verificar'],
+} as const
+
 // NOMBRE DEL CAMPUS DONDE SE HACE EL CENSO
 export const NOMBRE_CAMPUS = 'UPeU Ñaña'
 

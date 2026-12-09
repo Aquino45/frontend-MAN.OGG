@@ -1,8 +1,8 @@
-// Las especies de un sector abierto con su conteo, para la lista del panel. Agrupa con la misma clave que
+// Las especies de un sector abierto con su conteo, para la lista del panel (la «sin identificar» al final). Agrupa con la misma clave que
 // Inicio y Especies (`claveDeEspecie`). Cuenta todos los ejemplares de la lista, tengan ubicación o no.
 import type { ArbolFeature } from '@/api/cliente'
 import { claveDeEspecie } from '@/compartido/especiesPorZona'
-import { REGION_INTERFAZ } from '@/config/constantes'
+import { ESPECIE_SIN_IDENTIFICAR, REGION_INTERFAZ } from '@/config/constantes'
 import { codigoRepresentativo } from './arbolRepresentativo'
 
 export interface EspecieDelSector {
@@ -21,6 +21,32 @@ export function nombreDeEspecie(
   especie: Pick<EspecieDelSector, 'nombreComun' | 'nombreCientifico'>,
 ): string {
   return especie.nombreComun ?? especie.nombreCientifico ?? ''
+}
+
+const normalizar = (texto: string | null) =>
+  (texto ?? '')
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase(REGION_INTERFAZ)
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(' ')
+
+const NOMBRES_COMUNES_SIN_IDENTIFICAR = new Set(
+  ESPECIE_SIN_IDENTIFICAR.nombresComunes.map(normalizar),
+)
+const NOMBRES_CIENTIFICOS_SIN_IDENTIFICAR = new Set(
+  ESPECIE_SIN_IDENTIFICAR.nombresCientificos.map(normalizar),
+)
+
+// Los árboles que aún no tienen especie confirmada («No identificado» / «Por verificar»)
+export function esSinIdentificar(
+  especie: Pick<EspecieDelSector, 'nombreComun' | 'nombreCientifico'>,
+): boolean {
+  return (
+    NOMBRES_COMUNES_SIN_IDENTIFICAR.has(normalizar(especie.nombreComun)) ||
+    NOMBRES_CIENTIFICOS_SIN_IDENTIFICAR.has(normalizar(especie.nombreCientifico))
+  )
 }
 
 type Propiedades = ArbolFeature['properties']
@@ -55,6 +81,8 @@ export function especiesDelSector(arboles: readonly ArbolFeature[]): EspecieDelS
     }))
     .sort(
       (a, b) =>
+        // La especie sin identificar siempre al final, sin importar cuántos ejemplares tenga
+        Number(esSinIdentificar(a)) - Number(esSinIdentificar(b)) ||
         b.cantidad - a.cantidad ||
         nombreDeEspecie(a).localeCompare(nombreDeEspecie(b), REGION_INTERFAZ),
     )
