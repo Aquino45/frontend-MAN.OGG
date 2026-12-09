@@ -35,3 +35,4 @@ rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). De
 | 04/12/2026 | FE-023 | esteatita | ORQ-RISC | — |
 | 04/12/2026 | FE-025 | skarn | ORQ-RISC | — |
 | 09/12/2026 | FE-026 | Papyrus | ORQ-RISC | — |
+| 09/12/2026 | FE-027 | Toriel | ORQ-RISC | — |

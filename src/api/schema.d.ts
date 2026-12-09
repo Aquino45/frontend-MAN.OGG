@@ -113,7 +113,7 @@ export interface components {
       color: string | null
       /** @description `true` si el límite es una propuesta todavía no confirmada en campo. */
       provisional: boolean
-      /** @description Árboles registrados en el sector, reales y demo juntos. */
+      /** @description Árboles registrados y publicados en el sector. */
       total_arboles: number
     }
     SectorFeature: {
@@ -154,7 +154,6 @@ export interface components {
       co2_captura_anual_kg: number | null
       /** @description true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real */
       co2_simulado: boolean
-      demo: boolean
       /** @description Árbol destacado del sector, elegido por la administración del censo (con un tope por sector) */
       destacado: boolean
       /** @description Por qué se destaca; `null` si no es destacado */
@@ -226,7 +225,6 @@ export interface components {
       fuente: string
       /** Format: date */
       fecha_registro: string | null
-      demo: boolean
       /** @description Árbol destacado del sector, elegido por la administración del censo (con un tope por sector) */
       destacado: boolean
       /** @description Por qué se destaca; `null` si no es destacado */
