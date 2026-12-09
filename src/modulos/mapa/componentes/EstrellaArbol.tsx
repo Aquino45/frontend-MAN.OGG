@@ -1,4 +1,4 @@
-// Estrella de un árbol destacado: ocupa el lugar del punto normal, con el mismo comportamiento.
+// Estrella de un árbol de la especie seleccionada: ocupa el lugar del punto normal, con el mismo comportamiento.
 import type { SVGProps } from 'react'
 import { ESTRELLA_CONTORNO, ESTRELLA_LADO_GRILLA } from '@/config/constantes'
 import type { Punto2D } from '../lib/proyectar'

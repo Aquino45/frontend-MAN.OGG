@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { SECTOR_VARIABLE_COLOR, TEXTOS_DESTACADO, TEXTOS_MAPA } from '@/config/constantes'
+import { SECTOR_VARIABLE_COLOR, TEXTOS_ESPECIE, TEXTOS_MAPA } from '@/config/constantes'
 import { variableColorDeSector } from '../lib/colorSector'
 import type { SectorDeLeyenda } from '../lib/leyendaSectores'
 import { IconoEstrella } from './IconoEstrella'
@@ -8,20 +8,20 @@ interface PropsLeyendaMapa {
   // Los sectores del mapa, cada uno con su color (el mismo del mapa)
   sectores?: readonly SectorDeLeyenda[]
   hayProvisionales: boolean
-  // El sector abierto tiene árboles destacados
-  hayDestacados: boolean
+  // Hay una especie seleccionada en el sector abierto: sus árboles salen como estrella
+  hayEspecieResaltada: boolean
 }
 
 const SIN_SECTORES: readonly SectorDeLeyenda[] = []
 
 // Leyenda del mapa: el color de cada sector y su nombre; la nota de límites provisionales sale solo si algún
-// sector lo es, y la de la estrella solo cuando el sector abierto tiene destacados.
+// sector lo es, y la de la estrella solo cuando hay una especie seleccionada.
 export function LeyendaMapa({
   sectores = SIN_SECTORES,
   hayProvisionales,
-  hayDestacados,
+  hayEspecieResaltada,
 }: PropsLeyendaMapa) {
-  if (sectores.length === 0 && !hayProvisionales && !hayDestacados) return null
+  if (sectores.length === 0 && !hayProvisionales && !hayEspecieResaltada) return null
   return (
     <div className="leyenda-mapa-grupo">
       {sectores.length > 0 && (
@@ -53,10 +53,10 @@ export function LeyendaMapa({
           {TEXTOS_MAPA.limitesProvisionales}
         </p>
       )}
-      {hayDestacados && (
-        <p className="leyenda-mapa leyenda-mapa--destacado">
+      {hayEspecieResaltada && (
+        <p className="leyenda-mapa leyenda-mapa--especie">
           <IconoEstrella className="leyenda-mapa__estrella" />
-          {TEXTOS_DESTACADO.leyenda}
+          {TEXTOS_ESPECIE.leyenda}
         </p>
       )}
     </div>

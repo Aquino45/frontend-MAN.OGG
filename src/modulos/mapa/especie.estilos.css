@@ -1,25 +1,82 @@
-/* Árboles destacados del sector: estrella ámbar fija (sin destello) en el mapa, la lista y la leyenda. */
-.punto-arbol--destacado {
+/* Resaltado por especie en la vista del sector: los árboles de la especie elegida salen como estrella más grande,
+   con borde oscuro (se separa de la foto satélite), y el selector y la lista dicen cuál está elegida con
+   forma, texto y borde, no solo con color. Sin destello ni animación. */
+.punto-arbol--especie {
   fill: var(--punto-destacado);
   fill-opacity: 1;
   stroke: var(--punto-destacado-borde);
 }
 
-.punto-arbol--destacado path {
+.punto-arbol--especie path {
   vector-effect: non-scaling-stroke;
 }
 
 /* Resaltada o con foco, la estrella crece y su borde se refuerza; el relleno no cambia. */
-.punto-arbol--destacado.punto-arbol--resaltado,
-.punto-arbol--destacado:focus-visible {
+.punto-arbol--especie.punto-arbol--resaltado,
+.punto-arbol--especie:focus-visible {
   fill: var(--punto-destacado);
   stroke: var(--punto-destacado-borde);
   stroke-width: var(--punto-grosor-resaltado);
   transform: scale(var(--punto-destacado-escala));
 }
 
-/* Estrella en la fila del panel y en la leyenda */
-.mapa-fila__destacado {
+/* Selector de especies sobre la lista */
+.selector-especies {
+  display: grid;
+  gap: var(--espacio-2);
+  margin-block-end: var(--espacio-3);
+}
+
+.selector-especies__grupo {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.selector-especies__titulo {
+  font-size: var(--texto-cartilla-menor);
+  font-weight: 600;
+  color: var(--color-texto-suave);
+}
+
+.selector-especies__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+.selector-especies__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-block-size: var(--tamano-control);
+  padding-inline: var(--espacio-3);
+  border: var(--mapa-grosor-borde) solid var(--color-borde);
+  border-radius: var(--radio-chip);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+  font-size: var(--texto-pequeno);
+  cursor: pointer;
+}
+
+/* La elegida: borde grueso, fondo propio y ✓ (la marca de texto va en el botón) */
+.selector-especies__boton--elegida {
+  border-width: var(--mapa-grosor-foco);
+  background: var(--color-pista);
+  font-weight: 700;
+}
+
+.selector-especies__boton:focus-visible {
+  outline: var(--mapa-grosor-borde) solid var(--mapa-borde-foco);
+  outline-offset: 2px;
+}
+
+.selector-especies__marca {
+  font-weight: 700;
+}
+
+/* Marca en la fila de la lista y estrella de la leyenda */
+.mapa-fila__especie-marca {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -39,7 +96,7 @@
   stroke-linejoin: round;
 }
 
-.mapa-fila__etiqueta-destacado {
+.mapa-fila__etiqueta-especie {
   font-weight: 600;
 }
 
@@ -52,8 +109,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .punto-arbol--destacado.punto-arbol--resaltado,
-  .punto-arbol--destacado:focus-visible {
+  .punto-arbol--especie.punto-arbol--resaltado,
+  .punto-arbol--especie:focus-visible {
     transform: none;
   }
 }

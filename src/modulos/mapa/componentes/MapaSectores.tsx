@@ -11,7 +11,6 @@ import {
 } from '@/config/constantes'
 import { useRecuadroAnimado } from '../hooks/useRecuadroAnimado'
 import { variableColorDeSector } from '../lib/colorSector'
-import { hayDestacados } from '../lib/ordenArboles'
 import { proyectarSectores } from '../lib/proyectar'
 import { nombreAccesibleSector } from '../lib/textosSector'
 import { GlifoArbol, type FormaGlifo } from './GlifoArbol'
@@ -32,6 +31,8 @@ interface PropsMapaSectores {
   // Árboles del sector seleccionado, que se dibujan como puntos al entrar en él
   arboles?: readonly ArbolFeature[]
   arbolResaltado?: string | null
+  // Especie seleccionada en la lista: sus árboles se dibujan como estrella
+  claveEspecie?: string | null
   onResaltarArbol?: (codigo: string | null) => void
   onAbrirArbol?: (codigo: string) => void
 }
@@ -48,6 +49,7 @@ export function MapaSectores({
   onSeleccionar,
   arboles = SIN_ARBOLES,
   arbolResaltado = null,
+  claveEspecie = null,
   onResaltarArbol = SIN_ACCION,
   onAbrirArbol = SIN_ACCION,
 }: PropsMapaSectores) {
@@ -178,6 +180,7 @@ export function MapaSectores({
             proyectarPosicion={proyeccion.proyectarPosicion}
             radio={MAPA_RADIO_PUNTO}
             codigoResaltado={arbolResaltado}
+            claveEspecie={claveEspecie}
             onResaltar={onResaltarArbol}
             onAbrir={onAbrirArbol}
           />
@@ -186,7 +189,7 @@ export function MapaSectores({
       <LeyendaMapa
         sectores={sectoresParaLeyenda(sectores)}
         hayProvisionales={hayProvisionales}
-        hayDestacados={sectorSeleccionado !== null && hayDestacados(arboles)}
+        hayEspecieResaltada={sectorSeleccionado !== null && claveEspecie !== null}
       />
     </figure>
   )

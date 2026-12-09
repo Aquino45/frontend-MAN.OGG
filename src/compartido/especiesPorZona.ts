@@ -20,6 +20,15 @@ export interface ZonaConEspecies {
 
 const limpio = (texto: string | null | undefined) => texto?.trim() || null
 
+// Qué especie es un árbol: su nombre científico (o, si falta, el común) sin espacios de más y en minúsculas.
+// Es la clave con la que se agrupan los ejemplares (aquí y en el resaltado por especie del mapa).
+export function claveDeEspecie(
+  propiedades: Pick<ArbolFeature['properties'], 'nombre_comun' | 'nombre_cientifico'>,
+): string | null {
+  const nombre = limpio(propiedades.nombre_cientifico) ?? limpio(propiedades.nombre_comun)
+  return nombre === null ? null : nombre.toLocaleLowerCase(REGION_INTERFAZ)
+}
+
 function principales(
   arboles: readonly ArbolFeature['properties'][],
   maximo: number,
@@ -28,9 +37,8 @@ function principales(
   for (const propiedades of arboles) {
     const nombreComun = limpio(propiedades.nombre_comun)
     const nombreCientifico = limpio(propiedades.nombre_cientifico)
-    const nombre = nombreCientifico ?? nombreComun
-    if (nombre === null) continue
-    const clave = nombre.toLocaleLowerCase(REGION_INTERFAZ)
+    const clave = claveDeEspecie(propiedades)
+    if (clave === null) continue
     const existente = porClave.get(clave)
     if (existente) {
       existente.cantidad += 1

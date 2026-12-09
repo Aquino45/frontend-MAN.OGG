@@ -72,6 +72,12 @@ export function VistaMapa({
   const recordarOrigen = useRetornoDeFoco(seleccion.arbolCodigo)
   const [sectorResaltado, setSectorResaltado] = useState<number | null>(null)
   const [arbolResaltado, setArbolResaltado] = useState<string | null>(null)
+  // Especie elegida en el selector del panel, ligada al sector en que se eligió: al cambiar de sector (o
+  // cerrarlo) se olvida. Vive aquí y no en la URL.
+  const [especieElegida, setEspecieElegida] = useState<{
+    sectorId: number
+    clave: string
+  } | null>(null)
   const [fraseCarga] = useState(() => FRASES_CARGA[elegirVariante(PESOS_FRASES_CARGA, aleatorio())])
   const sectoresListos = sectores.estado === 'listo' ? sectores.sectores : null
   const cantidadSectores = sectoresListos?.length ?? 0
@@ -98,6 +104,18 @@ export function VistaMapa({
 
   const sectorAbierto = sectoresListos?.find((sector) => sector.id === seleccion.sectorId)
   const arboles = useArbolesDeSector(sectorAbierto?.id ?? null)
+  // Si el sector abierto cambia o se cierra, la especie elegida se olvida (también al volver al mismo sector)
+  if (especieElegida !== null && especieElegida.sectorId !== sectorAbierto?.id) {
+    setEspecieElegida(null)
+  }
+  const claveEspecie =
+    especieElegida !== null && especieElegida.sectorId === sectorAbierto?.id
+      ? especieElegida.clave
+      : null
+  const seleccionarEspecie = (clave: string | null) =>
+    setEspecieElegida(
+      clave !== null && sectorAbierto ? { sectorId: sectorAbierto.id, clave } : null,
+    )
   const { arbolCodigo, cerrarArbol, cerrarSector } = seleccion
   // Bajar la hoja del celular cierra un nivel, como Esc: con la cartilla abierta vuelve a la lista.
   const { refHoja, propsAsa } = useHojaArrastrable({
@@ -175,6 +193,7 @@ export function VistaMapa({
                   sectorSeleccionado={sectorAbierto?.id ?? null}
                   arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
                   arbolResaltado={arbolResaltado}
+                  claveEspecie={claveEspecie}
                   config={configMapaReal}
                   base={vista}
                   onSeleccionar={alSeleccionarSector}
@@ -195,7 +214,7 @@ export function VistaMapa({
             <LeyendaMapa
               sectores={sectoresParaLeyenda(sectores.sectores)}
               hayProvisionales={sectores.sectores.some((sector) => sector.properties.provisional)}
-              hayDestacados={false}
+              hayEspecieResaltada={sectorAbierto !== undefined && claveEspecie !== null}
             />
           </>
         ) : (
@@ -208,6 +227,7 @@ export function VistaMapa({
             onSeleccionar={alSeleccionarSector}
             arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
             arbolResaltado={arbolResaltado}
+            claveEspecie={claveEspecie}
             onResaltarArbol={setArbolResaltado}
             onAbrirArbol={abrirArbol}
           />
@@ -228,6 +248,8 @@ export function VistaMapa({
               arboles={arboles}
               fraseCarga={fraseCarga}
               codigoResaltado={arbolResaltado}
+              claveEspecie={claveEspecie}
+              onSeleccionarEspecie={seleccionarEspecie}
               onResaltar={setArbolResaltado}
               onAbrir={abrirArbol}
               onVolver={cerrarSector}

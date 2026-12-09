@@ -47,7 +47,7 @@ censo-arboreo-frontend/
 │   ├── lib/                   ← funciones puras que usan 2 módulos o más (formatear unidades, elegirVariante)
 │   ├── test/                  ← setup.ts de Vitest
 │   └── modulos/               ← una carpeta por funcionalidad
-│       ├── mapa/              ← mapa ilustrado, hover y selección de sector; y el mapa real (`componentes/MapaReal`, en su propio chunk con MapLibre): calles (OpenStreetMap, sin clave) y satélite (Esri, con `VITE_ESRI_CLAVE`), con los mismos sectores, límites (continuo o punteado), puntos y estrellas que el ilustrado; cada sector lleva su color (`lib/colorSector.ts`: sale del id, módulo 8) y la leyenda lista cada sector con él
+│       ├── mapa/              ← mapa ilustrado, hover y selección de sector; y el mapa real (`componentes/MapaReal`, en su propio chunk con MapLibre): calles (OpenStreetMap, sin clave) y satélite (Esri, con `VITE_ESRI_CLAVE`), con los mismos sectores, límites (continuo o punteado), puntos y estrellas que el ilustrado; el selector de especies del panel resalta con estrella todos los árboles de la especie elegida (estado en `VistaMapa`, fuera de la URL; clave en `compartido/especiesPorZona.ts`); cada sector lleva su color (`lib/colorSector.ts`: sale del id, módulo 8) y la leyenda lista cada sector con él
 │       │   ├── componentes/   ← MapaSectores, PanelSector…
 │       │   ├── hooks/         ← useArbolesDeSector
 │       │   ├── vistas/        ← VistaMapa

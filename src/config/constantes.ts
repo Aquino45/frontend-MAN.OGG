@@ -291,6 +291,16 @@ export const TEXTOS_DESTACADO = {
   leyenda: 'Árbol destacado del sector',
 } as const
 
+// RESALTADO POR ESPECIE EN LA VISTA DEL SECTOR (la estrella ya no es un árbol destacado fijo)
+export const TEXTOS_ESPECIE = {
+  grupo: 'Especies del sector',
+  seleccionada: 'Especie seleccionada',
+  leyenda: 'Estrella: especie seleccionada',
+  sinResaltado: 'Sin especie resaltada',
+  resaltandoSingular: 'Resaltando 1 árbol de',
+  resaltandoPlural: 'árboles de',
+} as const
+
 // ANCHO DE PANTALLA, EN REM, DESDE EL CUAL EL PANEL VA A UN COSTADO (debajo, hoja inferior)
 export const CORTE_PANEL_LATERAL_REM = 56
 

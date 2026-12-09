@@ -6,17 +6,22 @@ import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
 import { SinDato } from '@/compartido/SinDato'
-import { TEXTOS_DESTACADO, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
+import { TEXTOS_ESPECIE, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
 import type { EstadoArbolesDeSector } from '../hooks/useArbolesDeSector'
-import { ordenarDestacadosPrimero } from '../lib/ordenArboles'
+import { claveDeEspecie } from '@/compartido/especiesPorZona'
+import { especiesDelSector } from '../lib/especiesDeSector'
 import { textoTotalArboles } from '../lib/textosSector'
 import { IconoEstrella } from './IconoEstrella'
+import { SelectorEspecies } from './SelectorEspecies'
 
 interface PropsPanelSector {
   sector: SectorPropiedades
   arboles: EstadoArbolesDeSector
   fraseCarga: string
   codigoResaltado: string | null
+  // Especie seleccionada para resaltarla en el mapa (la elige el selector de especies)
+  claveEspecie: string | null
+  onSeleccionarEspecie: (clave: string | null) => void
   onResaltar: (codigo: string | null) => void
   onAbrir: (codigo: string) => void
   onVolver: () => void
@@ -26,15 +31,17 @@ interface PropsPanelSector {
 function FilaArbol({
   arbol,
   resaltado,
+  deEspecieSeleccionada,
   onResaltar,
   onAbrir,
 }: {
   arbol: ArbolFeature
   resaltado: boolean
+  deEspecieSeleccionada: boolean
   onResaltar: (codigo: string | null) => void
   onAbrir: (codigo: string) => void
 }) {
-  const { codigo, nombre_comun, nombre_cientifico, estado_general, foto_miniatura_url, destacado } =
+  const { codigo, nombre_comun, nombre_cientifico, estado_general, foto_miniatura_url } =
     arbol.properties
   return (
     <li>
@@ -63,10 +70,10 @@ function FilaArbol({
             {estado_general !== null && <span>{estado_general}</span>}
             {arbol.geometry === null && <span>{TEXTOS_PANEL.sinUbicacion}</span>}
           </span>
-          {destacado && (
-            <span className="mapa-fila__destacado">
+          {deEspecieSeleccionada && (
+            <span className="mapa-fila__especie-marca">
               <IconoEstrella className="mapa-fila__estrella" />
-              <span className="mapa-fila__etiqueta-destacado">{TEXTOS_DESTACADO.etiqueta}</span>
+              <span className="mapa-fila__etiqueta-especie">{TEXTOS_ESPECIE.seleccionada}</span>
             </span>
           )}
         </span>
@@ -80,6 +87,8 @@ export function PanelSector({
   arboles,
   fraseCarga,
   codigoResaltado,
+  claveEspecie,
+  onSeleccionarEspecie,
   onResaltar,
   onAbrir,
   onVolver,
@@ -109,17 +118,27 @@ export function PanelSector({
         <EstadoVacio mensaje={TEXTOS_PANEL.sinArboles} />
       )}
       {arboles.estado === 'listo' && arboles.arboles.length > 0 && (
-        <ul className="panel-sector__lista" aria-label={TEXTOS_PANEL.tituloLista}>
-          {ordenarDestacadosPrimero(arboles.arboles).map((arbol) => (
-            <FilaArbol
-              key={arbol.properties.codigo}
-              arbol={arbol}
-              resaltado={arbol.properties.codigo === codigoResaltado}
-              onResaltar={onResaltar}
-              onAbrir={onAbrir}
-            />
-          ))}
-        </ul>
+        <>
+          <SelectorEspecies
+            especies={especiesDelSector(arboles.arboles)}
+            claveSeleccionada={claveEspecie}
+            onSeleccionar={onSeleccionarEspecie}
+          />
+          <ul className="panel-sector__lista" aria-label={TEXTOS_PANEL.tituloLista}>
+            {arboles.arboles.map((arbol) => (
+              <FilaArbol
+                key={arbol.properties.codigo}
+                arbol={arbol}
+                resaltado={arbol.properties.codigo === codigoResaltado}
+                deEspecieSeleccionada={
+                  claveEspecie !== null && claveDeEspecie(arbol.properties) === claveEspecie
+                }
+                onResaltar={onResaltar}
+                onAbrir={onAbrir}
+              />
+            ))}
+          </ul>
+        </>
       )}
     </section>
   )
