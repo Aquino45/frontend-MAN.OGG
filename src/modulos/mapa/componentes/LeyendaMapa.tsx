@@ -1,18 +1,45 @@
-import { TEXTOS_DESTACADO, TEXTOS_MAPA } from '@/config/constantes'
+import type { CSSProperties } from 'react'
+import { SECTOR_VARIABLE_COLOR, TEXTOS_DESTACADO, TEXTOS_MAPA } from '@/config/constantes'
+import { variableColorDeSector } from '../lib/colorSector'
+import type { SectorDeLeyenda } from '../lib/leyendaSectores'
 import { IconoEstrella } from './IconoEstrella'
 
 interface PropsLeyendaMapa {
+  // Los sectores del mapa, cada uno con su color (el mismo del mapa)
+  sectores?: readonly SectorDeLeyenda[]
   hayProvisionales: boolean
   // El sector abierto tiene árboles destacados
   hayDestacados: boolean
 }
 
-// Leyenda del mapa. La nota de límites provisionales sale solo si algún sector lo es,
-// y la de la estrella solo cuando el sector abierto tiene destacados.
-export function LeyendaMapa({ hayProvisionales, hayDestacados }: PropsLeyendaMapa) {
-  if (!hayProvisionales && !hayDestacados) return null
+const SIN_SECTORES: readonly SectorDeLeyenda[] = []
+
+// Leyenda del mapa: el color de cada sector y su nombre; la nota de límites provisionales sale solo si algún
+// sector lo es, y la de la estrella solo cuando el sector abierto tiene destacados.
+export function LeyendaMapa({
+  sectores = SIN_SECTORES,
+  hayProvisionales,
+  hayDestacados,
+}: PropsLeyendaMapa) {
+  if (sectores.length === 0 && !hayProvisionales && !hayDestacados) return null
   return (
     <div className="leyenda-mapa-grupo">
+      {sectores.length > 0 && (
+        <div className="leyenda-sectores" role="group" aria-label={TEXTOS_MAPA.leyendaSectores}>
+          {sectores.map((sector) => (
+            <span key={sector.id} className="leyenda-sectores__item">
+              <span
+                className={`leyenda-mapa__color${sector.provisional ? ' leyenda-mapa__color--provisional' : ''}`}
+                style={
+                  { [SECTOR_VARIABLE_COLOR]: variableColorDeSector(sector.id) } as CSSProperties
+                }
+                aria-hidden="true"
+              />
+              {sector.nombre}
+            </span>
+          ))}
+        </div>
+      )}
       {hayProvisionales && (
         <p className="leyenda-mapa">
           <svg

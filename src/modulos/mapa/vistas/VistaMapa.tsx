@@ -30,6 +30,8 @@ import { ControlVistaMapa } from '../componentes/ControlVistaMapa'
 import { EsqueletoMapa } from '../componentes/EsqueletoMapa'
 import { EsqueletoVistaMapa } from '../componentes/EsqueletoVistaMapa'
 import type { FormaGlifo } from '../componentes/GlifoArbol'
+import { LeyendaMapa } from '../componentes/LeyendaMapa'
+import { sectoresParaLeyenda } from '../lib/leyendaSectores'
 import { MapaSectores } from '../componentes/MapaSectores'
 import { PanelSector } from '../componentes/PanelSector'
 import { useArbolesDeSector } from '../hooks/useArbolesDeSector'
@@ -165,30 +167,37 @@ export function VistaMapa({
       <div className="vista-mapa__mapa">
         <ControlVistaMapa vista={vista} vistas={vistasDisponibles} onCambiarVista={cambiarVista} />
         {vista !== 'ilustrado' ? (
-          <div className="vista-mapa__mapa-real">
-            <Suspense fallback={null}>
-              <MapaReal
-                sectores={sectores.sectores}
-                sectorSeleccionado={sectorAbierto?.id ?? null}
-                arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
-                arbolResaltado={arbolResaltado}
-                config={configMapaReal}
-                base={vista}
-                onSeleccionar={alSeleccionarSector}
-                onAbrirArbol={abrirArbol}
-                onResaltarArbol={setArbolResaltado}
-                onCambioDeEstado={setEstadoMapaReal}
-              />
-            </Suspense>
-            {faseMapaReal !== 'contenido' && (
-              <EsqueletoMapa
-                className="vista-mapa__cubierta esqueleto-capa"
-                etiqueta={TEXTOS_SATELITE.cargando[vista]}
-                silueta={silueta}
-                fase={faseMapaReal}
-              />
-            )}
-          </div>
+          <>
+            <div className="vista-mapa__mapa-real">
+              <Suspense fallback={null}>
+                <MapaReal
+                  sectores={sectores.sectores}
+                  sectorSeleccionado={sectorAbierto?.id ?? null}
+                  arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
+                  arbolResaltado={arbolResaltado}
+                  config={configMapaReal}
+                  base={vista}
+                  onSeleccionar={alSeleccionarSector}
+                  onAbrirArbol={abrirArbol}
+                  onResaltarArbol={setArbolResaltado}
+                  onCambioDeEstado={setEstadoMapaReal}
+                />
+              </Suspense>
+              {faseMapaReal !== 'contenido' && (
+                <EsqueletoMapa
+                  className="vista-mapa__cubierta esqueleto-capa"
+                  etiqueta={TEXTOS_SATELITE.cargando[vista]}
+                  silueta={silueta}
+                  fase={faseMapaReal}
+                />
+              )}
+            </div>
+            <LeyendaMapa
+              sectores={sectoresParaLeyenda(sectores.sectores)}
+              hayProvisionales={sectores.sectores.some((sector) => sector.properties.provisional)}
+              hayDestacados={false}
+            />
+          </>
         ) : (
           <MapaSectores
             sectores={sectores.sectores}

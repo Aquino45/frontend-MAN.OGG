@@ -176,12 +176,19 @@ export const MAPA_TAMANO_GLIFO = 40
 export const MAPA_GLIFOS_POR_SECTOR = 3
 
 // TEXTOS FIJOS DEL MAPA
+// COLOR DE CADA SECTOR: la paleta son los tokens `--sector-color-0` … `--sector-color-7` de tokens.css.
+// El sector toma el color de su id (módulo la cantidad), así un sector nuevo no mueve a los demás.
+export const SECTOR_COLORES_CANTIDAD = 8
+export const SECTOR_PREFIJO_TOKEN_COLOR = '--sector-color-'
+export const SECTOR_VARIABLE_COLOR = '--color-sector'
+
 export const TEXTOS_MAPA = {
   tituloRegion: 'Mapa de los sectores del campus',
   arbolSingular: 'árbol',
   arbolPlural: 'árboles',
   sinArboles: 'Aún sin árboles registrados',
   limitesProvisionales: 'Límites provisionales',
+  leyendaSectores: 'Sectores',
   errorSectores: 'No pudimos cargar los sectores.',
   reintentar: 'Reintentar',
 } as const

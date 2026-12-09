@@ -55,6 +55,11 @@ export function estiloDeLaBase(config: {
   }
 }
 
+// Color de cada sector: busca en la paleta resuelta la posición que trae el sector (`indiceColor`)
+function colorPorSector(paleta: string[]): ExpressionSpecification {
+  return ['to-color', ['at', ['get', 'indiceColor'], ['literal', paleta]]]
+}
+
 export function agregarCapas(mapa: MapaMapLibre, colores: ColoresSatelite) {
   mapa.addSource(SATELITE_FUENTE_SECTORES, { type: 'geojson', data: coleccionSectores([], null) })
   mapa.addLayer({
@@ -62,7 +67,7 @@ export function agregarCapas(mapa: MapaMapLibre, colores: ColoresSatelite) {
     type: 'fill',
     source: SATELITE_FUENTE_SECTORES,
     paint: {
-      'fill-color': colores.relleno,
+      'fill-color': colorPorSector(colores.sectores),
       'fill-opacity': [
         'case',
         ['get', 'activo'],
@@ -71,7 +76,7 @@ export function agregarCapas(mapa: MapaMapLibre, colores: ColoresSatelite) {
       ],
     },
   })
-  // Contorno oscuro bajo el borde de la paleta: sobre la foto o las calles el magenta solo no se separa
+  // Contorno oscuro bajo el borde de color: sobre la foto o las calles el color solo no se separa
   mapa.addLayer({
     id: SATELITE_CAPA_CONTORNO,
     type: 'line',
@@ -97,7 +102,7 @@ export function agregarCapas(mapa: MapaMapLibre, colores: ColoresSatelite) {
     type: 'line',
     source: SATELITE_FUENTE_SECTORES,
     filter: NO_ES_PROVISIONAL,
-    paint: { 'line-color': colores.borde, 'line-width': anchoDelBorde },
+    paint: { 'line-color': colorPorSector(colores.sectores), 'line-width': anchoDelBorde },
   })
   mapa.addLayer({
     id: SATELITE_CAPA_BORDE_PROVISIONAL,
@@ -105,7 +110,7 @@ export function agregarCapas(mapa: MapaMapLibre, colores: ColoresSatelite) {
     source: SATELITE_FUENTE_SECTORES,
     filter: ES_PROVISIONAL,
     paint: {
-      'line-color': colores.borde,
+      'line-color': colorPorSector(colores.sectores),
       'line-width': anchoDelBorde,
       'line-dasharray': SATELITE_TRAZO_PROVISIONAL,
     },
@@ -113,9 +118,10 @@ export function agregarCapas(mapa: MapaMapLibre, colores: ColoresSatelite) {
 }
 
 export function aplicarColores(mapa: MapaMapLibre, colores: ColoresSatelite) {
-  mapa.setPaintProperty(SATELITE_CAPA_RELLENO, 'fill-color', colores.relleno)
-  mapa.setPaintProperty(SATELITE_CAPA_BORDE, 'line-color', colores.borde)
-  mapa.setPaintProperty(SATELITE_CAPA_BORDE_PROVISIONAL, 'line-color', colores.borde)
+  const colorDeSector = colorPorSector(colores.sectores)
+  mapa.setPaintProperty(SATELITE_CAPA_RELLENO, 'fill-color', colorDeSector)
+  mapa.setPaintProperty(SATELITE_CAPA_BORDE, 'line-color', colorDeSector)
+  mapa.setPaintProperty(SATELITE_CAPA_BORDE_PROVISIONAL, 'line-color', colorDeSector)
   mapa.setPaintProperty(SATELITE_CAPA_CONTORNO, 'line-color', colores.contorno)
 }
 

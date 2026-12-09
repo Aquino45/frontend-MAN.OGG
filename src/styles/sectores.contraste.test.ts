@@ -3,7 +3,8 @@
 // distinguen entre sí. Resuelve los tokens de `tokens.css` tal como los resolvería el navegador.
 import { describe, expect, it } from 'vitest'
 import { SECTOR_COLORES_CANTIDAD } from '@/config/constantes'
-import tokensCss from './tokens.css?raw'
+import coloresCss from './tokens.css?raw'
+import sectoresCss from './sectores.tokens.css?raw'
 
 type Rgb = [number, number, number]
 type Tokens = Map<string, string>
@@ -13,7 +14,7 @@ const CONTRASTE_MINIMO_TEXTO = 4.5
 // Distancia mínima entre dos colores de la paleta (CIE76 en Lab)
 const DIFERENCIA_MINIMA_ENTRE_COLORES = 20
 
-const css = tokensCss.replace(/\/\*[\s\S]*?\*\//g, '')
+const css = `${coloresCss}\n${sectoresCss}`.replace(/\/\*[\s\S]*?\*\//g, '')
 
 function declaraciones(selector: string): Tokens {
   const tokens: Tokens = new Map()
@@ -125,10 +126,9 @@ describe.each([
   it('dos colores de la paleta nunca se parecen', () => {
     for (const i of INDICES) {
       for (const j of INDICES.filter((otro) => otro > i)) {
-        expect(
-          diferencia(colores[i], colores[j]),
-          `colores ${i} y ${j}`,
-        ).toBeGreaterThanOrEqual(DIFERENCIA_MINIMA_ENTRE_COLORES)
+        expect(diferencia(colores[i], colores[j]), `colores ${i} y ${j}`).toBeGreaterThanOrEqual(
+          DIFERENCIA_MINIMA_ENTRE_COLORES,
+        )
       }
     }
   })
@@ -142,9 +142,9 @@ describe.each([
     for (const color of colores) {
       for (const porcentaje of porcentajes) {
         for (const base of [fondo, superficie]) {
-          expect(
-            contraste(texto, mezclarSobre(color, base, porcentaje)),
-          ).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_TEXTO)
+          expect(contraste(texto, mezclarSobre(color, base, porcentaje))).toBeGreaterThanOrEqual(
+            CONTRASTE_MINIMO_TEXTO,
+          )
         }
       }
     }

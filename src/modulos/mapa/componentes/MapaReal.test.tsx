@@ -159,9 +159,13 @@ describe('MapaReal', () => {
       await cargar()
       const { definiciones } = ultimoMapa()
       const esperado = expresionDe(PALETA)
-      expect((definiciones[SATELITE_CAPA_RELLENO].paint as Record<string, unknown>)['fill-color']).toEqual(esperado)
+      expect(
+        (definiciones[SATELITE_CAPA_RELLENO].paint as Record<string, unknown>)['fill-color'],
+      ).toEqual(esperado)
       for (const capa of [SATELITE_CAPA_BORDE, SATELITE_CAPA_BORDE_PROVISIONAL]) {
-        expect((definiciones[capa].paint as Record<string, unknown>)['line-color']).toEqual(esperado)
+        expect((definiciones[capa].paint as Record<string, unknown>)['line-color']).toEqual(
+          esperado,
+        )
       }
     })
 

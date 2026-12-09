@@ -30,7 +30,8 @@ censo-arboreo-frontend/
 │   │   ├── entorno.ts         ← ÚNICO lugar que lee import.meta.env
 │   │   └── constantes.ts      ← constantes de negocio (MAYÚSCULAS)
 │   ├── styles/
-│   │   ├── tokens.css         ← colores de la interfaz (tema oscuro y claro); con follaje.tokens.css, los ÚNICOS lugares con colores
+│   │   ├── tokens.css         ← colores de la interfaz (tema oscuro y claro); con follaje.tokens.css y sectores.tokens.css, los ÚNICOS lugares con colores
+│   │   ├── sectores.tokens.css ← paleta categórica de 8 colores, uno por sector del mapa (oscuro y claro) y el porcentaje de relleno; con tokens.css y follaje.tokens.css, los ÚNICOS lugares con colores
 │   │   ├── follaje.tokens.css ← follaje y corteza del árbol de la portada y de los sprites por especie, con el contorno por tema
 │   │   ├── escala.tokens.css  ← escala tipográfica, espaciado base 4, radios y la sombra única
 │   │   ├── movimiento.tokens.css ← duraciones y curvas (con movimiento reducido todo queda en 0)
@@ -46,7 +47,7 @@ censo-arboreo-frontend/
 │   ├── lib/                   ← funciones puras que usan 2 módulos o más (formatear unidades, elegirVariante)
 │   ├── test/                  ← setup.ts de Vitest
 │   └── modulos/               ← una carpeta por funcionalidad
-│       ├── mapa/              ← mapa ilustrado, hover y selección de sector; y el mapa real (`componentes/MapaReal`, en su propio chunk con MapLibre): calles (OpenStreetMap, sin clave) y satélite (Esri, con `VITE_ESRI_CLAVE`), con los mismos sectores, límites (continuo o punteado), puntos y estrellas que el ilustrado
+│       ├── mapa/              ← mapa ilustrado, hover y selección de sector; y el mapa real (`componentes/MapaReal`, en su propio chunk con MapLibre): calles (OpenStreetMap, sin clave) y satélite (Esri, con `VITE_ESRI_CLAVE`), con los mismos sectores, límites (continuo o punteado), puntos y estrellas que el ilustrado; cada sector lleva su color (`lib/colorSector.ts`: sale del id, módulo 8) y la leyenda lista cada sector con él
 │       │   ├── componentes/   ← MapaSectores, PanelSector…
 │       │   ├── hooks/         ← useArbolesDeSector
 │       │   ├── vistas/        ← VistaMapa

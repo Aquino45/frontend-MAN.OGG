@@ -13,8 +13,8 @@ describe('indiceColorDeSector', () => {
   })
 
   it('depende del id y no del orden en que llegan los sectores', () => {
-    const alReves = [5, 4, 3, 2, 1].map((id) => [id, indiceColorDeSector(id)])
-    const enOrden = [1, 2, 3, 4, 5].map((id) => [id, indiceColorDeSector(id)])
+    const alReves = [5, 4, 3, 2, 1].map((id) => [id, indiceColorDeSector(id)] as const)
+    const enOrden = [1, 2, 3, 4, 5].map((id) => [id, indiceColorDeSector(id)] as const)
     expect(new Map(alReves)).toEqual(new Map(enOrden))
   })
 

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { TEXTOS_DESTACADO, TEXTOS_MAPA } from '@/config/constantes'
 import { arbolesSector1Mock, sectoresMock } from '@/mocks'
@@ -49,18 +49,24 @@ describe('LeyendaMapa: sectores', () => {
 
   it('lista cada sector con su nombre y su color', () => {
     render(<LeyendaMapa sectores={LISTA} hayProvisionales={false} hayDestacados={false} />)
-    const lista = screen.getByRole('list', { name: TEXTOS_MAPA.leyendaSectores })
-    const items = within(lista).getAllByRole('listitem')
+    const lista = screen.getByRole('group', { name: TEXTOS_MAPA.leyendaSectores })
+    const items = [...lista.querySelectorAll('.leyenda-sectores__item')]
     expect(items.map((item) => item.textContent)).toEqual(['Sector 1', 'Sector 2'])
     LISTA.forEach((sector, i) => {
       const muestra = items[i].querySelector('.leyenda-mapa__color') as HTMLElement
-      expect(muestra.style.getPropertyValue('--color-sector')).toBe(variableColorDeSector(sector.id))
+      expect(muestra.style.getPropertyValue('--color-sector')).toBe(
+        variableColorDeSector(sector.id),
+      )
     })
   })
 
   it('el color sale del id: el mismo sector conserva el suyo aunque cambie el orden', () => {
     render(
-      <LeyendaMapa sectores={[...LISTA].reverse()} hayProvisionales={false} hayDestacados={false} />,
+      <LeyendaMapa
+        sectores={[...LISTA].reverse()}
+        hayProvisionales={false}
+        hayDestacados={false}
+      />,
     )
     const muestras = [...document.querySelectorAll<HTMLElement>('.leyenda-mapa__color')]
     expect(muestras.map((m) => m.style.getPropertyValue('--color-sector'))).toEqual([
@@ -78,8 +84,8 @@ describe('LeyendaMapa: sectores', () => {
 
   it('el mapa ilustrado la dibuja con los 5 sectores', () => {
     render(mapa(arbolesSector1Mock.features, null))
-    const lista = screen.getByRole('list', { name: TEXTOS_MAPA.leyendaSectores })
-    expect(within(lista).getAllByRole('listitem')).toHaveLength(SECTORES.length)
+    const lista = screen.getByRole('group', { name: TEXTOS_MAPA.leyendaSectores })
+    expect(lista.querySelectorAll('.leyenda-sectores__item')).toHaveLength(SECTORES.length)
   })
 })
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
@@ -99,8 +99,10 @@ describe('VistaMapa: calles y satélite', () => {
       render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
       await elegirVista(TEXTOS_SATELITE[base])
       await screen.findByTestId('mapa-real')
-      const lista = screen.getByRole('list', { name: TEXTOS_MAPA.leyendaSectores })
-      expect(within(lista).getAllByRole('listitem')).toHaveLength(sectoresMock.features.length)
+      const lista = screen.getByRole('group', { name: TEXTOS_MAPA.leyendaSectores })
+      expect(lista.querySelectorAll('.leyenda-sectores__item')).toHaveLength(
+        sectoresMock.features.length,
+      )
     },
   )
 

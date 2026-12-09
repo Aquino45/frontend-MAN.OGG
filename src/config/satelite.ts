@@ -38,8 +38,8 @@ export const SATELITE_MARGEN_SECTOR_PX = 32
 export const SATELITE_DURACION_VUELO_MS = 800
 
 // Sectores: igual que el mapa ilustrado, límite continuo si es real y punteado si es provisional
-export const SATELITE_OPACIDAD_RELLENO_SECTOR = 0.14
-export const SATELITE_OPACIDAD_RELLENO_ACTIVO = 0.28
+export const SATELITE_OPACIDAD_RELLENO_SECTOR = 0.25
+export const SATELITE_OPACIDAD_RELLENO_ACTIVO = 0.3
 export const SATELITE_GROSOR_BORDE_SECTOR = 2
 export const SATELITE_GROSOR_CONTORNO_EXTRA = 3
 export const SATELITE_GROSOR_BORDE_ACTIVO = 4

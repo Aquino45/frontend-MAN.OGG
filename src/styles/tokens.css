@@ -96,6 +96,7 @@
   --mapa-alto-maximo: 72vh;
   --leyenda-ancho-muestra: 2rem;
   --leyenda-ancho-estrella: 1rem;
+  --leyenda-ancho-color: 1rem;
 
   /* Panel del sector y cartilla */
   --panel-ancho: 28rem;
