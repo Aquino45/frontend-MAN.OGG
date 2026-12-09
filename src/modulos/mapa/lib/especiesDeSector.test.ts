@@ -5,7 +5,7 @@ import {
   ESPECIE_HUARANGO,
   ESPECIE_MOLLE,
 } from './arbolesDePrueba'
-import { especiesDelSector, nombreDeEspecie } from './especiesDeSector'
+import { especiesDelSector, esSinIdentificar, nombreDeEspecie } from './especiesDeSector'
 
 describe('especiesDelSector', () => {
   it('agrupa por especie con su conteo y deja fuera los árboles sin nombre', () => {
@@ -79,5 +79,81 @@ describe('nombreDeEspecie', () => {
     expect(nombreDeEspecie({ nombreComun: null, nombreCientifico: 'Schinus molle' })).toBe(
       'Schinus molle',
     )
+  })
+})
+
+describe('especie sin identificar al final', () => {
+  const sinIdentificar = (inicio: number, cuantos: number) =>
+    Array.from({ length: cuantos }, (_, i) =>
+      arbolDePrueba(`N-${inicio + i}`, 'No identificado', 'Por verificar'),
+    )
+  const muchos = (nombre: string, cientifico: string, cuantos: number) =>
+    Array.from({ length: cuantos }, (_, i) => arbolDePrueba(`${nombre}-${i}`, nombre, cientifico))
+
+  it('va al final aunque tenga más ejemplares que todas las demás', () => {
+    const arboles = [
+      ...sinIdentificar(1, 10),
+      ...muchos('Molle', 'Schinus molle', 3),
+      ...muchos('Huarango', 'Prosopis pallida', 5),
+    ]
+    const especies = especiesDelSector(arboles)
+    expect(especies.map((especie) => especie.nombreComun)).toEqual([
+      'Huarango',
+      'Molle',
+      'No identificado',
+    ])
+    expect(especies[2].cantidad).toBe(10)
+  })
+
+  it('el resto sigue de más a menos y, si empatan, por nombre', () => {
+    const arboles = [
+      ...sinIdentificar(1, 4),
+      ...muchos('Zeta', 'Zeta zeta', 2),
+      ...muchos('Alfa', 'Alfa alfa', 2),
+      ...muchos('Mayor', 'Mayor mayor', 3),
+    ]
+    expect(especiesDelSector(arboles).map((especie) => especie.nombreComun)).toEqual([
+      'Mayor',
+      'Alfa',
+      'Zeta',
+      'No identificado',
+    ])
+  })
+
+  it('sola, es la única tarjeta; y si no hay, nada cambia', () => {
+    expect(especiesDelSector(sinIdentificar(1, 2))).toHaveLength(1)
+    expect(
+      especiesDelSector(muchos('Molle', 'Schinus molle', 2)).map((especie) => especie.nombreComun),
+    ).toEqual(['Molle'])
+  })
+
+  it('se reconoce por el nombre común o por el científico, sin importar mayúsculas ni tildes', () => {
+    const base = { clave: 'x', cantidad: 1, codigoRepresentativo: 'A' }
+    expect(
+      esSinIdentificar({ ...base, nombreComun: 'No identificado', nombreCientifico: null }),
+    ).toBe(true)
+    expect(
+      esSinIdentificar({ ...base, nombreComun: '  NO   Identificádo ', nombreCientifico: null }),
+    ).toBe(true)
+    expect(
+      esSinIdentificar({ ...base, nombreComun: null, nombreCientifico: 'por verificar' }),
+    ).toBe(true)
+    expect(
+      esSinIdentificar({ ...base, nombreComun: 'Molle', nombreCientifico: 'Schinus molle' }),
+    ).toBe(false)
+    expect(esSinIdentificar({ ...base, nombreComun: 'Identificado', nombreCientifico: null })).toBe(
+      false,
+    )
+  })
+
+  it('un nombre que solo contiene «verificar» no cuenta', () => {
+    const base = { clave: 'x', cantidad: 1, codigoRepresentativo: 'A' }
+    expect(
+      esSinIdentificar({
+        ...base,
+        nombreComun: 'Verificar',
+        nombreCientifico: 'Especie por verificar luego',
+      }),
+    ).toBe(false)
   })
 })

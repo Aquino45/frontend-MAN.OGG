@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { TEXTOS_ESPECIE, TEXTOS_ESTADOS, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
 import { arbolesSector1Mock, sectoresMock } from '@/mocks'
 import type { EstadoArbolesDeSector } from '../hooks/useArbolesDeSector'
-import { arbolesDeVariasEspecies, ESPECIE_MOLLE } from '../lib/arbolesDePrueba'
+import { arbolDePrueba, arbolesDeVariasEspecies, ESPECIE_MOLLE } from '../lib/arbolesDePrueba'
 import type { EspecieDelSector } from '../lib/especiesDeSector'
 import { PanelSector } from './PanelSector'
 
@@ -114,6 +114,22 @@ describe('PanelSector', () => {
     expect(alElegir).toHaveBeenCalledWith(
       expect.objectContaining({ clave: ESPECIE_MOLLE.clave, codigoRepresentativo: 'T-M1' }),
     )
+  })
+
+  it('la tarjeta «No identificado» sale al final, aunque tenga más ejemplares', () => {
+    const sinIdentificar = Array.from({ length: 6 }, (_, i) =>
+      arbolDePrueba(`N-${i}`, 'No identificado', 'Por verificar'),
+    )
+    montar({ estado: 'listo', arboles: [...sinIdentificar, ...arbolesDeVariasEspecies()] })
+    const tarjetas = within(screen.getByRole('list', { name: TEXTOS_ESPECIE.grupo })).getAllByRole(
+      'listitem',
+    )
+    expect(tarjetas.map((tarjeta) => tarjeta.textContent)).toEqual([
+      expect.stringContaining('Molle'),
+      expect.stringContaining('Huarango'),
+      expect.stringContaining('No identificado'),
+    ])
+    expect(tarjetas[2]).toHaveTextContent('6 ejemplares')
   })
 
   it('«Volver» sale del sector', () => {
