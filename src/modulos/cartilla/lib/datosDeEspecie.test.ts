@@ -66,4 +66,22 @@ describe('datosDeEspecie', () => {
     expect(datos?.nombreComun).toBe('Molle')
     expect(datos?.nombreCientifico).toBe('Schinus molle')
   })
+
+  it('una especie con nombre no es «sin identificar», tenga o no ficha', () => {
+    expect(datosDeEspecie(TODOS, 'T-M1', null)?.sinIdentificar).toBe(false)
+    expect(datosDeEspecie(TODOS, 'T-M1', arbolCompletoMock)?.sinIdentificar).toBe(false)
+  })
+
+  it('un árbol sin ningún nombre es «sin identificar»', () => {
+    const sinNombre = arbolDeEspecie('T-SN', null, null)
+    expect(datosDeEspecie([...TODOS, sinNombre], 'T-SN', null)?.sinIdentificar).toBe(true)
+  })
+
+  it('«No identificado» y «Por verificar» son «sin identificar»', () => {
+    const porNombre = arbolDeEspecie('T-NI', 'No identificado', null)
+    const porCientifico = arbolDeEspecie('T-PV', null, 'Por verificar')
+    const todos = [...TODOS, porNombre, porCientifico]
+    expect(datosDeEspecie(todos, 'T-NI', null)?.sinIdentificar).toBe(true)
+    expect(datosDeEspecie(todos, 'T-PV', null)?.sinIdentificar).toBe(true)
+  })
 })

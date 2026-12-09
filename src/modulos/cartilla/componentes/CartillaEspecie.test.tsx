@@ -10,14 +10,22 @@ const TODOS = arbolesDeVariasEspecies()
 const MOLLE = datosDeEspecie(TODOS, 'T-M1', null) as DatosEspecie
 const HUARANGO = datosDeEspecie(TODOS, 'T-H1', null) as DatosEspecie
 
-function conFicha(datos: DatosEspecie, dato_curioso: string | null): DatosEspecie {
-  return {
-    ...datos,
-    ficha: {
-      ...(arbolCompletoMock.ficha_especie as NonNullable<typeof arbolCompletoMock.ficha_especie>),
-      dato_curioso,
-    },
-  }
+type Ficha = NonNullable<typeof arbolCompletoMock.ficha_especie>
+
+function conFicha(datos: DatosEspecie, cambios: Partial<Ficha> = {}): DatosEspecie {
+  return { ...datos, ficha: { ...(arbolCompletoMock.ficha_especie as Ficha), ...cambios } }
+}
+
+const HISTORIA = 'Historia de prueba de la especie.'
+const CURIOSOS = ['Primer dato curioso.', 'Segundo dato curioso.', 'Tercer dato curioso.']
+const FUENTE = 'Fuente de prueba de la ficha'
+const SIN_IDENTIFICAR: DatosEspecie = {
+  ...MOLLE,
+  clave: 'no identificado',
+  nombreComun: 'No identificado',
+  nombreCientifico: null,
+  sinIdentificar: true,
+  ficha: null,
 }
 
 describe('CartillaEspecie: encabezado', () => {
@@ -85,7 +93,37 @@ describe('CartillaEspecie: CO₂', () => {
 })
 
 describe('CartillaEspecie: historia y datos curiosos', () => {
-  it('sin contenido de la API, ambos dicen «Pendiente de redactar» con la marca de texto provisional', () => {
+  const completa = () =>
+    conFicha(MOLLE, { historia: HISTORIA, datos_curiosos: CURIOSOS, fuente: FUENTE })
+
+  it('con ficha muestra la historia de la API con su fuente, sin marca provisional', () => {
+    const { container } = render(<CartillaEspecie especie={completa()} />)
+    const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })
+    expect(within(bloque).getByText(HISTORIA)).toBeInTheDocument()
+    expect(within(bloque).getByText(new RegExp(`^Fuente: ${FUENTE}`))).toBeInTheDocument()
+    expect(within(bloque).queryByText(TEXTOS_CARTILLA.provisional)).toBeNull()
+    expect(container.querySelector('[data-provisional="true"]')).toBeNull()
+  })
+
+  it('los datos curiosos van como lista, uno por elemento, con su fuente', () => {
+    render(<CartillaEspecie especie={completa()} />)
+    const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
+    const items = within(within(bloque).getByRole('list')).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual(CURIOSOS)
+    expect(within(bloque).getByText(new RegExp(`^Fuente: ${FUENTE}`))).toBeInTheDocument()
+    expect(within(bloque).queryByText(TEXTOS_CARTILLA.provisional)).toBeNull()
+  })
+
+  it('el dato curioso suelto (dato_curioso) ya no se usa', () => {
+    render(
+      <CartillaEspecie
+        especie={conFicha(MOLLE, { dato_curioso: 'Texto suelto.', datos_curiosos: [] })}
+      />,
+    )
+    expect(screen.queryByText('Texto suelto.')).toBeNull()
+  })
+
+  it('una especie identificada sin ficha deja ambas secciones en «Pendiente de redactar»', () => {
     const { container } = render(<CartillaEspecie especie={MOLLE} />)
     for (const titulo of [TEXTOS_CARTILLA.historia, TEXTOS_CARTILLA.datosCuriosos]) {
       const bloque = screen.getByRole('region', { name: titulo })
@@ -95,30 +133,50 @@ describe('CartillaEspecie: historia y datos curiosos', () => {
     expect(container.querySelectorAll('[data-provisional="true"]')).toHaveLength(2)
   })
 
-  it('con dato curioso en la ficha lo muestra con su fuente, sin marca provisional', () => {
-    render(<CartillaEspecie especie={conFicha(MOLLE, 'Sus raíces bajan muchos metros.')} />)
-    const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
-    expect(within(bloque).getByText('Sus raíces bajan muchos metros.')).toBeInTheDocument()
-    expect(within(bloque).getByText(/^Fuente:/)).toBeInTheDocument()
-    expect(within(bloque).queryByText(TEXTOS_CARTILLA.provisional)).toBeNull()
+  it('con ficha sin historia (null) solo la historia queda pendiente', () => {
+    render(
+      <CartillaEspecie especie={conFicha(MOLLE, { historia: null, datos_curiosos: CURIOSOS })} />,
+    )
+    const historia = screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })
+    expect(within(historia).getByText(TEXTOS_CARTILLA.pendienteDeRedactar)).toBeInTheDocument()
+    const curiosos = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
+    expect(within(curiosos).queryByText(TEXTOS_CARTILLA.pendienteDeRedactar)).toBeNull()
   })
 
-  it('la historia sigue provisional mientras la API no la traiga', () => {
-    render(<CartillaEspecie especie={conFicha(MOLLE, 'Un dato.')} />)
-    const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })
-    expect(within(bloque).getByText(TEXTOS_CARTILLA.provisional)).toBeInTheDocument()
+  it('con ficha sin datos curiosos ([]) solo los datos curiosos quedan pendientes', () => {
+    render(
+      <CartillaEspecie especie={conFicha(MOLLE, { historia: HISTORIA, datos_curiosos: [] })} />,
+    )
+    const curiosos = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
+    expect(within(curiosos).getByText(TEXTOS_CARTILLA.pendienteDeRedactar)).toBeInTheDocument()
+    expect(within(curiosos).queryByRole('list')).toBeNull()
+    const historia = screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })
+    expect(within(historia).getByText(HISTORIA)).toBeInTheDocument()
   })
 
-  it('con ficha sin dato curioso (null) los datos curiosos siguen provisionales', () => {
-    render(<CartillaEspecie especie={conFicha(MOLLE, null)} />)
-    const bloque = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
-    expect(within(bloque).getByText(TEXTOS_CARTILLA.pendienteDeRedactar)).toBeInTheDocument()
+  it('«No identificado» no tiene secciones de historia ni de datos curiosos', () => {
+    const { container } = render(<CartillaEspecie especie={SIN_IDENTIFICAR} />)
+    expect(screen.queryByRole('region', { name: TEXTOS_CARTILLA.historia })).toBeNull()
+    expect(screen.queryByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })).toBeNull()
+    expect(screen.queryByText(TEXTOS_CARTILLA.historia)).toBeNull()
+    expect(screen.queryByText(TEXTOS_CARTILLA.datosCuriosos)).toBeNull()
+    expect(container).not.toHaveTextContent(TEXTOS_CARTILLA.pendienteDeRedactar)
+    expect(container.querySelector('[data-provisional="true"]')).toBeNull()
+  })
+
+  it('«No identificado» oculta las secciones aunque llegue una ficha con texto', () => {
+    const conTexto = conFicha(SIN_IDENTIFICAR, { historia: HISTORIA, datos_curiosos: CURIOSOS })
+    render(<CartillaEspecie especie={conTexto} />)
+    expect(screen.queryByText(HISTORIA)).toBeNull()
+    expect(screen.queryByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })).toBeNull()
   })
 })
 
 describe('CartillaEspecie: ya no hay nada por árbol', () => {
   it('no muestra código, estado, DAP, copa, ubicación, observaciones ni cápsulas', () => {
-    const { container } = render(<CartillaEspecie especie={conFicha(MOLLE, 'Un dato.')} />)
+    const { container } = render(
+      <CartillaEspecie especie={conFicha(MOLLE, { datos_curiosos: ['Un dato.'] })} />,
+    )
     expect(container).not.toHaveTextContent(/T-M\d|S01-/)
     expect(container).not.toHaveTextContent(
       /\bDAP\b|\bCopa\b|Estado:|Estado de conservación|Observaciones|UTM/,

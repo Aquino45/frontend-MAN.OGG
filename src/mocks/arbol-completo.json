@@ -145,6 +145,12 @@
     ],
     "dato_curioso": "Sus raíces pueden bajar muchos metros para alcanzar el agua del subsuelo.",
     "cuidados": "Necesita poco riego; conviene no compactar el suelo alrededor de su base.",
+    "historia": "Texto de ejemplo para desarrollo: el huarango es un árbol de los bosques secos de la costa peruana, y por siglos las comunidades usaron su madera, sus vainas y su sombra.",
+    "datos_curiosos": [
+      "Texto de ejemplo para desarrollo: sus raíces pueden bajar muchos metros para alcanzar el agua del subsuelo.",
+      "Texto de ejemplo para desarrollo: de sus vainas se hace la algarrobina.",
+      "Texto de ejemplo para desarrollo: sus raíces fijan nitrógeno y mejoran el suelo."
+    ],
     "fuente": "Actualidad Ambiental, «Conoce al algarrobo: el árbol emblemático de la costa norte peruana» (https://www.actualidadambiental.pe/conoce-al-algarrobo-el-arbol-emblematico-de-la-costa-norte-peruana/); INIA, Manual técnico para la propagación y conservación de especies de algarrobo (Prosopis spp.)."
   }
 }

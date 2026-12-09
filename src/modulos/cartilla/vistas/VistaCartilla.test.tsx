@@ -43,13 +43,18 @@ describe('VistaCartilla (por especie)', () => {
     expect(bloque).toHaveTextContent(/75\s?185/)
   })
 
-  it('el dato curioso de la ficha de la API aparece y la historia queda provisional', async () => {
+  it('la historia y los datos curiosos de la ficha de la API aparecen, y no quedan provisionales', async () => {
     render(<VistaCartilla codigo="S01-A012" onVolver={() => {}} />)
     await screen.findByRole('heading', { name: 'Huarango' })
-    const curioso = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
-    expect(curioso).toHaveTextContent(arbolCompletoMock.ficha_especie?.dato_curioso ?? '')
+    const ficha = arbolCompletoMock.ficha_especie
+    expect(ficha?.historia).toBeTruthy()
+    expect(ficha?.datos_curiosos.length).toBeGreaterThan(1)
     const historia = screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })
-    expect(historia).toHaveTextContent(TEXTOS_CARTILLA.pendienteDeRedactar)
+    expect(historia).toHaveTextContent(ficha?.historia ?? '')
+    expect(historia).not.toHaveTextContent(TEXTOS_CARTILLA.pendienteDeRedactar)
+    const curiosos = screen.getByRole('region', { name: TEXTOS_CARTILLA.datosCuriosos })
+    const items = within(within(curiosos).getByRole('list')).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual(ficha?.datos_curiosos)
   })
 
   it('no trae nada específico del árbol: ni código, ni motivo de destacado, ni «Sobre este árbol»', async () => {

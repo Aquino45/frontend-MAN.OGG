@@ -89,7 +89,8 @@ export interface components {
       detail: string
     }
     /**
-     * @description Código del árbol, por ejemplo `S01-A001` (sector 01, árbol 001). Es el mismo que va en la nota de la foto NoteCam.
+     * @description Código del árbol: sector con 2 dígitos, un guion, una letra opcional y 3 dígitos. Vale el «Código por ubicación» de la planilla de campo (`S03-262`, sin letra) y el correlativo por sector (`S01-A001`). Es el mismo que va en la nota de la foto NoteCam. Es el identificador estable del árbol en la API.
+     * @example S03-262
      * @example S01-A001
      */
     CodigoArbol: string
@@ -152,7 +153,7 @@ export interface components {
       co2_almacenado_kg: number | null
       /** @description kg de CO₂ por año; lo calcula el stakeholder. */
       co2_captura_anual_kg: number | null
-      /** @description true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real */
+      /** @description true solo si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real (el de las planillas lo es) */
       co2_simulado: boolean
       /** @description Árbol destacado del sector, elegido por la administración del censo (con un tope por sector) */
       destacado: boolean
@@ -219,7 +220,7 @@ export interface components {
       co2_almacenado_kg: number | null
       /** @description kg de CO₂ por año; lo calcula el stakeholder. */
       co2_captura_anual_kg: number | null
-      /** @description true si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real */
+      /** @description true solo si los valores de CO₂ de este árbol son una estimación simulada que se va a reemplazar; false si no hay CO₂ o si es el dato real (el de las planillas lo es) */
       co2_simulado: boolean
       /** @description De dónde sale el registro (planilla */
       fuente: string
@@ -254,7 +255,11 @@ export interface components {
       beneficios: string[]
       dato_curioso: string | null
       cuidados: string | null
-      /** @description De dónde sale el texto de la ficha. Nunca vacío. */
+      /** @description Historia de la especie en lenguaje simple; `null` si todavía no está redactada. */
+      historia: string | null
+      /** @description Datos curiosos de la especie */
+      datos_curiosos: string[]
+      /** @description De dónde sale el texto de la ficha (una fuente por línea). Nunca vacío. */
       fuente: string
     }
   }
