@@ -4,15 +4,15 @@ import { describe, expect, it } from 'vitest'
 import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { Portada } from './Portada'
 
-const ARBOLES_DE_PRUEBA = { deCampo: 12, deEjemplo: 0 }
+const TOTAL_DE_PRUEBA = 12
 
 function verPortada(
   cantidadSectores: number | null,
-  arboles: { deCampo: number; deEjemplo: number } | null = ARBOLES_DE_PRUEBA,
+  totalArboles: number | null = TOTAL_DE_PRUEBA,
 ) {
   return render(
     <MemoryRouter>
-      <Portada cantidadSectores={cantidadSectores} arboles={arboles} />
+      <Portada cantidadSectores={cantidadSectores} totalArboles={totalArboles} />
     </MemoryRouter>,
   )
 }
@@ -67,19 +67,21 @@ describe('Portada', () => {
     expect(foto?.getAttribute('src')).toMatch(/fondo-upeu/)
   })
 
-  it('el contador suma los árboles que llegan por props', () => {
-    verPortada(5, { deCampo: 7, deEjemplo: 0 })
+  it('el contador muestra solo el total que llega por props, sin desglose', () => {
+    verPortada(5, 107)
     const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
-    expect(contador).toHaveTextContent('7')
-    expect(contador).not.toHaveTextContent(TEXTOS_INICIO.contadorDetalle.deEjemplo)
+    expect(contador).toHaveTextContent('107')
+    expect(contador.textContent).toBe(`${TEXTOS_INICIO.contadorArboles}107`)
+    expect(contador.querySelector('.inicio-portada__contador-detalle')).toBeNull()
   })
 
-  it('con árboles de ejemplo el contador los separa de los de campo', () => {
-    verPortada(5, { deCampo: 7, deEjemplo: 3 })
+  it('un total de cero se muestra como cero, no como «cargando»', () => {
+    verPortada(5, 0)
     const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
-    expect(contador).toHaveTextContent('10')
-    expect(contador).toHaveTextContent(
-      `7 ${TEXTOS_INICIO.contadorDetalle.deCampo} · 3 ${TEXTOS_INICIO.contadorDetalle.deEjemplo}`,
+    expect(contador).toHaveTextContent('0')
+    expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
+      'aria-busy',
+      'false',
     )
   })
 

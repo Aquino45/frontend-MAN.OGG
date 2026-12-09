@@ -19,6 +19,7 @@ import {
 } from '@/config/constantes'
 import { arbolesMockPorSector, sectoresMock } from '@/mocks'
 import arbolesSector1Json from '@/mocks/sector-1-arboles.json'
+import { textoTotalArboles } from '@/modulos/mapa'
 import { VistaInicio } from './VistaInicio'
 
 vi.mock('@/api/cliente', async (importarOriginal) => ({
@@ -53,19 +54,15 @@ const regionEspecies = () => screen.getByRole('region', { name: TEXTOS_INICIO.ti
 
 // Lo esperado se calcula leyendo el JSON del mock del sector 1, nunca a mano.
 const arbolesDelMock = arbolesSector1Json.features
-const deCampoEsperado = arbolesDelMock.filter((arbol) => !arbol.properties.demo).length
-const deEjemploEsperado = arbolesDelMock.filter((arbol) => arbol.properties.demo).length
+const totalEsperado = arbolesDelMock.length
 const especiesEsperadas = new Set(
-  arbolesDelMock
-    .filter((arbol) => !arbol.properties.demo)
-    .map((arbol) => arbol.properties.nombre_cientifico?.trim())
-    .filter(Boolean),
+  arbolesDelMock.map((arbol) => arbol.properties.nombre_cientifico?.trim()).filter(Boolean),
 ).size
 
 // Las especies esperadas del sector 1 salen del JSON del mock: nombre (científico o común) y cantidad
-function especiesEsperadasDelSector1(demo: boolean) {
+function especiesEsperadasDelSector1() {
   const cuentas = new Map<string, number>()
-  for (const arbol of arbolesDelMock.filter((fila) => fila.properties.demo === demo)) {
+  for (const arbol of arbolesDelMock) {
     const nombre = (arbol.properties.nombre_cientifico ?? arbol.properties.nombre_comun)?.trim()
     if (nombre) cuentas.set(nombre.toLowerCase(), (cuentas.get(nombre.toLowerCase()) ?? 0) + 1)
   }
@@ -108,18 +105,17 @@ describe('VistaInicio', () => {
     expect(regionCifras().textContent).not.toMatch(/\d/)
   })
 
-  it('listo con los mocks: las 4 cifras y los sectores como enlaces a /mapa?sector=<id>', async () => {
+  it('listo con los mocks: las 3 cifras y los sectores como enlaces a /mapa?sector=<id>', async () => {
     pedirTodoConMocks()
     verInicio()
 
     const lista = await within(regionCifras()).findByRole('list')
     const items = within(lista).getAllByRole('listitem')
-    expect(items).toHaveLength(4)
-    expect(items[0]).toHaveTextContent(formato.format(deCampoEsperado))
-    expect(items[0]).toHaveTextContent(TEXTOS_INICIO.cifras.arbolesDeCampo.etiqueta)
+    expect(items).toHaveLength(3)
+    expect(items[0]).toHaveTextContent(formato.format(totalEsperado))
+    expect(items[0]).toHaveTextContent(TEXTOS_INICIO.cifras.totalArboles.etiqueta)
     expect(items[1]).toHaveTextContent(formato.format(sectoresMock.features.length))
     expect(items[2]).toHaveTextContent(formato.format(especiesEsperadas))
-    expect(items[3]).toHaveTextContent(formato.format(deEjemploEsperado))
 
     const enlaces = within(regionFranja()).getAllByRole('link', { name: /^Sector \d/ })
     expect(enlaces).toHaveLength(sectoresMock.features.length)
@@ -127,10 +123,11 @@ describe('VistaInicio', () => {
       const consulta = new URLSearchParams({ [PARAMETROS_URL.sector]: String(sector.id) })
       expect(enlaces[indice]).toHaveAttribute('href', `${RUTAS.mapa}?${consulta.toString()}`)
     })
-    // Con los conteos listos, el sector 1 dice cuántos son de campo y cuántos de ejemplo
+    // Cada sector dice cuántos árboles tiene según la API
     const textoSector1 = regionFranja().querySelectorAll('.inicio-sector__texto')[0]
-    expect(textoSector1).toHaveTextContent(`${deCampoEsperado} ${TEXTOS_INICIO.conteoDeCampo}`)
-    expect(textoSector1).toHaveTextContent(`${deEjemploEsperado} ${TEXTOS_INICIO.conteoDeEjemplo}`)
+    expect(textoSector1).toHaveTextContent(
+      textoTotalArboles(sectoresMock.features[0].properties.total_arboles),
+    )
     expect(obtenerArbolesFalso).toHaveBeenCalledTimes(sectoresMock.features.length)
   })
 
@@ -176,22 +173,12 @@ describe('VistaInicio', () => {
     const tarjetas = await within(regionEspecies()).findAllByRole('listitem', { name: /^Sector/ })
     expect(tarjetas.length).toBeGreaterThan(0)
     const zona1 = tarjetas[0]
-    const campo = within(zona1).queryByRole('group', { name: TEXTOS_INICIO.especies.deCampo })
-    const cantidadesDeCampo = campo
-      ? within(campo)
-          .getAllByRole('listitem')
-          .map((fila) => Number(/(\d+)\s+ejemplar/.exec(fila.textContent ?? '')?.[1]))
-      : []
-    expect(cantidadesDeCampo).toEqual(especiesEsperadasDelSector1(false))
-    const ejemplo = within(zona1).queryByRole('group', { name: TEXTOS_INICIO.especies.deEjemplo })
-    const cantidadesDeEjemplo = ejemplo
-      ? within(ejemplo)
-          .getAllByRole('listitem')
-          .map((fila) => Number(/(\d+)\s+ejemplar/.exec(fila.textContent ?? '')?.[1]))
-      : []
-    expect(cantidadesDeEjemplo).toEqual(especiesEsperadasDelSector1(true))
-    // Nunca más del tope por grupo
-    expect(cantidadesDeCampo.length).toBeLessThanOrEqual(ESPECIES_PRINCIPALES_POR_ZONA)
+    const cantidades = within(zona1)
+      .getAllByRole('listitem')
+      .map((fila) => Number(/(\d+)\s+ejemplar/.exec(fila.textContent ?? '')?.[1]))
+    expect(cantidades).toEqual(especiesEsperadasDelSector1())
+    // Nunca más del tope por zona
+    expect(cantidades.length).toBeLessThanOrEqual(ESPECIES_PRINCIPALES_POR_ZONA)
     // Solo enlaces a sectores: ninguno lleva un árbol
     for (const enlace of within(regionEspecies()).getAllByRole('link')) {
       expect(enlace.getAttribute('href')).toContain(`${PARAMETROS_URL.sector}=`)

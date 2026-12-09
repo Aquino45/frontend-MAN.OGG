@@ -10,10 +10,9 @@ import type { Cifras } from '../lib/cifras'
 import { CifrasCenso } from './CifrasCenso'
 
 const CIFRAS: Cifras = {
-  arbolesDeCampo: 1234,
+  totalArboles: 1234,
   sectores: 5,
   especiesIdentificadas: 12,
-  arbolesDeEjemplo: 73,
 }
 
 function verCifras(propiedades: Partial<Parameters<typeof CifrasCenso>[0]> = {}) {
@@ -35,16 +34,15 @@ describe('CifrasCenso', () => {
     expect(titulo).toHaveClass('inicio-cifras__titulo')
   })
 
-  it('lista las 4 cifras con su valor formateado, su etiqueta y su nota', () => {
+  it('lista las 3 cifras con su valor formateado, su etiqueta y su nota', () => {
     verCifras()
     const formato = new Intl.NumberFormat(REGION_INTERFAZ)
     const items = within(screen.getByRole('list')).getAllByRole('listitem')
     expect(items).toHaveLength(CANTIDAD_CIFRAS_INICIO)
     const esperado: [number, keyof typeof TEXTOS_INICIO.cifras][] = [
-      [CIFRAS.arbolesDeCampo, 'arbolesDeCampo'],
+      [CIFRAS.totalArboles, 'totalArboles'],
       [CIFRAS.sectores, 'sectores'],
       [CIFRAS.especiesIdentificadas, 'especiesIdentificadas'],
-      [CIFRAS.arbolesDeEjemplo, 'arbolesDeEjemplo'],
     ]
     esperado.forEach(([valor, clave], indice) => {
       expect(items[indice]).toHaveTextContent(formato.format(valor))
@@ -57,7 +55,7 @@ describe('CifrasCenso', () => {
     for (const { nota } of Object.values(TEXTOS_INICIO.cifras)) expect(nota).not.toMatch(/\d/)
   })
 
-  it('cargando muestra el esqueleto compartido de 4 cifras, ocupado y sin ningún dígito', () => {
+  it('cargando muestra el esqueleto compartido de 3 cifras, ocupado y sin ningún dígito', () => {
     const { container } = verCifras({ estado: 'cargando', cifras: null })
     const seccion = screen.getByRole('region', { name: TEXTOS_INICIO.tituloCifras })
     expect(within(seccion).getByRole('status')).toHaveAttribute('aria-busy', 'true')
