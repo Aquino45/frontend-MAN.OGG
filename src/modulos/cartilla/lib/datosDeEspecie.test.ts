@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { arbolCompletoMock } from '@/mocks'
-import { arbolDeEspecie, arbolesDeVariasEspecies } from './arbolesDePrueba'
+import { arbolDeEspecie, arbolesDeVariasEspecies } from '@/compartido/arbolesDePrueba'
 import { datosDeEspecie } from './datosDeEspecie'
 
 const TODOS = arbolesDeVariasEspecies()

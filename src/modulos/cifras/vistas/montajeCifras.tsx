@@ -1,4 +1,3 @@
-/* eslint-disable react-refresh/only-export-components -- auxiliar de pruebas, no es un módulo de la app */
 // Lo que comparten los tests de la vista de Cifras: los árboles de prueba, el montaje y las ayudas.
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'

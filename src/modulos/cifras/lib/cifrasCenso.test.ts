@@ -44,13 +44,13 @@ describe('calcularCifrasCenso', () => {
   })
 
   it('árboles y especies por sector, incluso los sectores sin árboles', () => {
-    expect(cifras.porSector.map(({ clave, arboles, especies }) => [clave, arboles, especies])).toEqual(
-      [
-        ['1', 3, 2],
-        ['2', 3, 2],
-        ['3', 0, 0],
-      ],
-    )
+    expect(
+      cifras.porSector.map(({ clave, arboles, especies }) => [clave, arboles, especies]),
+    ).toEqual([
+      ['1', 3, 2],
+      ['2', 3, 2],
+      ['3', 0, 0],
+    ])
     expect(cifras.porSector[0].etiqueta).toBe('Sector 1')
   })
 

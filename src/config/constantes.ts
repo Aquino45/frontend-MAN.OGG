@@ -551,77 +551,15 @@ export const TEXTOS_CIFRAS = {
   cargando: 'Cargando las cifras del censo…',
   error: 'No pudimos cargar las cifras del censo.',
   sinArboles: 'Aún no hay árboles registrados.',
-  resumen: 'Resumen',
-  otras: 'Otras',
-  sinEspecie: 'Sin especie identificada',
+  // Un sector que solo aparece en los árboles y la API no lista
   sectorSinNombre: 'Sector {id}',
-  tablaConDesplazamiento: 'Tabla (se desplaza hacia los lados en pantallas angostas)',
-  porSector: {
-    titulo: 'Árboles por sector',
-    columna: 'Sector',
-    descripcion: 'Árboles por sector',
-  },
-  porEstado: {
-    titulo: 'Árboles por estado general',
-    columna: 'Estado general',
-    descripcion: 'Árboles por estado general',
-  },
-  porEspecie: {
-    titulo: 'Árboles por especie',
-    columna: 'Especie (nombre científico)',
-    descripcion: 'Especies más frecuentes',
-  },
-  destacados: {
-    titulo: 'Árboles destacados por sector',
-    columna: 'Sector',
-    descripcion: 'Árboles destacados por sector',
-  },
-  co2: {
-    titulo: 'CO₂ del campus',
-    simulado: 'Estimaciones simuladas: se reemplazarán con los datos reales',
-    sinDato: '{n} árboles sin dato de CO₂',
-    sinDatoUno: '1 árbol sin dato de CO₂',
-    arbol: 'Árbol',
-    especie: 'Especie',
-    sector: 'Sector',
-    valor: 'CO₂ almacenado',
-    verEnMapa: 'Ver la cartilla de {codigo} en el mapa',
-    almacenadoPorSector: {
-      titulo: 'CO₂ almacenado por sector',
-      columna: 'Sector',
-      descripcion: 'CO₂ almacenado por sector',
-    },
-    almacenadoPorEspecie: {
-      titulo: 'CO₂ almacenado por especie',
-      columna: 'Especie (nombre científico)',
-      descripcion: 'Especies con más CO₂ almacenado',
-    },
-    capturaPorSector: {
-      titulo: 'Captura anual de CO₂ por sector',
-      columna: 'Sector',
-      descripcion: 'Captura anual de CO₂ por sector',
-    },
-    top: {
-      titulo: 'Los 10 árboles con más CO₂ almacenado',
-      descripcion: 'Árboles con más CO₂ almacenado, ordenados de mayor a menor',
-    },
-  },
 } as const
-
-// CUÁNTAS ESPECIES SE MUESTRAN POR SEPARADO EN LAS CIFRAS (las demás se agrupan en «Otras»)
-export const CANTIDAD_ESPECIES_CIFRAS = 5
-
-// CUÁNTAS ESPECIES SE MUESTRAN POR SEPARADO EN LAS CIFRAS DE CO₂ (las demás se agrupan en «Otras»)
-export const CANTIDAD_ESPECIES_CO2_CIFRAS = 5
-
-// CUÁNTOS ÁRBOLES TRAE EL RANKING DE CO₂ ALMACENADO
-export const CANTIDAD_TOP_ARBOLES_CO2 = 10
 
 // DESDE CUÁNTOS kg UNA CIFRA DE CO₂ SE MUESTRA EN TONELADAS, Y CUÁNTOS kg TIENE UNA TONELADA
 export const UMBRAL_CO2_A_TONELADAS_KG = 10_000
 export const KG_POR_TONELADA = 1_000
 
-// DURACIÓN DE LA ENTRADA DE LAS BARRAS DE LOS GRÁFICOS DE CO₂ (ms; se apaga con «reducir movimiento»)
+// DURACIÓN DE LA ENTRADA DE LAS BARRAS DE LOS GRÁFICOS DE CIFRAS (ms; se apaga con «reducir movimiento»)
 export const DURACION_ENTRADA_GRAFICOS_MS = 400
 
 // ---------- PÁGINA DE INICIO ----------
@@ -656,6 +594,7 @@ export const TEXTOS_INICIO = {
     verSector: 'Ver en el mapa',
   },
   tituloCifras: 'El censo hoy',
+  verCifras: 'Ver todas las cifras',
   cargandoCifras: 'Cargando las cifras del censo…',
   errorCifras: 'No pudimos cargar las cifras del censo.',
   cifras: {
@@ -663,7 +602,7 @@ export const TEXTOS_INICIO = {
     sectores: { etiqueta: 'Sectores del campus', nota: 'los que muestra el mapa' },
     especiesIdentificadas: {
       etiqueta: 'Especies identificadas',
-      nota: 'nombres científicos distintos',
+      nota: 'por nombre científico o, si falta, común',
     },
   },
 } as const

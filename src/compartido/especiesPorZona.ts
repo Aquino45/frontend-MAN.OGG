@@ -29,6 +29,17 @@ export function claveDeEspecie(
   return nombre === null ? null : nombre.toLocaleLowerCase(REGION_INTERFAZ)
 }
 
+// Cuántas especies distintas hay entre estos árboles (por `claveDeEspecie`). Un árbol sin ningún
+// nombre no cuenta. Es la cuenta de Inicio y de Cifras, para que den lo mismo.
+export function contarEspecies(arboles: readonly ArbolFeature[]): number {
+  const claves = new Set<string>()
+  for (const { properties } of arboles) {
+    const clave = claveDeEspecie(properties)
+    if (clave !== null) claves.add(clave)
+  }
+  return claves.size
+}
+
 function principales(
   arboles: readonly ArbolFeature['properties'][],
   maximo: number,

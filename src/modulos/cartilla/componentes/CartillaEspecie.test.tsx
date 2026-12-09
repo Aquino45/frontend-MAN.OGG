@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { NOMBRE_CAMPUS, TEXTOS_CARTILLA } from '@/config/constantes'
 import { arbolCompletoMock } from '@/mocks'
-import { arbolesDeVariasEspecies } from '../lib/arbolesDePrueba'
+import { arbolesDeVariasEspecies } from '@/compartido/arbolesDePrueba'
 import { datosDeEspecie, type DatosEspecie } from '../lib/datosDeEspecie'
 import { CartillaEspecie } from './CartillaEspecie'
 

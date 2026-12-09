@@ -58,7 +58,7 @@ describe('VistaCifras: contenido general y por especie', () => {
     await esperarCifras()
     const arboles = within(bloque(T.sector.arboles.titulo)).getByRole('table')
     expect(within(arboles).getAllByRole('row')).toHaveLength(sectoresMock.features.length + 1)
-    const fila1 = within(arboles).getByRole('row', { name: /Sector 1|S1|1/ })
+    const fila1 = within(arboles).getByRole('row', { name: /^Sector 1 3/ })
     expect(fila1).toHaveTextContent('3')
     const especies = within(bloque(T.sector.especies.titulo)).getByRole('table')
     expect(within(especies).getAllByRole('row').length).toBeGreaterThan(1)
@@ -69,7 +69,9 @@ describe('VistaCifras: contenido general y por especie', () => {
     await esperarCifras()
     const region = bloque(T.especie.ejemplares.titulo)
     const tabla = within(region).getByRole('table')
-    expect(within(tabla).getByRole('rowheader', { name: 'Molle (Schinus molle)' })).toBeInTheDocument()
+    expect(
+      within(tabla).getByRole('rowheader', { name: 'Molle (Schinus molle)' }),
+    ).toBeInTheDocument()
     expect(within(tabla).getAllByRole('row')).toHaveLength(4)
     expect(region).toHaveTextContent(T.especie.ejemplares.sinEspecieUno)
   })

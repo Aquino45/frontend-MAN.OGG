@@ -1,8 +1,10 @@
 import { useId } from 'react'
+import { Link } from 'react-router'
 import { ConteoAnimado } from '@/compartido/ConteoAnimado'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
-import { CANTIDAD_CIFRAS_INICIO, TEXTOS_INICIO } from '@/config/constantes'
+import { useEnlaceConTransicion } from '@/compartido/useEnlaceConTransicion'
+import { CANTIDAD_CIFRAS_INICIO, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { useAparicion } from '../hooks/useAparicion'
 import type { Cifras } from '../lib/cifras'
 
@@ -23,6 +25,7 @@ const CIFRAS_EN_ORDEN = [
 export function CifrasCenso({ estado, cifras, onReintentar }: PropsCifrasCenso) {
   const idTitulo = useId()
   const [anclarAparicion, claseAparicion] = useAparicion('alEntrar')
+  const conTransicion = useEnlaceConTransicion()
   return (
     <section
       ref={anclarAparicion}
@@ -47,6 +50,11 @@ export function CifrasCenso({ estado, cifras, onReintentar }: PropsCifrasCenso) 
               </li>
             ))}
           </ul>
+        )}
+        {estado === 'listo' && cifras !== null && (
+          <Link className="inicio-cifras__enlace" to={RUTAS.cifras} onClick={conTransicion}>
+            {TEXTOS_INICIO.verCifras}
+          </Link>
         )}
         {estado === 'cargando' && (
           <EstadoCarga

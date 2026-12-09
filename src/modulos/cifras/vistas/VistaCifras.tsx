@@ -1,49 +1,24 @@
-// Página «Cifras del censo»: el tablero. Todo sale de los árboles y los sectores que entrega la API
-// y se mueve con los filtros de arriba (sector, que vive en la URL, y la especie y el sector que se
-// eligen con un clic en la dona y en el mapa). Cada gráfico trae su tabla.
+// Página «Cifras del censo»: solo información general y por especie. Todo sale de los árboles y los
+// sectores que entrega la API; no hay nada por árbol ni filtros (la URL no se lee). Cada gráfico
+// trae su tabla en texto.
 import '../estilos.css'
-import '../co2.estilos.css'
-import '../tablero.estilos.css'
-import '../tarjetas.estilos.css'
-import '../graficos.estilos.css'
-import '../donas.estilos.css'
-import '../barras.estilos.css'
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
-import {
-  CANTIDAD_ESPECIES_CO2_CIFRAS,
-  CANTIDAD_TOP_ARBOLES_CO2,
-  TEXTOS_CIFRAS,
-} from '@/config/constantes'
-import {
-  ANCHO_RANGO_DAP_CM,
-  BLOQUES_ESQUELETO_TABLERO,
-  CANTIDAD_ESPECIES_DONA,
-  TEXTOS_TABLERO,
-} from '@/config/tablero'
-import { Dispersion } from '../componentes/Dispersion'
-import { DonaEspecies } from '../componentes/DonaEspecies'
-import { EstadoPorSector } from '../componentes/EstadoPorSector'
-import { FiltrosTablero } from '../componentes/FiltrosTablero'
-import { GrupoKpis } from '../componentes/GrupoKpis'
-import { Histograma } from '../componentes/Histograma'
-import { MapaCalor } from '../componentes/MapaCalor'
-import { MediaDonaNativas } from '../componentes/MediaDonaNativas'
-import { SeccionCo2 } from '../componentes/SeccionCo2'
-import { useFiltrosTablero } from '../hooks/useFiltrosTablero'
-import { calcularCifrasCo2 } from '../lib/cifrasCo2'
-import { aplicarFiltros, FILTROS_INICIALES } from '../lib/filtrosTablero'
-import {
-  agruparEspecies,
-  calcularKpis,
-  calcularMapaCalor,
-  especiesPorCantidad,
-} from '../lib/tablero'
-import { calcularDispersion, calcularHistogramaDap, estadoPorSector } from '../lib/tableroGraficos'
+import { DURACION_ENTRADA_GRAFICOS_MS, TEXTOS_CIFRAS } from '@/config/constantes'
+import { BLOQUES_ESQUELETO_TABLERO, TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
+import { BloquesPorEspecie } from '../componentes/BloquesPorEspecie'
+import { BloquesPorSector } from '../componentes/BloquesPorSector'
+import { ResumenCifras } from '../componentes/ResumenCifras'
+import { calcularCifrasCenso } from '../lib/cifrasCenso'
+
+// La duración de la entrada de las barras sale de las constantes; el CSS la lee de esta variable
+const ESTILO_ENTRADA = {
+  '--cifras-entrada-duracion': `${DURACION_ENTRADA_GRAFICOS_MS}ms`,
+} as CSSProperties
 
 export function VistaCifras() {
   const sectores = useSectoresDelCampus()
@@ -54,67 +29,22 @@ export function VistaCifras() {
   )
   const arboles = useArbolesDelCampus(idsDeSectores)
   const arbolesListos = arboles.estado === 'listo' ? arboles.arboles : null
-  const { filtros, cambiar } = useFiltrosTablero(idsDeSectores ?? [])
 
-  const tablero = useMemo(() => {
-    if (!sectoresListos || !arbolesListos) return null
-    const visibles = aplicarFiltros(arbolesListos, filtros)
-    // El mapa, el estado y los mini gráficos comparan sectores; la dona compara especies
-    const entreSectores = aplicarFiltros(arbolesListos, filtros, { sector: false })
-    const entreEspecies = aplicarFiltros(arbolesListos, filtros, { especie: false })
-    const codigos = new Set(visibles.map(({ properties }) => properties.codigo))
-    const orden = especiesPorCantidad(arbolesListos)
-    const sectoresDelCo2 =
-      filtros.sector === null
-        ? sectoresListos
-        : sectoresListos.filter((sector) => sector.properties.id === filtros.sector)
-    return {
-      visibles,
-      entreSectores,
-      especies: agruparEspecies(entreEspecies, CANTIDAD_ESPECIES_DONA, orden),
-      mapa: calcularMapaCalor(entreSectores, sectoresListos, filtros.metrica),
-      estado: estadoPorSector(entreSectores, sectoresListos),
-      nativas: calcularKpis(visibles).nativas,
-      dispersion: calcularDispersion(arbolesListos, codigos, CANTIDAD_ESPECIES_DONA),
-      histograma: calcularHistogramaDap(arbolesListos, codigos, ANCHO_RANGO_DAP_CM),
-      co2: calcularCifrasCo2(
-        sectoresDelCo2,
-        visibles,
-        CANTIDAD_ESPECIES_CO2_CIFRAS,
-        CANTIDAD_TOP_ARBOLES_CO2,
-      ),
-    }
-  }, [sectoresListos, arbolesListos, filtros])
-
-  const botonLimpiar = useRef<HTMLButtonElement>(null)
-  const sinResultados = tablero !== null && tablero.visibles.length === 0
-  // Si el clic en un gráfico dejó la página sin resultados, el elemento enfocado desaparece: el foco
-  // pasa al botón que quita los filtros en lugar de perderse
-  useEffect(() => {
-    if (sinResultados && document.activeElement === document.body) botonLimpiar.current?.focus()
-  }, [sinResultados])
+  const cifras = useMemo(
+    () =>
+      sectoresListos && arbolesListos ? calcularCifrasCenso(sectoresListos, arbolesListos) : null,
+    [sectoresListos, arbolesListos],
+  )
 
   const hayError = sectores.estado === 'error' || arboles.estado === 'error'
   const reintentar = sectores.estado === 'error' ? sectores.reintentar : arboles.reintentar
   const sinArboles = arbolesListos !== null && arbolesListos.length === 0
-  const opcionesSector = (sectoresListos ?? []).map(({ properties }) => ({
-    id: properties.id,
-    nombre: properties.nombre,
-  }))
-
-  // Lo que cambia en cada gráfico al filtrar (hace entrar los valores nuevos con un fundido)
-  const claves = {
-    todo: `${filtros.sector}|${filtros.especie}|${filtros.metrica}`,
-    dona: `${filtros.sector}`,
-    mapa: `${filtros.especie}|${filtros.metrica}`,
-    estado: `${filtros.especie}`,
-  }
 
   return (
-    <section className="cifras tablero">
+    <section className="cifras" style={ESTILO_ENTRADA}>
       <h1 className="cifras__titulo">{TEXTOS_CIFRAS.titulo}</h1>
       {hayError && <EstadoError mensaje={TEXTOS_CIFRAS.error} onReintentar={reintentar} />}
-      {!hayError && tablero === null && (
+      {!hayError && cifras === null && (
         <EstadoCarga
           etiqueta={TEXTOS_CIFRAS.cargando}
           forma="lista"
@@ -122,64 +52,20 @@ export function VistaCifras() {
         />
       )}
       {!hayError && sinArboles && <EstadoVacio mensaje={TEXTOS_CIFRAS.sinArboles} />}
-      {!hayError && tablero !== null && sectoresListos && arbolesListos && !sinArboles && (
+      {!hayError && cifras !== null && !sinArboles && (
         <>
-          <p className="cifras__nota">{TEXTOS_TABLERO.intro}</p>
-          <FiltrosTablero sectores={opcionesSector} filtros={filtros} onCambiar={cambiar} />
-          {tablero.visibles.length === 0 ? (
-            <div className="tablero-sin-resultados">
-              <EstadoVacio mensaje={TEXTOS_TABLERO.filtros.sinResultados} />
-              <button
-                ref={botonLimpiar}
-                type="button"
-                className="boton boton--secundario"
-                onClick={() => cambiar({ ...FILTROS_INICIALES, metrica: filtros.metrica })}
-              >
-                {TEXTOS_TABLERO.filtros.limpiar}
-              </button>
-            </div>
-          ) : (
-            <>
-              <GrupoKpis
-                visibles={tablero.visibles}
-                porSector={tablero.entreSectores}
-                todos={arbolesListos}
-                sectores={sectoresListos}
-                sectorElegido={filtros.sector}
-                clave={claves.todo}
-              />
-              <div className="tablero-fila">
-                <MapaCalor
-                  sectores={sectoresListos}
-                  datos={tablero.mapa}
-                  metrica={filtros.metrica}
-                  sectorElegido={filtros.sector}
-                  onMetrica={(metrica) => cambiar({ metrica })}
-                  onElegirSector={(sector) => cambiar({ sector })}
-                  clave={claves.mapa}
-                />
-                <DonaEspecies
-                  filas={tablero.especies}
-                  especieElegida={filtros.especie}
-                  onElegir={(especie) => cambiar({ especie })}
-                  clave={claves.dona}
-                />
-              </div>
-              <div className="tablero-fila">
-                <EstadoPorSector
-                  filas={tablero.estado}
-                  sectorElegido={filtros.sector}
-                  clave={claves.estado}
-                />
-                <MediaDonaNativas nativas={tablero.nativas} clave={claves.todo} />
-              </div>
-              <div className="tablero-fila tablero-fila--desigual">
-                <Dispersion dispersion={tablero.dispersion} especies={tablero.especies} />
-                <Histograma histograma={tablero.histograma} />
-              </div>
-              <SeccionCo2 cifras={tablero.co2} />
-            </>
-          )}
+          <p className="cifras__nota">{TEXTOS_BLOQUES_CIFRAS.intro}</p>
+          <ResumenCifras
+            arboles={cifras.totalArboles}
+            especies={cifras.especies}
+            sectores={cifras.sectores}
+          />
+          <BloquesPorSector filas={cifras.porSector} />
+          <BloquesPorEspecie
+            filas={cifras.porEspecie}
+            sinEspecie={cifras.sinEspecie}
+            hayCo2Simulado={cifras.hayCo2Simulado}
+          />
         </>
       )}
     </section>

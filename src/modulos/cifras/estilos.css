@@ -1,5 +1,5 @@
-/* Página «Cifras del censo»: la base de la página y los bloques de CO₂ con gráfico de barras y tabla. Una columna a 360 px y grilla
-   de bloques en pantallas anchas. */
+/* Página «Cifras del censo»: la base de la página, el resumen y los bloques con gráfico de barras y
+   tabla. Una columna a 360 px y grilla de bloques en pantallas anchas. */
 
 .cifras {
   max-inline-size: var(--inicio-ancho-maximo);
@@ -140,4 +140,91 @@
 .cifras-tabla__tabla .cifras-tabla__numero {
   text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.cifras-nota {
+  margin: 0;
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+/* Aviso de estimaciones simuladas: borde punteado, no solo color */
+.cifras-aviso {
+  margin: 0;
+  max-inline-size: var(--medida-cuerpo);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--grosor-borde-ui) dashed currentColor;
+  border-radius: var(--radio-control);
+  font-weight: 600;
+  color: var(--color-texto);
+}
+
+/* ---------- Secciones y resumen ---------- */
+.cifras-seccion {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.cifras-resumen {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.cifras-resumen__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--espacio-3);
+}
+
+.cifras-resumen__dato {
+  min-inline-size: 0;
+  padding: var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-tarjeta);
+}
+
+.cifras-resumen__valor {
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-cabecera);
+  line-height: var(--interlinea-titulo);
+  font-variant-numeric: tabular-nums;
+}
+
+.cifras-resumen__etiqueta {
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  color: var(--color-texto-tenue);
+}
+
+/* ---------- Entrada de las barras (se apaga con «reducir movimiento») ---------- */
+@keyframes cifras-crecer {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cifras-grafico__relleno {
+  transform-origin: left center;
+  animation: cifras-crecer var(--cifras-entrada-duracion) var(--curva-movimiento) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cifras-grafico__relleno {
+    animation: none;
+  }
 }
