@@ -18,7 +18,7 @@ npm run dev            # abre el puerto de PUERTO_DEV (5173 por defecto)
 npm run contrato:tipos
 ```
 
-Con `VITE_USAR_MOCKS=true` el front usa los ejemplos del contrato (`src/mocks/`); con `false`, la API de `VITE_API_URL`.
+Con `VITE_USAR_MOCKS=true` el front usa los mocks con la forma del contrato (`src/mocks/`); con `false`, la API de `VITE_API_URL`.
 
 ### Correr el front contra el back
 1. Levanta el back y carga sus datos (ver el README del repo del back): `docker compose up -d`, `migrate`, `importar_sectores` e `importar_planilla`.

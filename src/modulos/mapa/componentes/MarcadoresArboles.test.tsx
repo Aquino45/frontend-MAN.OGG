@@ -37,8 +37,7 @@ const falso = vi.hoisted(() => {
 vi.mock('maplibre-gl', () => ({ Marker: falso.MarcadorFalso }))
 
 const ARBOLES = arbolesSector1Mock.features
-const NOMBRE_DESTACADO =
-  'S01-A012, Huarango. Destacado: Copa más amplia del sector'
+const NOMBRE_DESTACADO = 'S01-A012, Huarango. Destacado: Copa más amplia del sector'
 let sectorDePrueba = 500
 
 function simularMovimientoReducido(reducido: boolean) {

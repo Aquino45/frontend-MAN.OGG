@@ -102,7 +102,7 @@ export async function esperarLista() {
   await screen.findByRole('list')
 }
 
-// Deja la API simulada con los sectores del ejemplo y los árboles de `ARBOLES_POR_SECTOR`
+// Deja la API simulada con los sectores del mock y los árboles de `ARBOLES_POR_SECTOR`
 export function prepararApi() {
   invalidarCacheCampus()
   obtenerSectoresFalso.mockResolvedValue(sectoresMock)

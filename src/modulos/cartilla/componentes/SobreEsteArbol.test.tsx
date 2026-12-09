@@ -1,7 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Arbol } from '@/api/cliente'
-import { TEXTOS_CARTILLA, TEXTOS_SOBRE_ARBOL } from '@/config/constantes'
+import { TEXTOS_SOBRE_ARBOL } from '@/config/constantes'
 import { arbolCompletoMock, arbolRealMock } from '@/mocks'
 import { ProveedorCapsulas } from './ProveedorCapsulas'
 import { SobreEsteArbol } from './SobreEsteArbol'
@@ -54,7 +54,8 @@ describe('SobreEsteArbol', () => {
       TEXTOS_SOBRE_ARBOL.titulo,
     )
     const esperadas = ['estado_general', 'estado_copa', 'tronco_danos', 'raices_base'].map(
-      (campo) => arbolCompletoMock.capsulas.find((capsula) => capsula.campo === campo)?.en_este_arbol,
+      (campo) =>
+        arbolCompletoMock.capsulas.find((capsula) => capsula.campo === campo)?.en_este_arbol,
     )
     const items = within(seccion).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual(

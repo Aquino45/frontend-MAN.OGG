@@ -29,7 +29,7 @@ describe('indexarCapsulas', () => {
 })
 
 describe('CAMPOS_AYUDA_VISIBLES', () => {
-  it('son nombres del contrato que las cápsulas del ejemplo sí traen', () => {
+  it('son nombres del contrato que las cápsulas del árbol completo sí traen', () => {
     const campos = arbolCompletoMock.capsulas.map((capsula) => capsula.campo)
     for (const campo of CAMPOS_AYUDA_VISIBLES) expect(campos).toContain(campo)
   })

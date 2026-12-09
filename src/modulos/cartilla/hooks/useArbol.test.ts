@@ -13,7 +13,7 @@ describe('useArbol', () => {
     vi.unstubAllGlobals()
   })
 
-  it('carga la cartilla de ejemplo', async () => {
+  it('carga la cartilla del mock', async () => {
     const { result } = renderHook(() => useArbol('S01-A012'))
     expect(result.current.estado).toBe('cargando')
     await waitFor(() => expect(result.current.estado).toBe('listo'))

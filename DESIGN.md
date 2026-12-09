@@ -79,7 +79,7 @@ components:
 
 El sitio es un vivero digital: un árbol dibujado pixel a pixel crece sobre un fondo noche y alrededor de él se ordena un censo de datos. La paleta es la del árbol que dio el stakeholder (carmín, magenta, noche), con un neutro claro para leer. Los datos se ven sobrios y vectoriales; el pixel queda reservado al árbol, al logo y al horizonte de copa.
 
-La densidad es media: aire entre bloques, tarjetas de un solo nivel y una sola sombra. La audacia se gasta en dos lugares, el árbol de la portada y la entrada al sector; el resto es lectura. Todo estado se dice con texto y forma además del color (campo liso, ejemplo rayado; «Dato de ejemplo», «Simulado»).
+La densidad es media: aire entre bloques, tarjetas de un solo nivel y una sola sombra. La audacia se gasta en dos lugares, el árbol de la portada y la entrada al sector; el resto es lectura. Todo estado se dice con texto y forma además del color («Simulado», «Sin dato»).
 
 **Key Characteristics:**
 - Tema oscuro por defecto (noche) y tema claro (neutro de lectura), que redefinen solo los alias semánticos.
@@ -182,12 +182,12 @@ SVG generado desde los polígonos del contrato: reposo en superficie, resaltado 
 - **Do** conservar el acceso escondido (mantener presionado el árbol 10 s) y la tipografía vigente (Bricolage; Silkscreen solo en la alterna).
 - **Do** usar solo `transform`, `opacity` y `clip-path` para animar, con las duraciones de `movimiento.tokens.css` y sin animar acciones de teclado.
 - **Do** apagar todo el movimiento con «reducir movimiento», incluido WAAPI y `requestAnimationFrame`.
-- **Do** marcar siempre lo de ejemplo («Dato de ejemplo») y lo simulado («Simulado»), y decir «Sin dato» donde falte un valor.
+- **Do** marcar siempre lo simulado («Simulado») y decir «Sin dato» donde falte un valor.
 - **Do** gastar la audacia en el árbol y en la entrada al sector.
 
 ### Don't:
 - **Don't** cambiar un valor de color de `tokens.css` ni escribir un hex fuera de él.
-- **Don't** usar carmín en párrafos ni distinguir campo de ejemplo solo por color.
+- **Don't** usar carmín en párrafos ni distinguir un estado solo por color.
 - **Don't** pixelar gráficos de datos: son vectoriales.
 - **Don't** volver a los motivos pixel de FE-010 que se quitaron (viñeta, esquina y hojas de fondo).
 - **Don't** animar con `transition: all`, `ease-in`, `scale(0)` ni `will-change` permanente; ninguna transición de 300 ms o más en la interfaz (salvo el zoom y el árbol).

@@ -12,8 +12,7 @@ import { PuntosArboles } from './PuntosArboles'
 
 const ARBOLES = arbolesSector1Mock.features
 const RADIO = 6
-const NOMBRE_DESTACADO =
-  'S01-A012, Huarango. Destacado: Copa más amplia del sector'
+const NOMBRE_DESTACADO = 'S01-A012, Huarango. Destacado: Copa más amplia del sector'
 
 function dibujar(
   arboles: readonly ArbolFeature[] = ARBOLES,

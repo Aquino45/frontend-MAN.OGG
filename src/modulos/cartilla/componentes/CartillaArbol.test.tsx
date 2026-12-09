@@ -124,14 +124,22 @@ describe('CartillaArbol', () => {
     )
     expect(screen.getByText(/Estado: Malo/)).toHaveClass('chip-estado--malo')
     rerender(
-      <CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: 'Regular' }} nombreSector="S" />,
+      <CartillaArbol
+        arbol={{ ...arbolCompletoMock, estado_general: 'Regular' }}
+        nombreSector="S"
+      />,
     )
     expect(screen.getByText(/Estado: Regular/)).toHaveClass('chip-estado--regular')
     rerender(
-      <CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: 'Crítico' }} nombreSector="S" />,
+      <CartillaArbol
+        arbol={{ ...arbolCompletoMock, estado_general: 'Crítico' }}
+        nombreSector="S"
+      />,
     )
     expect(screen.getByText(/Estado: Crítico/)).toHaveClass('chip-estado--otro')
-    rerender(<CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: null }} nombreSector="S" />)
+    rerender(
+      <CartillaArbol arbol={{ ...arbolCompletoMock, estado_general: null }} nombreSector="S" />,
+    )
     expect(screen.getByText(/Estado: Sin dato/)).toHaveClass('chip-estado--otro')
   })
 
