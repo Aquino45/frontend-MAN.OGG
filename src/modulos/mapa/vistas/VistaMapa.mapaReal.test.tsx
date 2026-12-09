@@ -1,7 +1,8 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
+import { TEXTOS_MAPA } from '@/config/constantes'
 import type { ConfigMapaReal } from '@/config/entorno'
 import { TEXTOS_SATELITE } from '@/config/satelite'
 import { sectoresMock } from '@/mocks'
@@ -89,6 +90,17 @@ describe('VistaMapa: calles y satélite', () => {
       fireEvent.click(screen.getByRole('button', { name: TEXTOS_SATELITE.ilustrado }))
       expect(screen.queryByTestId('mapa-real')).toBeNull()
       expect(await screen.findAllByRole('button', { name: /^Sector 1,/ })).not.toHaveLength(0)
+    },
+  )
+
+  it.each(['calles', 'satelite'] as const)(
+    'en «%s» la leyenda lista los 5 sectores con su color',
+    async (base) => {
+      render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
+      await elegirVista(TEXTOS_SATELITE[base])
+      await screen.findByTestId('mapa-real')
+      const lista = screen.getByRole('list', { name: TEXTOS_MAPA.leyendaSectores })
+      expect(within(lista).getAllByRole('listitem')).toHaveLength(sectoresMock.features.length)
     },
   )
 

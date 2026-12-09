@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SectorFeature } from '@/api/cliente'
+import { indiceColorDeSector } from './colorSector'
 import {
   coleccionSectores,
   limitesDeSector,
@@ -85,6 +86,21 @@ describe('posicionEtiqueta', () => {
     const dentroDelBrazoHorizontal = longitud >= 0 && longitud <= 10 && latitud >= 0 && latitud <= 2
     const dentroDelBrazoVertical = longitud >= 0 && longitud <= 2 && latitud >= 0 && latitud <= 10
     expect(dentroDelBrazoHorizontal || dentroDelBrazoVertical).toBe(true)
+  })
+})
+
+describe('coleccionSectores: color', () => {
+  it('cada sector lleva el índice de su color, que sale de su id y no de su posición', () => {
+    const enOrden = coleccionSectores([SECTOR_UNO, SECTOR_DOS], null)
+    const alReves = coleccionSectores([SECTOR_DOS, SECTOR_UNO], null)
+    expect(enOrden.features.map((f) => f.properties.indiceColor)).toEqual([
+      indiceColorDeSector(1),
+      indiceColorDeSector(2),
+    ])
+    expect(alReves.features.map((f) => f.properties.indiceColor)).toEqual([
+      indiceColorDeSector(2),
+      indiceColorDeSector(1),
+    ])
   })
 })
 
