@@ -1,12 +1,7 @@
 // Recorrido completo con los mocks: mapa → sector → árbol, con el estado en la URL.
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  TEXTOS_CARTILLA,
-  TEXTOS_ESPECIE,
-  TEXTOS_PANEL,
-  TEXTOS_SOBRE_ARBOL,
-} from '@/config/constantes'
+import { TEXTOS_CARTILLA, TEXTOS_ESPECIE, TEXTOS_PANEL } from '@/config/constantes'
 import { VistaMapa } from './VistaMapa'
 
 const SIEMPRE_CERO = () => 0
@@ -40,7 +35,7 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     expect(window.location.search).toBe('?sector=1&arbol=S01-A012')
     const titulo = await screen.findByRole('heading', { name: 'Huarango' })
     await waitFor(() => expect(titulo).toHaveFocus())
-    expect(screen.getByRole('region', { name: TEXTOS_SOBRE_ARBOL.titulo })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: TEXTOS_CARTILLA.historia })).toBeInTheDocument()
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(window.location.search).toBe('?sector=1'))
@@ -120,17 +115,63 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     expect(await screen.findByRole('complementary', { name: /Sector 2/ })).toBe(panel)
   })
 
-  it('la fila del panel no lleva el motivo del destacado de la API; la cartilla sí lo trae', async () => {
+  it('ni la fila del panel ni la cartilla traen el motivo del destacado de la API', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
     const lista = await screen.findByRole('list')
     expect(lista).not.toHaveTextContent('Copa más amplia del sector')
     fireEvent.click(within(lista).getByRole('button', { name: /S01-A012/ }))
     await screen.findByRole('heading', { name: 'Huarango' })
-    // La cartilla no cambia: el motivo va en la insignia y en «Sobre este árbol»
-    expect(screen.getAllByText(/Copa más amplia del sector/)).toHaveLength(2)
-    const sobreArbol = screen.getByRole('region', { name: TEXTOS_SOBRE_ARBOL.titulo })
-    expect(within(sobreArbol).getByText(/Copa más amplia del sector/)).toBeInTheDocument()
+    expect(screen.queryByText(/Copa más amplia del sector/)).toBeNull()
+  })
+
+  it('abrir un árbol resalta todos los árboles de su especie, y sigue así al volver a la lista', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    const lista = await screen.findByRole('list')
+    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
+
+    fireEvent.click(within(lista).getByRole('button', { name: /S01-A012/ }))
+    await screen.findByRole('heading', { name: 'Huarango' })
+    expect(window.location.search).toBe('?sector=1&arbol=S01-A012')
+    expect(
+      [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
+        e.getAttribute('data-codigo'),
+      ),
+    ).toEqual(['S01-A012'])
+
+    fireEvent.keyDown(window, { key: 'Escape' })
+    await waitFor(() => expect(window.location.search).toBe('?sector=1'))
+    expect(await screen.findByRole('button', { name: 'Huarango (1)' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(1)
+  })
+
+  it('abrir un árbol desde el mapa también resalta su especie', async () => {
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'S01-A001, Molle' }))
+    await screen.findByRole('heading', { name: 'Molle' })
+    expect(
+      [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
+        e.getAttribute('data-codigo'),
+      ),
+    ).toEqual(['S01-A001'])
+  })
+
+  it('un enlace directo a un árbol deja resaltada su especie', async () => {
+    irA('/?sector=1&arbol=S01-A002')
+    render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    await screen.findByRole('heading', { name: 'Palma real' })
+    await waitFor(() =>
+      expect(
+        [...document.querySelectorAll('.punto-arbol--especie')].map((e) =>
+          e.getAttribute('data-codigo'),
+        ),
+      ).toEqual(['S01-A002']),
+    )
   })
 
   it('elegir una especie en la lista pone estrella a sus árboles en el mapa y no toca la URL', async () => {
