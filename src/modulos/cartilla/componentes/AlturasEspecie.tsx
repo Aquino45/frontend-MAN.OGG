@@ -2,7 +2,7 @@
 import { SinDato } from '@/compartido/SinDato'
 import { TEXTOS_CARTILLA } from '@/config/constantes'
 import { formatearMedida } from '@/lib/formatear'
-import type { AlturasDeEspecie } from '../lib/estadisticasEspecie'
+import type { AlturasDeEspecie } from '@/compartido/estadisticasEspecie'
 import { textoMedidos } from '../lib/textosCartilla'
 
 export function AlturasEspecie({ altura }: { altura: AlturasDeEspecie }) {

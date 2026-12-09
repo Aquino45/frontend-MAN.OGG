@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
-import { claveDeEspecie, especiesPorZona } from './especiesPorZona'
+import { claveDeEspecie, contarEspecies, especiesPorZona } from './especiesPorZona'
 
 function arbol(
   codigo: string,
@@ -145,5 +145,23 @@ describe('especiesPorZona', () => {
 
   it('un árbol de un sector que la API no trajo se ignora', () => {
     expect(especiesPorZona([arbol('A1', 9, 'Molle', 'Schinus molle')], sectores, 3)).toEqual([])
+  })
+})
+
+describe('contarEspecies', () => {
+  it('cuenta cada especie una vez, por nombre científico o, si falta, el común', () => {
+    const arboles = [
+      arbol('A1', 1, 'Molle', 'Schinus molle'),
+      arbol('A2', 1, 'Molle', ' schinus MOLLE '),
+      arbol('A3', 2, 'Palma', null),
+      arbol('A4', 2, 'palma ', null),
+      arbol('A5', 2, null, 'Prosopis pallida'),
+    ]
+    expect(contarEspecies(arboles)).toBe(3)
+  })
+
+  it('un árbol sin ningún nombre no cuenta como especie', () => {
+    expect(contarEspecies([arbol('A1', 1, null, null), arbol('A2', 1, '  ', '')])).toBe(0)
+    expect(contarEspecies([])).toBe(0)
   })
 })

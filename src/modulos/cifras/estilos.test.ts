@@ -35,9 +35,13 @@ describe('estilos de Cifras', () => {
     expect(reglaDe('.cifras-grafico__valores')).toMatch(/tabular-nums/)
   })
 
-  it('sin animaciones propias: nada que apagar con movimiento reducido', () => {
-    expect(estilosCss).not.toContain('@keyframes')
-    expect(estilosCss).not.toContain('animation')
-    expect(estilosCss).not.toContain('transition')
+  it('la entrada de las barras se apaga con «reducir movimiento»', () => {
+    expect(estilosCss).toMatch(/animation:\s*cifras-crecer var\(--cifras-entrada-duracion\)/)
+    const reducido = estilosCss.slice(estilosCss.indexOf('@media (prefers-reduced-motion: reduce)'))
+    expect(reducido).toMatch(/animation:\s*none/)
+  })
+
+  it('el aviso de simulado lleva borde punteado, no solo color', () => {
+    expect(estilosCss).toMatch(/\.cifras-aviso\s*\{[^}]*dashed/)
   })
 })

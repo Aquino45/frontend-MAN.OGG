@@ -2,7 +2,7 @@
 // sus números, su ficha y una foto. Función pura: recibe lo que ya pidió el hook.
 import type { Arbol, ArbolFeature, ArbolResumen } from '@/api/cliente'
 import { claveDeEspecie } from '@/compartido/especiesPorZona'
-import { estadisticasDeEspecie, type EstadisticasEspecie } from './estadisticasEspecie'
+import { estadisticasDeEspecie, type EstadisticasEspecie } from '@/compartido/estadisticasEspecie'
 
 export interface FotoDeEspecie {
   // Foto completa y miniatura de un ejemplar; al menos una no es null

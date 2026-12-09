@@ -3,7 +3,7 @@
 import { SinDato } from '@/compartido/SinDato'
 import { MEDIDAS, TEXTOS_CARTILLA } from '@/config/constantes'
 import { formatearNumero } from '@/lib/formatear'
-import type { Co2DeEspecie } from '../lib/estadisticasEspecie'
+import type { Co2DeEspecie } from '@/compartido/estadisticasEspecie'
 import { textoSimulados, textoSinCo2 } from '../lib/textosCartilla'
 
 // Etiqueta «Simulado»: lo visible es la palabra corta; el lector de pantalla lee la frase completa

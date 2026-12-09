@@ -2,9 +2,10 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ErrorApi } from '@/api/cliente'
 import { TEXTOS_CIFRAS, TEXTOS_ESTADOS } from '@/config/constantes'
-import { TEXTOS_TABLERO } from '@/config/tablero'
-import { obtenerArbolesFalso, obtenerSectoresFalso } from './montajeCifras'
-import { esperarTablero, kpi, prepararApi, tarjeta, ver } from './montajeCifras'
+import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
+import { sectoresMock } from '@/mocks'
+import { bloque, esperarCifras, obtenerArbolesFalso, obtenerSectoresFalso } from './montajeCifras'
+import { prepararApi, ver } from './montajeCifras'
 
 vi.mock('@/api/cliente', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('@/api/cliente')>()),
@@ -30,7 +31,7 @@ describe('VistaCifras: estados', () => {
     obtenerSectoresFalso.mockRejectedValueOnce(new ErrorApi('/sectores', 503))
     ver()
     fireEvent.click(await screen.findByRole('button', { name: TEXTOS_ESTADOS.reintentar }))
-    expect(await esperarTablero()).toBeInTheDocument()
+    expect(await esperarCifras()).toBeInTheDocument()
   })
 
   it('sin árboles dice que aún no hay registrados', async () => {
@@ -40,108 +41,78 @@ describe('VistaCifras: estados', () => {
   })
 })
 
-describe('VistaCifras: el tablero', () => {
+describe('VistaCifras: contenido general y por especie', () => {
   prepararApi()
 
-  it('trae los seis resúmenes y los filtros', async () => {
+  it('el resumen trae el total de árboles, de especies y de sectores calculados de la API', async () => {
     ver()
-    await esperarTablero()
-    const textos = TEXTOS_TABLERO.kpis
-    for (const nombre of [
-      textos.arboles,
-      textos.especies,
-      textos.co2,
-      textos.captura,
-      textos.mayorDap,
-      textos.nativas,
-    ]) {
-      expect(kpi(nombre)).toBeInTheDocument()
-    }
-    expect(screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.grupo })).toBeInTheDocument()
+    const resumen = await esperarCifras()
+    const valor = (nombre: string) => within(resumen).getByRole('group', { name: nombre })
+    expect(valor(T.resumen.arboles)).toHaveTextContent('6')
+    expect(valor(T.resumen.especies)).toHaveTextContent('3')
+    expect(valor(T.resumen.sectores)).toHaveTextContent(String(sectoresMock.features.length))
   })
 
-  it('cuenta todos los árboles en una sola cifra', async () => {
+  it('árboles y especies por sector, con una fila por sector de la API', async () => {
     ver()
-    await esperarTablero()
-    const arboles = kpi(TEXTOS_TABLERO.kpis.arboles)
-    const lineas = [...arboles.querySelectorAll('.tablero-kpi__linea')].map((l) => l.textContent)
-    expect(lineas).toEqual(['5'])
+    await esperarCifras()
+    const arboles = within(bloque(T.sector.arboles.titulo)).getByRole('table')
+    expect(within(arboles).getAllByRole('row')).toHaveLength(sectoresMock.features.length + 1)
+    const fila1 = within(arboles).getByRole('row', { name: /Sector 1|S1|1/ })
+    expect(fila1).toHaveTextContent('3')
+    const especies = within(bloque(T.sector.especies.titulo)).getByRole('table')
+    expect(within(especies).getAllByRole('row').length).toBeGreaterThan(1)
   })
 
-  it('«Mayor DAP» muestra el mayor de todos, con enlace a su cartilla', async () => {
+  it('ejemplares por especie: todas las especies, con la cuenta y los árboles sin nombre aparte', async () => {
     ver()
-    await esperarTablero()
-    const mayor = kpi(TEXTOS_TABLERO.kpis.mayorDap)
-    expect(within(mayor).getByRole('link', { name: /S02-A001/ })).toHaveAttribute(
-      'href',
-      '/mapa?sector=2&arbol=S02-A001',
-    )
-    expect(mayor).toHaveTextContent('422')
+    await esperarCifras()
+    const region = bloque(T.especie.ejemplares.titulo)
+    const tabla = within(region).getByRole('table')
+    expect(within(tabla).getByRole('rowheader', { name: 'Molle (Schinus molle)' })).toBeInTheDocument()
+    expect(within(tabla).getAllByRole('row')).toHaveLength(4)
+    expect(region).toHaveTextContent(T.especie.ejemplares.sinEspecieUno)
   })
 
-  it('«Nativas» muestra la proporción de todos los árboles', async () => {
+  it('altura por especie: promedio con mínimo y máximo', async () => {
     ver()
-    await esperarTablero()
-    const nativas = kpi(TEXTOS_TABLERO.kpis.nativas)
-    // 3 nativas de 5 (60 %)
-    expect(nativas).toHaveTextContent('60 %')
-    expect(nativas).toHaveTextContent('3 de 5')
+    await esperarCifras()
+    const tabla = within(bloque(T.especie.altura.titulo)).getByRole('table')
+    const molle = within(tabla).getByRole('row', { name: /Molle/ })
+    expect(molle).toHaveTextContent('10.5 m')
+    expect(molle).toHaveTextContent('9.0 m')
+    expect(molle).toHaveTextContent('12.0 m')
+    // Una especie sin medidas dice «Sin dato»
+    expect(within(tabla).getByRole('row', { name: /Huarango/ })).toHaveTextContent(T.sinDato)
   })
 
-  it('el CO₂ va marcado como simulado', async () => {
+  it('CO₂ por especie: la suma de la API, con «Simulado» escrito y los árboles sin dato aparte', async () => {
     ver()
-    await esperarTablero()
-    const co2 = kpi(TEXTOS_TABLERO.kpis.co2)
-    expect(within(co2).getByText(TEXTOS_TABLERO.kpis.simulado)).toBeInTheDocument()
+    await esperarCifras()
+    const region = bloque(T.especie.co2.titulo)
+    const tabla = within(region).getByRole('table')
+    const molle = within(tabla).getByRole('row', { name: /Molle/ })
+    expect(molle).toHaveTextContent('30.8 t CO₂e')
+    expect(molle).toHaveTextContent(T.especie.co2.simulado)
+    const palma = within(tabla).getByRole('row', { name: /Roystonea/ })
+    expect(palma).toHaveTextContent('200 kg CO₂e')
+    expect(region).toHaveTextContent(T.especie.co2.avisoSimulado)
   })
 
-  it('cada gráfico trae su tabla, plegada bajo él', async () => {
+  it('no muestra nada específico por árbol ni lo que se quitó', async () => {
     ver()
-    await esperarTablero()
-    for (const titulo of [
-      TEXTOS_TABLERO.mapaCalor.titulo,
-      TEXTOS_TABLERO.especies.titulo,
-      TEXTOS_TABLERO.estado.titulo,
-      TEXTOS_TABLERO.nativas.titulo,
-      TEXTOS_TABLERO.dispersion.titulo,
-      TEXTOS_TABLERO.histograma.titulo,
-    ]) {
-      const unaTarjeta = tarjeta(titulo)
-      expect(unaTarjeta.querySelector('details.tablero-tabla summary')).not.toBeNull()
-      expect(unaTarjeta.querySelector('table')).not.toBeNull()
-    }
+    await esperarCifras()
+    const texto = document.body.textContent ?? ''
+    expect(texto).not.toMatch(/DAP|nativ|exótic|captura|S0\d-A\d+/i)
+    expect(screen.queryByRole('link', { name: /S0\d-A\d+/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
+    expect(document.querySelectorAll('svg circle, svg rect')).toHaveLength(0)
   })
 
-  it('la tabla de la dispersión lista los árboles con su DAP y su altura', async () => {
-    ver()
-    await esperarTablero()
-    const filas = [...tarjeta(TEXTOS_TABLERO.dispersion.titulo).querySelectorAll('tbody tr')].map(
-      (fila) => fila.textContent,
-    )
-    expect(filas.some((fila) => fila?.includes('S02-A001') && fila.includes('422'))).toBe(true)
-  })
-
-  it('la dispersión pone un enlace por árbol con medidas', async () => {
-    ver()
-    await esperarTablero()
-    const dispersion = tarjeta(TEXTOS_TABLERO.dispersion.titulo)
-    // Cuatro de los cinco árboles tienen DAP y altura
-    expect(dispersion.querySelectorAll('a.tablero-punto')).toHaveLength(4)
-    const punto = dispersion.querySelector('a.tablero-punto[href*="S02-A001"]')
-    expect(punto).toHaveAttribute('aria-label', expect.stringContaining('DAP 422 cm'))
-    expect(dispersion.textContent).toContain('1 árbol sin DAP o sin altura no aparece')
-  })
-
-  it('el histograma cuenta los árboles por rango y avisa de los que no tienen DAP', async () => {
-    ver()
-    await esperarTablero()
-    const histograma = tarjeta(TEXTOS_TABLERO.histograma.titulo)
-    expect(histograma.textContent).toContain('1 árbol sin DAP no aparece')
-    const filas = [...histograma.querySelectorAll('tbody tr')].map((fila) =>
-      [...fila.querySelectorAll('th, td')].map((celda) => celda.textContent),
-    )
-    // 75 y 392 por un lado; 110 y 422 por otro
-    expect(filas.find((fila) => fila[0] === '50 a 100')).toEqual(['50 a 100', '1'])
-    expect(filas.find((fila) => fila[0] === '100 a 150')).toEqual(['100 a 150', '1'])
+  it('las URLs viejas con filtros se ignoran sin error y dan las mismas cifras', async () => {
+    ver('/cifras?sector=1&especie=schinus%20molle&metrica=co2')
+    const resumen = await esperarCifras()
+    expect(within(resumen).getByRole('group', { name: T.resumen.arboles })).toHaveTextContent('6')
   })
 })

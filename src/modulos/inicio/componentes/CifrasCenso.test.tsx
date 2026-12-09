@@ -1,8 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import {
   CANTIDAD_CIFRAS_INICIO,
   REGION_INTERFAZ,
+  RUTAS,
   TEXTOS_ESTADOS,
   TEXTOS_INICIO,
 } from '@/config/constantes'
@@ -18,7 +20,9 @@ const CIFRAS: Cifras = {
 function verCifras(propiedades: Partial<Parameters<typeof CifrasCenso>[0]> = {}) {
   const onReintentar = vi.fn()
   const vista = render(
-    <CifrasCenso estado="listo" cifras={CIFRAS} onReintentar={onReintentar} {...propiedades} />,
+    <MemoryRouter>
+      <CifrasCenso estado="listo" cifras={CIFRAS} onReintentar={onReintentar} {...propiedades} />
+    </MemoryRouter>,
   )
   return { ...vista, onReintentar }
 }
@@ -49,6 +53,19 @@ describe('CifrasCenso', () => {
       expect(items[indice]).toHaveTextContent(TEXTOS_INICIO.cifras[clave].etiqueta)
       expect(items[indice]).toHaveTextContent(TEXTOS_INICIO.cifras[clave].nota)
     })
+  })
+
+  it('enlaza a la página de Cifras, que cuenta lo mismo', () => {
+    verCifras()
+    expect(screen.getByRole('link', { name: TEXTOS_INICIO.verCifras })).toHaveAttribute(
+      'href',
+      RUTAS.cifras,
+    )
+  })
+
+  it('cargando o con error no ofrece el enlace', () => {
+    verCifras({ estado: 'cargando', cifras: null })
+    expect(screen.queryByRole('link', { name: TEXTOS_INICIO.verCifras })).not.toBeInTheDocument()
   })
 
   it('las notas no llevan números escritos', () => {
