@@ -1,6 +1,6 @@
-// El árbol pixelado a pantalla completa. Sin texto, sin botones y sin conversación: se sale
+// El árbol pixelado centrado sobre el fondo oscuro, sin ocupar toda la pantalla. Sin texto, sin botones y sin conversación: se sale
 // recargando la página. Con «reducir movimiento» queda en su primer cuadro.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EASTER_EGG } from '@/config/easteregg'
 import { usePideMenosMovimiento } from '@/compartido/usePideMenosMovimiento'
 import arbolPixelado from '@/assets/arbol-pixelado.gif'
@@ -26,6 +26,12 @@ function useCuadroQuieto(activo: boolean) {
   return { refLienzo, dibujado }
 }
 
+// Las medidas salen de la constante; el CSS las lee de estas variables
+const MEDIDAS = {
+  '--easteregg-alto-max': `${EASTER_EGG.alturaMaximaVh}vh`,
+  '--easteregg-ancho-max': `${EASTER_EGG.anchoMaximoVw}vw`,
+} as CSSProperties
+
 export function PantallaArbolPixelado() {
   const quieto = usePideMenosMovimiento()
   const { refLienzo, dibujado } = useCuadroQuieto(quieto)
@@ -42,6 +48,7 @@ export function PantallaArbolPixelado() {
       aria-modal="true"
       aria-label={EASTER_EGG.descripcion}
       data-movimiento={quieto ? 'reducido' : 'normal'}
+      style={MEDIDAS}
       tabIndex={-1}
     >
       {quieto && <canvas ref={refLienzo} className="easteregg__imagen" hidden={!dibujado} />}

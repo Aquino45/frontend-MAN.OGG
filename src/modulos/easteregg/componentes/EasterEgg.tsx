@@ -1,5 +1,5 @@
 // El easter egg del árbol pixelado: lo activa el cambio de página (con el azar inyectado) y, si sale,
-// muestra el árbol a pantalla completa con su música. Va dentro del router.
+// muestra el árbol centrado con su música. Va dentro del router.
 import '../estilos.css'
 import { EASTER_EGG, PROBABILIDAD_EASTER_EGG } from '@/config/easteregg'
 import musica from '@/assets/el-hombre-olvidado.mp3'

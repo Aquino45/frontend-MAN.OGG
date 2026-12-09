@@ -69,7 +69,7 @@ describe('EasterEgg', () => {
     expect(AudioFalso.creados).toHaveLength(0)
   })
 
-  it('al cambiar de página con suerte muestra el árbol a pantalla completa, sin conversación', async () => {
+  it('al cambiar de página con suerte muestra el árbol, sin conversación', async () => {
     montar(() => 0)
     ir('ir al mapa')
     const dialogo = await screen.findByRole('dialog')
@@ -171,5 +171,24 @@ describe('EasterEgg', () => {
     await screen.findByRole('dialog')
     unmount()
     expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
+  })
+})
+
+describe('EasterEgg: tamaño del árbol', () => {
+  it('queda centrado con medidas de la constante, no a pantalla completa', async () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    const dialogo = await screen.findByRole('dialog')
+    expect(dialogo.style.getPropertyValue('--easteregg-alto-max')).toBe(
+      `${EASTER_EGG.alturaMaximaVh}vh`,
+    )
+    expect(dialogo.style.getPropertyValue('--easteregg-ancho-max')).toBe(
+      `${EASTER_EGG.anchoMaximoVw}vw`,
+    )
+  })
+
+  it('la altura máxima es cercana al 40 % de la ventana y el volumen es 0,4', () => {
+    expect(EASTER_EGG.alturaMaximaVh).toBe(40)
+    expect(EASTER_EGG.volumen).toBe(0.4)
   })
 })

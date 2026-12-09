@@ -1,4 +1,4 @@
-/* Easter egg: el árbol pixelado a pantalla completa, por encima de todo. */
+/* Easter egg: capa oscura por encima de todo con el árbol pixelado centrado (no a pantalla completa). */
 .easteregg {
   position: fixed;
   inset: 0;
@@ -14,8 +14,11 @@
 }
 
 .easteregg__imagen {
-  width: 100%;
-  height: 100%;
+  /* Alto: hasta la altura máxima de la ventana (se amplía en celdas enteras de la imagen, no se
+     estira); ancho: el que le toca, sin pasar del ancho útil. */
+  height: var(--easteregg-alto-max);
+  width: auto;
+  max-width: var(--easteregg-ancho-max);
   object-fit: contain;
   /* Los píxeles se ven como píxeles al ampliar */
   image-rendering: pixelated;
