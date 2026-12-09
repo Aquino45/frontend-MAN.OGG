@@ -91,3 +91,20 @@
     --arbol-celda: round(down, calc(var(--arbol-lado-objetivo) / 48), 1px);
   }
 }
+
+:root {
+  /* Banner de la portada (no cambia con el tema): azul oscuro y texto blanco en los dos temas (blanco sobre azul 12.61:1;
+     amarillo sobre azul 9.24:1). El degradado cubre todo el ancho en el celular. */
+  --banner-base: var(--upeu-azul);
+  --banner-texto: var(--blanco);
+  --banner-acento: var(--upeu-amarillo);
+  --banner-borde: color-mix(in srgb, var(--blanco) 35%, transparent);
+  --banner-alto-minimo: clamp(26rem, 70vh, 38rem);
+  --banner-ancho-texto: 40rem;
+  --banner-foto-posicion: 70% center;
+  --banner-degradado-direccion: to bottom;
+  --banner-degradado-solido: 70%;
+  --banner-degradado-medio: 90%;
+  --banner-degradado-fin: 100%;
+  --texto-contador: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
+}
