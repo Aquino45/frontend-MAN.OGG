@@ -1,9 +1,10 @@
 // Mapa sobre la geografía real, en calles o en satélite (Esri): los mismos sectores y árboles del
-// mapa ilustrado, dibujados desde las mismas coordenadas del contrato, con el límite continuo si el
-// sector es real y punteado si es provisional, y los destacados como estrellas. Se carga aparte
-// (React.lazy) solo al activar una de las dos vistas, porque MapLibre pesa. Los nombres de los
-// sectores son marcadores HTML (el mapa no tiene tipografías de MapLibre). Con movimiento reducido
-// la cámara salta en vez de volar.
+// mapa ilustrado, dibujados desde las mismas coordenadas del contrato. Los sectores son capas (límite
+// continuo si es real y punteado si es provisional) y los árboles, marcadores HTML con el mismo punto
+// del ilustrado. Se carga aparte (React.lazy) solo al activar una de las dos vistas, porque MapLibre
+// pesa. Los nombres de los sectores son marcadores HTML (el mapa no tiene tipografías de MapLibre).
+// Con movimiento reducido la cámara salta en vez de volar. La espera la dibuja quien lo usa: el
+// mapa solo avisa su estado.
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { Map as MapaMapLibre, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
 // MapLibre busca su worker junto a su propio archivo, y ahí no existe una vez empaquetado: se le da
@@ -20,87 +21,105 @@ import {
   ATRIBUCION_POR_BASE,
   ENLACE_ATRIBUCION_OSM,
   ENLACE_ATRIBUCION_POR_BASE,
-  SATELITE_CAPA_ARBOLES,
-  SATELITE_CAPA_ESTRELLAS,
   SATELITE_CAPA_RELLENO,
+  SATELITE_CLASE_MARCADOR_ARBOL,
   SATELITE_DURACION_VUELO_MS,
-  SATELITE_FUENTE_ARBOLES,
   SATELITE_FUENTE_SECTORES,
   SATELITE_MARGEN_CAMPUS_PX,
   SATELITE_MARGEN_SECTOR_PX,
+  SATELITE_RADIO_PUNTO_PX,
   SATELITE_TOLERANCIA_CLIC_PX,
   SATELITE_ZOOM_MAXIMO,
   TEXTOS_SATELITE,
   type BaseMapaReal,
+  type EstadoMapaReal,
 } from '@/config/satelite'
+import { arbolMasCercano, type PosicionEnPantalla } from '../lib/arbolCercano'
 import {
-  coleccionArboles,
   coleccionSectores,
   limitesDeSector,
   limitesDeSectores,
   posicionEtiqueta,
 } from '../lib/geojsonSatelite'
+import { puntosDeArboles } from '../lib/puntosDeArboles'
 import { agregarCapas, aplicarColores, coloresActuales, estiloDeLaBase } from './capasMapaReal'
+import { MarcadoresArboles } from './MarcadoresArboles'
 
 interface PropsMapaReal {
   sectores: readonly SectorFeature[]
   sectorSeleccionado: number | null
+  // Árboles del sector abierto, con el mismo resaltado que la lista del panel
   arboles?: readonly ArbolFeature[]
+  arbolResaltado?: string | null
   config: ConfigMapaReal
   // Qué se ve debajo de los sectores: las calles o la foto satelital
   base: BaseMapaReal
   onSeleccionar: (sectorId: number) => void
   onAbrirArbol: (codigo: string) => void
+  onResaltarArbol?: (codigo: string | null) => void
+  // Avisa «cargando» cada vez que el mapa se crea, «listo» cuando cargó y «fallo» si no pudo
+  onCambioDeEstado?: (estado: EstadoMapaReal) => void
 }
 
 const SIN_ARBOLES: readonly ArbolFeature[] = []
-// Los árboles comunes y los destacados (estrellas) abren su cartilla igual
-const CAPAS_ARBOLES = [SATELITE_CAPA_ARBOLES, SATELITE_CAPA_ESTRELLAS]
+const SIN_ACCION = () => {}
+// Hasta dónde llega el clic alrededor de un árbol: su radio más el margen para el dedo
+const ALCANCE_CLIC_ARBOL_PX = SATELITE_RADIO_PUNTO_PX + SATELITE_TOLERANCIA_CLIC_PX
 
-// Un cuadrado alrededor del puntero: así un punto chico se acierta también con el dedo
-function alrededorDe(punto: { x: number; y: number }): [[number, number], [number, number]] {
-  const t = SATELITE_TOLERANCIA_CLIC_PX
-  return [
-    [punto.x - t, punto.y - t],
-    [punto.x + t, punto.y + t],
-  ]
+// El clic de un marcador también le llega al mapa, porque el marcador cuelga de su contenedor
+function naceEnUnMarcadorDeArbol(objetivo: EventTarget | null | undefined): boolean {
+  return (
+    objetivo instanceof Element && objetivo.closest(`.${SATELITE_CLASE_MARCADOR_ARBOL}`) !== null
+  )
 }
 
 export default function MapaReal({
   sectores,
   sectorSeleccionado,
   arboles = SIN_ARBOLES,
+  arbolResaltado = null,
   config,
   base,
   onSeleccionar,
   onAbrirArbol,
+  onResaltarArbol = SIN_ACCION,
+  onCambioDeEstado = SIN_ACCION,
 }: PropsMapaReal) {
   // El mapa solo se recrea si cambia la dirección o la clave, no porque llegue otro objeto igual
   // Solo el satélite lleva clave; las calles no la piden
   const clave = base === 'satelite' ? config.clave : null
   const urlTeselas = config.urlsTeselas[base]
   const contenedor = useRef<HTMLDivElement>(null)
-  const mapaRef = useRef<MapaMapLibre | null>(null)
-  const [listo, setListo] = useState(false)
+  // El mapa ya cargado (null mientras carga): sobre él van los sectores, los nombres y los árboles
+  const [mapa, setMapa] = useState<MapaMapLibre | null>(null)
   const [fallo, setFallo] = useState(false)
   const [intento, setIntento] = useState(0)
   const pideMenosMovimiento = usePideMenosMovimiento()
 
-  // Los manejadores del clic viven en refs para no recrear el mapa cuando cambian.
+  // Lo que el mapa consulta al hacer clic vive en refs para no recrearlo cuando cambia.
   const alSeleccionar = useRef(onSeleccionar)
   const alAbrirArbol = useRef(onAbrirArbol)
+  const alCambiarDeEstado = useRef(onCambioDeEstado)
+  const arbolesActuales = useRef(arboles)
   useEffect(() => {
     alSeleccionar.current = onSeleccionar
     alAbrirArbol.current = onAbrirArbol
+    alCambiarDeEstado.current = onCambioDeEstado
+    arbolesActuales.current = arboles
   })
 
   useEffect(() => {
     const elemento = contenedor.current
     if (!elemento) return
-    let mapa: MapaMapLibre
+    alCambiarDeEstado.current('cargando')
+    let nuevo: MapaMapLibre
     setWorkerUrl(urlTrabajadorMapLibre)
+    const avisarFallo = () => {
+      setFallo(true)
+      alCambiarDeEstado.current('fallo')
+    }
     try {
-      mapa = new MapaMapLibre({
+      nuevo = new MapaMapLibre({
         container: elemento,
         style: estiloDeLaBase({ urlTeselas, clave }),
         attributionControl: false,
@@ -108,39 +127,47 @@ export default function MapaReal({
       })
     } catch {
       // Sin WebGL el mapa no se puede crear: se avisa fuera del efecto y se ofrece reintentar.
-      queueMicrotask(() => setFallo(true))
+      queueMicrotask(avisarFallo)
       return
     }
-    mapaRef.current = mapa
     let cargado = false
-    mapa.on('load', () => {
+    nuevo.on('load', () => {
       cargado = true
-      agregarCapas(mapa, coloresActuales())
-      setListo(true)
+      agregarCapas(nuevo, coloresActuales())
+      setMapa(nuevo)
+      alCambiarDeEstado.current('listo')
     })
-    mapa.on('error', () => {
-      if (!cargado) setFallo(true)
+    nuevo.on('error', () => {
+      if (!cargado) avisarFallo()
     })
-    mapa.on('click', (evento) => {
-      const puntos = mapa.queryRenderedFeatures(alrededorDe(evento.point), {
-        layers: CAPAS_ARBOLES,
-      })
-      const codigo = puntos[0]?.properties?.codigo
-      if (typeof codigo === 'string') return alAbrirArbol.current(codigo)
-      const zonas = mapa.queryRenderedFeatures(evento.point, { layers: [SATELITE_CAPA_RELLENO] })
-      const sectorId = zonas[0]?.properties?.id
+    // Un punto chico se acierta también con el dedo: vale el árbol más cercano dentro del alcance
+    const arbolCercaDe = (puntero: PosicionEnPantalla) =>
+      arbolMasCercano(
+        puntero,
+        puntosDeArboles(arbolesActuales.current).map(({ arbol, posicion }) => {
+          const enPantalla = nuevo.project([posicion[0], posicion[1]])
+          return { codigo: arbol.codigo, x: enPantalla.x, y: enPantalla.y }
+        }),
+        ALCANCE_CLIC_ARBOL_PX,
+      )
+    const sectorEn = (puntero: PosicionEnPantalla) =>
+      nuevo.queryRenderedFeatures([puntero.x, puntero.y], { layers: [SATELITE_CAPA_RELLENO] })[0]
+        ?.properties?.id
+    nuevo.on('click', (evento) => {
+      // Ese clic ya lo atendió el punto del árbol
+      if (naceEnUnMarcadorDeArbol(evento.originalEvent?.target)) return
+      const codigo = arbolCercaDe(evento.point)
+      if (codigo !== null) return alAbrirArbol.current(codigo)
+      const sectorId = sectorEn(evento.point)
       if (typeof sectorId === 'number') alSeleccionar.current(sectorId)
     })
-    mapa.on('mousemove', (evento) => {
-      const encima = [
-        ...mapa.queryRenderedFeatures(alrededorDe(evento.point), { layers: CAPAS_ARBOLES }),
-        ...mapa.queryRenderedFeatures(evento.point, { layers: [SATELITE_CAPA_RELLENO] }),
-      ]
-      mapa.getCanvas().style.cursor = encima.length > 0 ? 'pointer' : ''
+    nuevo.on('mousemove', (evento) => {
+      const hayAlgo = arbolCercaDe(evento.point) !== null || sectorEn(evento.point) !== undefined
+      nuevo.getCanvas().style.cursor = hayAlgo ? 'pointer' : ''
     })
     // Los colores salen de los tokens: si cambia el tema, se vuelven a leer.
     const vigilante = new MutationObserver(() => {
-      if (cargado) aplicarColores(mapa, coloresActuales())
+      if (cargado) aplicarColores(nuevo, coloresActuales())
     })
     vigilante.observe(document.documentElement, {
       attributes: true,
@@ -148,30 +175,19 @@ export default function MapaReal({
     })
     return () => {
       vigilante.disconnect()
-      mapa.remove()
-      mapaRef.current = null
-      setListo(false)
+      nuevo.remove()
+      setMapa(null)
     }
   }, [urlTeselas, clave, intento])
 
   useEffect(() => {
-    const mapa = mapaRef.current
-    if (!listo || !mapa) return
-    const fuente = mapa.getSource<GeoJSONSource>(SATELITE_FUENTE_SECTORES)
+    const fuente = mapa?.getSource<GeoJSONSource>(SATELITE_FUENTE_SECTORES)
     fuente?.setData(coleccionSectores(sectores, sectorSeleccionado))
-  }, [listo, sectores, sectorSeleccionado])
-
-  useEffect(() => {
-    const mapa = mapaRef.current
-    if (!listo || !mapa) return
-    const fuente = mapa.getSource<GeoJSONSource>(SATELITE_FUENTE_ARBOLES)
-    fuente?.setData(coleccionArboles(arboles))
-  }, [listo, arboles])
+  }, [mapa, sectores, sectorSeleccionado])
 
   // Nombres de los sectores sobre la foto (decorativos: los botones de abajo ya los nombran)
   useEffect(() => {
-    const mapa = mapaRef.current
-    if (!listo || !mapa) return
+    if (!mapa) return
     const marcadores = sectores.map((sector) => {
       const elemento = document.createElement('span')
       // Sobre las calles (fondo claro) el nombre va oscuro con halo claro; sobre la foto, al revés
@@ -181,12 +197,11 @@ export default function MapaReal({
       return new Marker({ element: elemento }).setLngLat(posicionEtiqueta(sector)).addTo(mapa)
     })
     return () => marcadores.forEach((marcador) => marcador.remove())
-  }, [listo, sectores, base])
+  }, [mapa, sectores, base])
 
   // Encuadre: todo el campus, o el sector abierto. Con movimiento reducido, la cámara salta.
   useEffect(() => {
-    const mapa = mapaRef.current
-    if (!listo || !mapa) return
+    if (!mapa) return
     const limites =
       (sectorSeleccionado !== null ? limitesDeSector(sectores, sectorSeleccionado) : null) ??
       limitesDeSectores(sectores)
@@ -201,7 +216,7 @@ export default function MapaReal({
     } else {
       mapa.fitBounds(limites, { padding, duration: SATELITE_DURACION_VUELO_MS })
     }
-  }, [listo, sectores, sectorSeleccionado, pideMenosMovimiento])
+  }, [mapa, sectores, sectorSeleccionado, pideMenosMovimiento])
 
   if (fallo) {
     return (
@@ -224,12 +239,18 @@ export default function MapaReal({
           role="region"
           aria-label={TEXTOS_SATELITE.etiquetaMapa[base]}
         />
-        {!listo && (
-          <p className="mapa-satelite__cargando" role="status">
-            {TEXTOS_SATELITE.cargando[base]}
-          </p>
-        )}
       </div>
+      {mapa && sectorSeleccionado !== null && arboles.length > 0 && (
+        <MarcadoresArboles
+          key={sectorSeleccionado}
+          mapa={mapa}
+          sectorId={sectorSeleccionado}
+          arboles={arboles}
+          codigoResaltado={arbolResaltado}
+          onResaltar={onResaltarArbol}
+          onAbrir={onAbrirArbol}
+        />
+      )}
       <p className="mapa-satelite__atribucion">
         {TEXTOS_SATELITE.atribucionEtiqueta}:{' '}
         <a href={ENLACE_ATRIBUCION_POR_BASE[base]} target="_blank" rel="noreferrer">

@@ -736,6 +736,22 @@ export const MAPA_INICIO_SUBIDA_POR_LINEA_EM = 0.5
 // CUÁNTOS PASOS DE ESCALONADO TIENE LA CASCADA DE PUNTOS DE UN SECTOR (el resto entra con el último)
 export const MAPA_PASOS_CASCADA = 8
 
+// CARGA DEL MAPA SIN PARPADEO, EN ms: si los datos llegan antes de `esperaMs` el esqueleto no se
+// muestra; cuando aparece dura al menos `minimoMs` y se va con un fundido de `fundidoMs`. El brillo
+// recorre la silueta de los sectores en `brilloMs`.
+export const MAPA_CARGA = { esperaMs: 200, minimoMs: 400, fundidoMs: 150, brilloMs: 1600 } as const
+
+// CUÁNTOS RENGLONES TIENE EL ESQUELETO DEL PANEL DEL SECTOR MIENTRAS CARGA EL MAPA
+export const MAPA_ESQUELETO_RENGLONES_PANEL = 4
+
+// CLAVE CON LA QUE EL NAVEGADOR RECUERDA LA ÚLTIMA SILUETA DE LOS SECTORES (la dibuja el esqueleto
+// en la siguiente carga; no es un dato del censo, solo el contorno que ya mostró el mapa)
+export const CLAVE_SILUETA_MAPA = 'censo-arboreo:silueta-mapa'
+
+// TOPES DE UNA SILUETA GUARDADA: MÁS QUE ESTO NO ES UNA SILUETA DEL CAMPUS Y SE DESCARTA
+export const SILUETA_MAXIMO_TRAZADOS = 50
+export const SILUETA_LARGO_MAXIMO_TRAZADO = 20_000
+
 // FRASE PARA LECTORES DE PANTALLA MIENTRAS SE TRAE EL CÓDIGO DE UNA PÁGINA
 export const TEXTO_CARGANDO_PAGINA = 'Cargando la página'
 

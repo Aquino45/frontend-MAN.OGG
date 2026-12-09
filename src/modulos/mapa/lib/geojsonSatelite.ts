@@ -1,7 +1,8 @@
-// Datos del mapa satelital: encuadres, colecciones GeoJSON y URL de las teselas. Todo sale de los
-// datos del contrato (lon/lat WGS84), igual que el mapa ilustrado, así que ambos caen en el mismo sitio.
-import type { Feature, FeatureCollection, Point, Polygon } from 'geojson'
-import type { ArbolFeature, SectorFeature } from '@/api/cliente'
+// Datos del mapa satelital: encuadres, la colección GeoJSON de los sectores y la URL de las teselas.
+// Todo sale de los datos del contrato (lon/lat WGS84), igual que el mapa ilustrado, así que ambos
+// caen en el mismo sitio.
+import type { FeatureCollection, Polygon } from 'geojson'
+import type { SectorFeature } from '@/api/cliente'
 import { SATELITE_PARAMETRO_CLAVE } from '@/config/satelite'
 import { puntoEtiqueta } from './proyectar'
 
@@ -63,32 +64,6 @@ export function coleccionSectores(
       },
     })),
   }
-}
-
-export interface PropiedadesArbolMapa {
-  codigo: string
-  demo: boolean
-  destacado: boolean
-}
-
-export function coleccionArboles(
-  arboles: readonly ArbolFeature[],
-): FeatureCollection<Point, PropiedadesArbolMapa> {
-  const puntos: Feature<Point, PropiedadesArbolMapa>[] = []
-  for (const arbol of arboles) {
-    if (arbol.geometry === null) continue
-    puntos.push({
-      type: 'Feature',
-      id: arbol.properties.codigo,
-      geometry: arbol.geometry,
-      properties: {
-        codigo: arbol.properties.codigo,
-        demo: arbol.properties.demo,
-        destacado: arbol.properties.destacado,
-      },
-    })
-  }
-  return { type: 'FeatureCollection', features: puntos }
 }
 
 export function urlTeselasConClave(urlTeselas: string, clave: string): string {

@@ -219,7 +219,7 @@
 }
 
 /* Al entrar a un sector por primera vez, los puntos de los árboles aparecen en cascada (30 ms por
-   punto, hasta 8 pasos); las veces siguientes ya están ahí. */
+   punto, hasta 8 pasos); las veces siguientes ya están ahí. Vale igual en las tres vistas. */
 @keyframes mapa-punto-entra {
   from {
     opacity: 0;
@@ -227,7 +227,7 @@
   }
 }
 
-.puntos-arboles[data-cascada='true'] .punto-arbol {
+.punto-arbol[data-cascada='true'] {
   animation: mapa-punto-entra var(--duracion-entrada) var(--curva-salida) backwards;
   animation-delay: calc(var(--indice) * var(--retraso-cascada-punto));
 }

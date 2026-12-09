@@ -1,0 +1,223 @@
+/* Esqueleto de carga del mapa: la silueta de los sectores con un brillo que la recorre, la frase a
+   la vista y el esqueleto del panel. Los tiempos llegan por variables desde MAPA_CARGA
+   (--esqueleto-fundido-duracion y --esqueleto-brillo-duracion); el color sale del texto del bloque,
+   igual que los demás esqueletos del sitio. */
+
+/* ---------- Capa: cuándo se ve y cómo se va ---------- */
+/* Durante la espera reserva su lugar sin verse: si los datos llegan enseguida, nunca aparece */
+.esqueleto-capa[data-fase='espera'] {
+  visibility: hidden;
+}
+
+.esqueleto-capa[data-fase='esqueleto'] {
+  animation: esqueleto-entra var(--duracion-fundido) var(--curva-salida) both;
+}
+
+/* Al irse queda encima de lo que ya cargó y se funde */
+.esqueleto-capa[data-fase='saliendo'] {
+  pointer-events: none;
+  animation: esqueleto-sale var(--esqueleto-fundido-duracion) var(--curva-salida) forwards;
+}
+
+@keyframes esqueleto-entra {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes esqueleto-sale {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---------- Toda la vista ---------- */
+.vista-mapa {
+  position: relative;
+}
+
+.esqueleto-vista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+/* Encima del contenido, en el mismo lugar que ocupaba (el relleno de la vista) */
+.esqueleto-vista[data-fase='saliendo'] {
+  position: absolute;
+  inset: var(--espacio-4) var(--espacio-3);
+  z-index: 1;
+  background: var(--color-fondo);
+}
+
+.control-vista-mapa__boton:disabled {
+  opacity: var(--mapa-opacidad-atenuada);
+  cursor: default;
+}
+
+/* ---------- El mapa ---------- */
+.esqueleto-mapa {
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+}
+
+.esqueleto-mapa__silueta,
+.esqueleto-mapa__marco,
+.esqueleto-mapa__texto {
+  grid-area: 1 / 1;
+}
+
+.esqueleto-mapa__silueta {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-block-size: var(--mapa-alto-maximo);
+}
+
+.esqueleto-mapa__sector {
+  fill: color-mix(in srgb, currentColor var(--esqueleto-mezcla), transparent);
+  stroke: color-mix(in srgb, currentColor var(--esqueleto-mezcla), transparent);
+  stroke-width: var(--mapa-grosor-borde);
+  stroke-linejoin: round;
+}
+
+.esqueleto-mapa__marco {
+  position: relative;
+  overflow: hidden;
+  inline-size: 100%;
+  aspect-ratio: var(--mapa-inicio-proporcion);
+  max-block-size: var(--mapa-alto-maximo);
+  border-radius: var(--radio-tarjeta);
+  background: color-mix(in srgb, currentColor var(--esqueleto-mezcla), transparent);
+}
+
+/* El brillo: una franja suave que cruza la forma de lado a lado. Solo se mueve con transform. */
+.esqueleto-mapa__brillo {
+  transform-box: fill-box;
+  animation: esqueleto-brillo var(--esqueleto-brillo-duracion) linear infinite;
+}
+
+.esqueleto-mapa__marco .esqueleto-mapa__brillo {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 30%,
+    color-mix(in srgb, currentColor var(--esqueleto-mezcla), transparent) 50%,
+    transparent 70%
+  );
+}
+
+.esqueleto-mapa__brillo-borde {
+  stop-color: currentColor;
+  stop-opacity: 0;
+}
+
+.esqueleto-mapa__brillo-centro {
+  stop-color: currentColor;
+  stop-opacity: var(--esqueleto-mezcla);
+}
+
+@keyframes esqueleto-brillo {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.esqueleto-mapa__texto {
+  margin: 0;
+  padding: var(--espacio-1) var(--espacio-3);
+  border-radius: var(--radio-chip);
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+/* ---------- Encima de Calles y Satélite, hasta que el mapa avisa que cargó ---------- */
+/* La caja (alto, radio y fondo) es la del marco del mapa: está en satelite.estilos.css */
+.vista-mapa__mapa-real {
+  position: relative;
+  display: grid;
+  min-block-size: var(--mapa-alto-maximo);
+}
+
+.vista-mapa__cubierta {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+  overflow: hidden;
+  padding: var(--espacio-4);
+}
+
+.vista-mapa__cubierta .esqueleto-mapa__silueta {
+  block-size: 100%;
+  max-block-size: 100%;
+}
+
+/* ---------- El panel del sector ---------- */
+.esqueleto-panel {
+  display: none;
+}
+
+.esqueleto-panel__titulo,
+.esqueleto-panel__subtitulo,
+.esqueleto-panel__renglon {
+  display: block;
+  border-radius: var(--radio-chip);
+  background: color-mix(in srgb, currentColor var(--esqueleto-mezcla), transparent);
+}
+
+.esqueleto-panel__titulo {
+  inline-size: 60%;
+  block-size: calc(var(--esqueleto-texto-alto) * 2);
+}
+
+.esqueleto-panel__subtitulo {
+  inline-size: 40%;
+  block-size: var(--esqueleto-texto-alto);
+}
+
+.esqueleto-panel__renglon {
+  block-size: calc(var(--miniatura-lado) + 2 * var(--espacio-2));
+  border-radius: var(--radio-control);
+}
+
+/* El panel va al costado desde el mismo corte que la vista; por debajo es una hoja que entra sola */
+@media (min-width: 56rem) {
+  .esqueleto-vista--con-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--panel-ancho);
+    align-items: start;
+    gap: var(--espacio-4);
+  }
+
+  .esqueleto-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-3);
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .vista-mapa--con-sector .vista-mapa__mapa-real {
+    min-block-size: var(--mapa-alto-reserva);
+  }
+}
+
+/* Quien pide menos movimiento ve la forma quieta y el texto: sin brillo ni fundidos */
+@media (prefers-reduced-motion: reduce) {
+  .esqueleto-mapa__brillo {
+    display: none;
+  }
+
+  .esqueleto-capa[data-fase] {
+    animation: none;
+  }
+}
