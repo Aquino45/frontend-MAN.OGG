@@ -61,4 +61,16 @@ describe('estilos de Colaboradores', () => {
   it('ya no hay estilo para nombres pendientes', () => {
     expect(estilosCss).not.toMatch(/persona__nombre--pendiente/)
   })
+
+  it('el logo queda centrado en su tarjeta y nada se sale por la derecha', () => {
+    const imagen = reglaDe('.logo-colaborador__imagen')
+    expect(imagen).toMatch(/min-inline-size:\s*0/)
+    expect(imagen).toMatch(/max-inline-size:\s*100%/)
+    expect(imagen).toMatch(/margin-inline:\s*auto/)
+    expect(imagen).toMatch(/object-position:\s*center/)
+    expect(reglaDe('.logo-colaborador')).toMatch(/justify-content:\s*center/)
+    expect(reglaDe('.logo-colaborador')).toMatch(/overflow:\s*hidden/)
+    expect(reglaDe('.colaboradores__logo')).toMatch(/min-inline-size:\s*0/)
+    expect(reglaDe('.colaboradores__logos')).toMatch(/minmax\(min\(100%,/)
+  })
 })

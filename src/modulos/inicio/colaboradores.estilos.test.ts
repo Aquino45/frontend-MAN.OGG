@@ -19,4 +19,16 @@ describe('estilos de la franja de colaboradores de Inicio', () => {
   it('no deja nada fijo que desborde a 360 px', () => {
     expect(estilosCss).not.toMatch(/(?:^|[^-])(?:min-)?width\s*:\s*\d{3,}px/)
   })
+
+  it('el título «Colaboradores» es grande, como los de otras secciones de Inicio, con tokens', () => {
+    const regla = estilosCss.slice(
+      estilosCss.indexOf('.franja-colaboradores__titulo {'),
+      estilosCss.indexOf('}', estilosCss.indexOf('.franja-colaboradores__titulo {')),
+    )
+    expect(regla).toMatch(/font-family:\s*var\(--fuente-display\)/)
+    expect(regla).toMatch(/font-weight:\s*800/)
+    expect(regla).toMatch(/font-size:\s*var\(--texto-cabecera\)/)
+    expect(regla).toMatch(/color:\s*var\(--color-texto\)/)
+    expect(regla).not.toMatch(/uppercase|--texto-xs/)
+  })
 })

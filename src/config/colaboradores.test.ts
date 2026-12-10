@@ -169,7 +169,7 @@ describe('datos de los colaboradores', () => {
   })
 
   it('la franja de Inicio tiene su título breve y su enlace a la página', () => {
-    expect(TEXTOS_COLABORADORES.tituloFranja).toBe('Con el respaldo de')
+    expect(TEXTOS_COLABORADORES.tituloFranja).toBe('Colaboradores')
     expect(TEXTOS_COLABORADORES.verTodos).toBe('Ver todos los colaboradores')
     expect('notaNiveles' in TEXTOS_COLABORADORES).toBe(false)
   })

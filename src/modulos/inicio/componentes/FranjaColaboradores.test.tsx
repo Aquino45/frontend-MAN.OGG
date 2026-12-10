@@ -16,12 +16,22 @@ function ver() {
 const franja = () => screen.getByRole('region', { name: TEXTOS_COLABORADORES.tituloFranja })
 
 describe('FranjaColaboradores', () => {
-  it('es una región con título breve «Con el respaldo de»', () => {
+  it('es una región con el título de sección «Colaboradores» (h2) y sin el rótulo «Con el respaldo de»', () => {
     ver()
     expect(franja()).toBeInTheDocument()
     expect(
-      within(franja()).getByRole('heading', { level: 2, name: 'Con el respaldo de' }),
+      within(franja()).getByRole('heading', { level: 2, name: 'Colaboradores' }),
     ).toBeInTheDocument()
+    expect(franja()).not.toHaveTextContent(/con el respaldo de/i)
+  })
+
+  it('los subtítulos de los niveles siguen siendo h3, bajo el h2', () => {
+    ver()
+    expect(
+      within(franja())
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent),
+    ).toEqual(['Universidad', 'Sostenibilidad', 'Facultad', 'Escuela Profesional'])
   })
 
   it('muestra los 4 niveles con sus subtítulos, en el orden de los datos (el mismo componente)', () => {
