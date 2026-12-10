@@ -9,6 +9,7 @@ import { proyectarSectores } from '@/modulos/mapa'
 import { useAnchoMedido } from '../hooks/useAnchoMedido'
 import { formatearCo2 } from '../lib/cifrasCo2'
 import { intensidad } from '../lib/escalas'
+import { hallazgoMapa } from '../lib/hallazgos'
 import type { MetricaMapa } from '../lib/filtrosTablero'
 import {
   ANCHO_POR_DEFECTO_PX,
@@ -102,6 +103,7 @@ export function MapaCalor({
   return (
     <TarjetaGrafico
       titulo={textos.titulo}
+      hallazgo={hallazgoMapa(datos, metrica)}
       descripcion={textos.descripcion}
       controles={controles}
       clase="tablero-tarjeta--mapa"

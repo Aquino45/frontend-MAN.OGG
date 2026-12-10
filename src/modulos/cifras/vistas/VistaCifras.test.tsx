@@ -43,18 +43,11 @@ describe('VistaCifras: estados', () => {
 describe('VistaCifras: el tablero', () => {
   prepararApi()
 
-  it('trae los seis resúmenes y los filtros', async () => {
+  it('trae los cuatro indicadores y los filtros', async () => {
     ver()
     await esperarTablero()
     const textos = TEXTOS_TABLERO.kpis
-    for (const nombre of [
-      textos.arboles,
-      textos.especies,
-      textos.co2,
-      textos.captura,
-      textos.mayorDap,
-      textos.nativas,
-    ]) {
+    for (const nombre of [textos.arboles, textos.especies, textos.mayorDap, textos.co2]) {
       expect(kpi(nombre)).toBeInTheDocument()
     }
     expect(screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.grupo })).toBeInTheDocument()
@@ -79,13 +72,12 @@ describe('VistaCifras: el tablero', () => {
     expect(mayor).toHaveTextContent('422')
   })
 
-  it('«Nativas» muestra la proporción de todos los árboles', async () => {
+  it('el gráfico de nativas muestra la proporción de todos los árboles', async () => {
     ver()
     await esperarTablero()
-    const nativas = kpi(TEXTOS_TABLERO.kpis.nativas)
+    const nativas = tarjeta(TEXTOS_TABLERO.nativas.titulo)
     // 3 nativas de 5 (60 %)
     expect(nativas).toHaveTextContent('60 %')
-    expect(nativas).toHaveTextContent('3 de 5')
   })
 
   it('el CO₂ va marcado como simulado', async () => {

@@ -13,6 +13,9 @@ interface PropsBloqueCo2Barras {
   tipo: TipoCo2
   // Árboles que no entran por no tener dato de esta magnitud
   sinDato: number
+  // Clave de la fila elegida en el tablero (un sector o una especie): se resalta y las demás se
+  // atenúan, sin quitarlas
+  claveElegida?: string | null
 }
 
 const PORCENTAJE_COMPLETO = 100
@@ -27,12 +30,17 @@ export function BloqueCo2Barras({
   filas,
   tipo,
   sinDato,
+  claveElegida = null,
 }: PropsBloqueCo2Barras) {
   const idTitulo = useId()
   const textoSinDato = textoSinDatoCo2(sinDato)
   // Las barras se miden contra el renglón con más CO₂
   const maximo = Math.max(0, ...filas.map(({ valor }) => valor))
   const textos = TEXTOS_CIFRAS.co2
+  // Solo hay algo que resaltar si la fila elegida está entre las que se muestran
+  const hayElegida = claveElegida !== null && filas.some(({ clave }) => clave === claveElegida)
+  const marcaDe = (clave: string) =>
+    !hayElegida ? {} : clave === claveElegida ? { 'data-elegida': 'si' } : { 'data-apagada': 'si' }
   return (
     <section className="cifras-bloque" aria-labelledby={idTitulo}>
       <h3 id={idTitulo} className="cifras-bloque__titulo">
@@ -40,7 +48,7 @@ export function BloqueCo2Barras({
       </h3>
       <ul className="cifras-grafico cifras-co2__grafico" aria-hidden="true">
         {filas.map(({ clave, etiqueta, valor }) => (
-          <li key={clave} className="cifras-grafico__fila">
+          <li key={clave} className="cifras-grafico__fila" {...marcaDe(clave)}>
             <span className="cifras-grafico__etiqueta">{etiqueta}</span>
             <span className="cifras-grafico__barra">
               <span

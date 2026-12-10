@@ -9,7 +9,7 @@ Registro de canarios de este repo. La política completa vive en el contexto del
 - Informe sin canario o con otra palabra: se rechaza y se relanza con contexto fresco.
 
 ## Familia de este repo
-rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). Desde FE-026, las palabras nuevas son personajes de Deltarune y Undertale (decidido por Risc117 el 09/12/2026).
+rocas metamórficas (completas). Desde FE-026, las palabras nuevas son personajes de Deltarune y Undertale (decidido por Risc117 el 09/12/2026).
 
 ## Registro
 | Fecha | Ticket | Palabra | Rol | Sesión |
@@ -30,6 +30,8 @@ rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). De
 | 12/10/2026 | FE-011 | arcosa | ORQ-CA | dunita |
 | 12/10/2026 | FE-016 | anfibolita | ORQ-CA | tefrita |
 | 28/11/2026 | FE-018 | gneis | ORQ-CA | riodacita |
+| 28/11/2026 | FE-020 | milonita | ORQ-CA | riodacita |
+| 28/11/2026 | FE-021 | corneana | ORQ-CA | riodacita |
 | 04/12/2026 | FE-019 | esquisto | ORQ-RISC | — |
 | 04/12/2026 | FE-024 | granulita | ORQ-RISC | — |
 | 04/12/2026 | FE-023 | esteatita | ORQ-RISC | — |
