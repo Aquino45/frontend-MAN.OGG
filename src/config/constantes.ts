@@ -613,7 +613,7 @@ export const TEXTOS_INICIO = {
   tituloPortada: 'Biblioteca de ',
   tituloPortadaAcento: 'árboles',
   frasePortada:
-    'Explora la biblioteca viva de los árboles del campus: cada uno con su especie, altura, diámetro, estado y foto.',
+    'Explora el campus de la UPeU árbol por árbol: conoce sus especies, su historia y cuánto CO₂ almacenan.',
   explorarMapa: 'Explorar el mapa',
   verEspecies: 'Ver especies por zona',
   tituloFranja: 'El campus, árbol por árbol.',
