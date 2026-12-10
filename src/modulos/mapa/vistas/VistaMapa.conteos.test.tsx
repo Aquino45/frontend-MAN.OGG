@@ -88,7 +88,7 @@ describe('VistaMapa: conteos de /conteos', () => {
       await screen.findByRole('button', { name: 'Sector 1, 8 árboles (4 muertos)' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: 'Sector 3, 7 árboles (5 muertos)' }),
+      screen.getByRole('button', { name: /^Sector 3, 7 árboles \(5 muertos\)/ }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /118|ubicar/ })).toBeNull()
   })

@@ -1,7 +1,8 @@
 // Mapa ilustrado: un trazado por sector, con su nombre y glifos decorativos.
 // No pide datos: recibe los sectores y el estado de la interacción por props.
 import { useMemo, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import type { ArbolFeature, SectorFeature } from '@/api/cliente'
+import type { ArbolFeature, ConteoFila, SectorFeature } from '@/api/cliente'
+import { conteoDeSector } from '@/compartido/conteos'
 import {
   MAPA_DURACION_ENTRADA_MS,
   MAPA_RADIO_PUNTO,
@@ -23,6 +24,8 @@ const PUNTERO_TACTIL = 'touch'
 
 interface PropsMapaSectores {
   sectores: readonly SectorFeature[]
+  // Filas de /conteos: de ahí sale el total de cada sector en su nombre accesible; null mientras cargan o si fallan
+  filasConteos?: readonly ConteoFila[] | null
   sectorResaltado: number | null
   sectorSeleccionado: number | null
   formasGlifos: readonly FormaGlifo[]
@@ -38,10 +41,12 @@ interface PropsMapaSectores {
 }
 
 const SIN_ARBOLES: readonly ArbolFeature[] = []
+const SIN_CONTEOS = null
 const SIN_ACCION = () => {}
 
 export function MapaSectores({
   sectores,
+  filasConteos = SIN_CONTEOS,
   sectorResaltado,
   sectorSeleccionado,
   formasGlifos,
@@ -139,7 +144,10 @@ export function MapaSectores({
                 d={proyectado.trazado}
                 role="button"
                 tabIndex={0}
-                aria-label={nombreAccesibleSector(properties)}
+                aria-label={nombreAccesibleSector(
+                  properties,
+                  filasConteos === null ? null : conteoDeSector(filasConteos, proyectado.id),
+                )}
                 aria-pressed={proyectado.id === sectorSeleccionado}
                 onPointerEnter={(evento) => alEntrar(evento, proyectado.id)}
                 onPointerLeave={alSalir}

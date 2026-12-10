@@ -21,8 +21,10 @@ Actualizado: 09/12/2026 (ticket FE-040, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-041, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-042, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
+Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 
 ## Dónde estamos
+- **Total por sector desde /conteos (FE-044):** el mapa de sectores de Inicio escribe en cada polígono «N árboles» (vivos + muertos de `/conteos`) y, si hay muertos, «(N muertos)» en una segunda línea más pequeña; el nombre accesible de cada sector (Inicio y `/mapa`) dice lo mismo. Mientras `/conteos` carga o si falla, cada sector muestra solo su nombre. `total_arboles` de `/sectores` ya no se usa en esos textos.
 - **Portada sin insignia (FE-043):** se quitó la insignia «Especies registradas» (el óvalo con el número) de la portada de Inicio, con su componente, estilos, textos, tokens y la prop que la alimentaba. «El censo hoy» sigue mostrando el número de especies y la lista de especies por zona no cambió.
 - **Conteos en una línea (FE-041):** Cifras, la cartilla de especie y el panel del sector muestran «N árboles (N muertos)» (total = vivos + muertos; sin muertos, solo «N árboles») y, aparte, «N en revisión» si hay. Las tarjetas de especie (panel y `/especies`) dicen «N ejemplares (N muertos)». Las tablas de Cifras (por sector y por especie) y la franja de la cartilla también usan «N árboles (N muertos)», así que sus sumas coinciden con el número grande del resumen. «Sin ubicar» ya no se muestra en la interfaz.
 - **Colaboradores (FE-040):** orden definitivo de los logos institucionales en niveles con subtítulo (desde FE-042, 4: Universidad, Sostenibilidad, Facultad, Escuela; «Operaciones» se quitó por no tener logo), sin marca de nivel provisional. Una franja sobria «Con el respaldo de» al final de Inicio reutiliza el mismo componente y los mismos datos (`config/colaboradores.ts`) y enlaza a `/colaboradores`.

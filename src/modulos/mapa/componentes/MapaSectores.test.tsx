@@ -65,7 +65,7 @@ describe('MapaSectores: nombre accesible con /conteos', () => {
   it('cada sector dice «N árboles (N muertos)» de /conteos; los sin árboles lo dicen con palabras', () => {
     render(<MapaConEstado />)
     expect(
-      screen.getByRole('button', { name: 'Sector 3, 7 árboles (5 muertos)' }),
+      screen.getByRole('button', { name: /^Sector 3, 7 árboles \(5 muertos\)/ }),
     ).toBeInTheDocument()
     expect(
       screen.getAllByRole('button', { name: new RegExp(TEXTOS_MAPA.sinArboles) }),

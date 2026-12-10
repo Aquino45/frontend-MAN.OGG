@@ -7,5 +7,5 @@ export const VistaMapa = lazy(() =>
 )
 export { PROPORCION_MAPA } from './vistas/proporcionMapa'
 export { proyectarSectores, type Proyeccion, type SectorProyectado } from './lib/proyectar'
-export { nombreAccesibleSector, textoTotalArboles } from './lib/textosSector'
+export { lineasDeConteoSector, nombreAccesibleSector } from './lib/textosSector'
 export { escribirSeleccion, tieneSeleccion } from './lib/seleccionUrl'

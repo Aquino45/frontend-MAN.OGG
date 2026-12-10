@@ -157,7 +157,7 @@ describe('VistaInicio', () => {
     expect(enlaces).toHaveLength(sectoresMock.features.length)
     await waitFor(() => expect(obtenerConteosFalso).toHaveBeenCalled())
     expect(regionFranja().querySelectorAll('.inicio-sector__conteo')).toHaveLength(0)
-    expect(regionFranja().textContent).not.toMatch(/árbol/)
+    expect(regionFranja().querySelector('.inicio-mapa')?.textContent).not.toMatch(/árbol/)
     expect(screen.queryByRole('alert')).toBeNull()
     const lista = await within(regionCifras()).findByRole('list')
     expect(within(lista).getAllByRole('listitem')).toHaveLength(3)

@@ -253,6 +253,7 @@ export function VistaMapa({
         ) : (
           <MapaSectores
             sectores={sectores.sectores}
+            filasConteos={conteos.estado === 'listo' ? conteos.filas : null}
             sectorResaltado={sectorResaltado}
             sectorSeleccionado={sectorAbierto?.id ?? null}
             formasGlifos={formasGlifos}

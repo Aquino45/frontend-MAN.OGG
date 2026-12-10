@@ -54,17 +54,21 @@ describe('MapaInicio', () => {
     expect(container.textContent).not.toMatch(/ejemplo|ubicar/i)
   })
 
-  it('«N árboles» y «(N muertos)» van en líneas separadas, la segunda solo si hay muertos', () => {
+  it('«N árboles» y «(N muertos)» van en líneas separadas, la segunda más pequeña y solo si hay muertos', () => {
     const { container } = verMapa()
     const lineas = (indice: number) =>
-      [
-        ...container
-          .querySelectorAll('.inicio-sector__texto')
-          [indice].querySelectorAll('.inicio-sector__conteo'),
-      ].map((linea) => linea.textContent)
-    expect(lineas(0)).toEqual(['8 árboles', '(4 muertos)'])
-    expect(lineas(2)).toEqual(['7 árboles', '(5 muertos)'])
-    expect(lineas(1)).toEqual([TEXTOS_MAPA.sinArboles])
+      [...container.querySelectorAll('.inicio-sector__texto')[indice].querySelectorAll('tspan')]
+        .slice(1)
+        .map((linea) => [linea.getAttribute('class'), linea.textContent])
+    expect(lineas(0)).toEqual([
+      ['inicio-sector__conteo', '8 árboles'],
+      ['inicio-sector__muertos', '(4 muertos)'],
+    ])
+    expect(lineas(2)).toEqual([
+      ['inicio-sector__conteo', '7 árboles'],
+      ['inicio-sector__muertos', '(5 muertos)'],
+    ])
+    expect(lineas(1)).toEqual([['inicio-sector__conteo', TEXTOS_MAPA.sinArboles]])
   })
 
   it('sin conteos (cargando o con error) cada sector muestra solo su nombre, sin números', () => {

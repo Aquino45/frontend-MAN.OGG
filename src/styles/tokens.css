@@ -261,6 +261,9 @@
   --mapa-inicio-texto-conteo: 28px;
   --mapa-inicio-texto-nombre-estrecho: 50px;
   --mapa-inicio-texto-conteo-estrecho: 32px;
+  /* La segunda línea («(N muertos)») va más pequeña que el total */
+  --mapa-inicio-texto-muertos: 22px;
+  --mapa-inicio-texto-muertos-estrecho: 22px;
   /* Halo del texto del mapa, del color del relleno: si el texto se sale del sector sigue legible */
   --mapa-inicio-grosor-halo: 8px;
   --mapa-inicio-grosor-borde: 2;

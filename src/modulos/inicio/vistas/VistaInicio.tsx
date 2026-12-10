@@ -2,6 +2,7 @@ import '../estilos.css'
 import { useMemo } from 'react'
 import { HorizontePixel } from '@/compartido/motivos/HorizontePixel'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
+import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { ESPECIES_PRINCIPALES_POR_ZONA } from '@/config/constantes'
 import { BloqueEspeciesPorZona } from '../componentes/BloqueEspeciesPorZona'
@@ -23,6 +24,8 @@ export function VistaInicio() {
   )
   const arboles = useArbolesDelCampus(idsDeSectores)
   const arbolesListos = arboles.estado === 'listo' ? arboles.arboles : null
+  // El total de cada sector del mapa sale de /conteos; si falla o carga, el mapa muestra solo los nombres
+  const conteos = useConteosDelCampus()
 
   const cifras = useMemo(
     () => (sectoresListos && arbolesListos ? calcularCifras(sectoresListos, arbolesListos) : null),
@@ -55,6 +58,7 @@ export function VistaInicio() {
       <FranjaSectores
         estado={sectores.estado}
         sectores={sectoresListos ?? []}
+        filasConteos={conteos.estado === 'listo' ? conteos.filas : null}
         onReintentar={sectores.reintentar}
       />
       <HorizontePixel desde="var(--franja-contraste-fondo)" fondo="var(--color-fondo)" />

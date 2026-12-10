@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import type { SectorFeature } from '@/api/cliente'
+import type { ConteoFila, SectorFeature } from '@/api/cliente'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { TEXTOS_INICIO } from '@/config/constantes'
@@ -11,11 +11,18 @@ import { MapaInicio } from './MapaInicio'
 interface PropsFranjaSectores {
   estado: 'cargando' | 'listo' | 'error'
   sectores: readonly SectorFeature[]
+  // Filas de /conteos (null mientras cargan o si fallan: el mapa muestra solo los nombres)
+  filasConteos?: readonly ConteoFila[] | null
   onReintentar: () => void
 }
 
 // Franja de contraste a todo el ancho con el mapa compacto de los sectores.
-export function FranjaSectores({ estado, sectores, onReintentar }: PropsFranjaSectores) {
+export function FranjaSectores({
+  estado,
+  sectores,
+  filasConteos = null,
+  onReintentar,
+}: PropsFranjaSectores) {
   const idTitulo = useId()
   const [anclarAparicion, claseAparicion] = useAparicion('alEntrar')
   return (
@@ -36,7 +43,7 @@ export function FranjaSectores({ estado, sectores, onReintentar }: PropsFranjaSe
           <LeyendaInicio />
         </div>
         <div className="inicio-franja__mapa">
-          {estado === 'listo' && <MapaInicio sectores={sectores} />}
+          {estado === 'listo' && <MapaInicio sectores={sectores} filasConteos={filasConteos} />}
           {estado === 'cargando' && (
             <EstadoCarga
               etiqueta={TEXTOS_INICIO.cargandoSectores}

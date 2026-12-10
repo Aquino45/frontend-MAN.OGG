@@ -67,6 +67,12 @@
   font-weight: 600;
 }
 
+/* «(N muertos)»: segunda línea, más pequeña que «N árboles» */
+.inicio-sector__muertos {
+  font-size: var(--mapa-inicio-texto-muertos);
+  font-weight: 600;
+}
+
 /* En pantallas angostas el mapa se ve más chico: el texto crece para seguir legible. */
 @media (max-width: 37rem) {
   .inicio-sector__nombre {
@@ -75,6 +81,10 @@
 
   .inicio-sector__conteo {
     font-size: var(--mapa-inicio-texto-conteo-estrecho);
+  }
+
+  .inicio-sector__muertos {
+    font-size: var(--mapa-inicio-texto-muertos-estrecho);
   }
 }
 
