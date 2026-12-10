@@ -54,3 +54,4 @@ rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). De
 | 09/12/2026 | FE-046 | Queen | ORQ-RISC | — |
 | 09/12/2026 | FE-047 | Kris | ORQ-RISC | — |
 | 09/12/2026 | FE-048 | Frisk | ORQ-RISC | — |
+| 09/12/2026 | FE-049 | Asriel | ORQ-RISC | — |

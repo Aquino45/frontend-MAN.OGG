@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EASTER_EGG } from '@/config/easteregg'
+import { EASTER_EGG, EASTER_EGG_DURACION_MS, PROBABILIDAD_EASTER_EGG } from '@/config/easteregg'
 import { EasterEgg } from './EasterEgg'
 
 class AudioFalso {
@@ -125,18 +125,6 @@ describe('EasterEgg', () => {
     expect(audio.play).toHaveBeenCalledTimes(2)
   })
 
-  it('una vez que sale se queda y no se vuelve a sortear', async () => {
-    const azar = vi.fn(() => 0)
-    montar(azar)
-    ir('ir al mapa')
-    await screen.findByRole('dialog')
-    azar.mockClear()
-    ir('ir a especies')
-    expect(azar).not.toHaveBeenCalled()
-    expect(capa()).toBeInTheDocument()
-    expect(AudioFalso.creados).toHaveLength(1)
-  })
-
   it('con «reducir movimiento» el árbol sale quieto', async () => {
     // jsdom no dibuja en lienzos: sin contexto se usa la imagen tal cual
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
@@ -190,5 +178,128 @@ describe('EasterEgg: tamaño del árbol', () => {
   it('la altura máxima es cercana al 40 % de la ventana y el volumen es 0,4', () => {
     expect(EASTER_EGG.alturaMaximaVh).toBe(40)
     expect(EASTER_EGG.volumen).toBe(0.4)
+  })
+})
+
+describe('EasterEgg: duración fija', () => {
+  beforeEach(() => {
+    AudioFalso.creados = []
+    AudioFalso.rechazos = 0
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  const avanzar = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+
+  it('la duración es una constante con nombre: 7770 ms (7,77 s), y la probabilidad no cambió', () => {
+    expect(EASTER_EGG_DURACION_MS).toBe(7770)
+    expect(PROBABILIDAD_EASTER_EGG).toBe(0.0005)
+  })
+
+  it('sigue visible a los 7769 ms y desaparece a los 7770 ms, sin depender del GIF', () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    expect(capa()).toBeInTheDocument()
+    avanzar(EASTER_EGG_DURACION_MS - 1)
+    expect(capa()).toBeInTheDocument()
+    // Que el GIF termine o se repita no lo cierra ni lo alarga
+    fireEvent.load(capa()!.querySelector('img') as HTMLImageElement)
+    expect(capa()).toBeInTheDocument()
+    avanzar(1)
+    expect(capa()).not.toBeInTheDocument()
+  })
+
+  it('al cerrarse se pausa la música y no queda ningún temporizador', () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    avanzar(EASTER_EGG_DURACION_MS)
+    expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('con «reducir movimiento» también se cierra a los 7770 ms', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.stubGlobal('matchMedia', (consulta: string) => ({
+      matches: consulta.includes('reduce'),
+      media: consulta,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    montar(() => 0)
+    ir('ir al mapa')
+    expect(capa()).toHaveAttribute('data-movimiento', 'reducido')
+    avanzar(EASTER_EGG_DURACION_MS - 1)
+    expect(capa()).toBeInTheDocument()
+    avanzar(1)
+    expect(capa()).not.toBeInTheDocument()
+  })
+
+  it('con el teclado: Escape lo cierra antes y el temporizador se limpia', () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    avanzar(1000)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(capa()).not.toBeInTheDocument()
+    expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('otras teclas no lo cierran', () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    fireEvent.keyDown(window, { key: 'Enter' })
+    fireEvent.keyDown(window, { key: 'a' })
+    expect(capa()).toBeInTheDocument()
+  })
+
+  it('si la persona navega a otra página, se cierra y el temporizador se limpia', () => {
+    const azar = vi.fn(() => 0)
+    montar(azar)
+    ir('ir al mapa')
+    azar.mockClear()
+    ir('ir a especies')
+    expect(capa()).not.toBeInTheDocument()
+    expect(vi.getTimerCount()).toBe(0)
+    // Esa navegación solo lo cerró: no hace otro sorteo
+    expect(azar).not.toHaveBeenCalled()
+  })
+
+  it('al desmontarse limpia el temporizador y no cierra nada después', () => {
+    const { unmount } = render(
+      <MemoryRouter>
+        <Navegador />
+        <EasterEgg
+          aleatorio={() => 0}
+          crearAudio={(url) => new AudioFalso(url) as unknown as HTMLAudioElement}
+        />
+      </MemoryRouter>,
+    )
+    ir('ir al mapa')
+    expect(vi.getTimerCount()).toBe(1)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('tras cerrarse, un nuevo cambio de página con suerte vuelve a mostrarlo otros 7770 ms', () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    avanzar(EASTER_EGG_DURACION_MS)
+    expect(capa()).not.toBeInTheDocument()
+    ir('ir a especies')
+    expect(capa()).toBeInTheDocument()
+    avanzar(EASTER_EGG_DURACION_MS - 1)
+    expect(capa()).toBeInTheDocument()
+    avanzar(1)
+    expect(capa()).not.toBeInTheDocument()
+  })
+
+  it('sin suerte nunca arranca un temporizador', () => {
+    montar(() => 0.5)
+    ir('ir al mapa')
+    expect(vi.getTimerCount()).toBe(0)
   })
 })
