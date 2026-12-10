@@ -201,9 +201,8 @@
   --franja-contraste-boton-texto: var(--blanco);
 
   /* Mapa compacto de Inicio, sobre la franja de contraste.
-     Etiqueta blanca sobre el relleno (celeste hondo) 6.3:1, en los dos temas. */
-  --mapa-inicio-relleno: var(--celeste-hondo);
-  --mapa-inicio-borde: var(--upeu-azul);
+     El relleno de cada sector sale de sectores.tokens.css (--sector-solido-N); borde claro entre ellos. */
+  --mapa-inicio-borde: var(--blanco);
   --mapa-inicio-etiqueta: var(--blanco);
 
   /* Franja de cifras. Oscuro: blanco sobre la tarjeta 10.67:1, tenue 7.57:1. Separador decorativo. */
@@ -238,8 +237,6 @@
   --franja-contraste-tenue: var(--texto-tenue);
   --franja-contraste-boton-fondo: var(--blanco);
   --franja-contraste-boton-texto: var(--upeu-azul);
-
-  --mapa-inicio-borde: var(--blanco);
 
   --franja-cifras-fondo: var(--superficie-clara);
   --cifras-separador: var(--celeste-hondo);

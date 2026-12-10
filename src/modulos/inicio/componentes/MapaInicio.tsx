@@ -9,9 +9,15 @@ import {
   MAPA_INICIO_SUBIDA_POR_LINEA_EM,
   PARAMETROS_URL,
   RUTAS,
+  SECTOR_VARIABLE_SOLIDO,
   TEXTOS_MAPA,
 } from '@/config/constantes'
-import { lineasDeConteoSector, nombreAccesibleSector, proyectarSectores } from '@/modulos/mapa'
+import {
+  lineasDeConteoSector,
+  nombreAccesibleSector,
+  proyectarSectores,
+  variableSolidaDeSector,
+} from '@/modulos/mapa'
 
 interface PropsMapaInicio {
   sectores: readonly SectorFeature[]
@@ -55,7 +61,12 @@ export function MapaInicio({ sectores, filasConteos = null }: PropsMapaInicio) {
             to={enlaceDelSector(proyectado.id)}
             onClick={conTransicion}
             aria-label={nombreAccesibleSector(properties, conteoDe(proyectado.id))}
-            style={{ '--indice': indice } as CSSProperties}
+            style={
+              {
+                '--indice': indice,
+                [SECTOR_VARIABLE_SOLIDO]: variableSolidaDeSector(proyectado.id),
+              } as CSSProperties
+            }
           >
             <path className="inicio-sector__forma" d={proyectado.trazado} />
           </Link>
@@ -69,6 +80,9 @@ export function MapaInicio({ sectores, filasConteos = null }: PropsMapaInicio) {
             <text
               key={proyectado.id}
               className="inicio-sector__texto"
+              style={
+                { [SECTOR_VARIABLE_SOLIDO]: variableSolidaDeSector(proyectado.id) } as CSSProperties
+              }
               x={proyectado.etiqueta.x}
               y={proyectado.etiqueta.y}
             >

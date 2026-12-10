@@ -180,6 +180,9 @@ export const MAPA_GLIFOS_POR_SECTOR = 3
 // El sector toma el color de su id (módulo la cantidad), así un sector nuevo no mueve a los demás.
 export const SECTOR_COLORES_CANTIDAD = 8
 export const SECTOR_PREFIJO_TOKEN_COLOR = '--sector-color-'
+export const SECTOR_PREFIJO_TOKEN_SOLIDO = '--sector-solido-'
+// Variable CSS con la que cada sector del mapa de Inicio recibe su relleno
+export const SECTOR_VARIABLE_SOLIDO = '--sector-solido'
 export const SECTOR_VARIABLE_COLOR = '--color-sector'
 
 export const TEXTOS_MAPA = {

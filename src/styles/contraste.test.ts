@@ -23,7 +23,6 @@ const PARES_COMUNES: [string, string, number][] = [
   ['--franja-contraste-tenue', '--franja-contraste-fondo', 4.5],
   ['--franja-contraste-boton-texto', '--franja-contraste-boton-fondo', 4.5],
   ['--mapa-etiqueta-resaltada', '--mapa-relleno-resaltado', 4.5],
-  ['--mapa-inicio-etiqueta', '--mapa-inicio-relleno', 4.5],
   ['--estado-bueno-texto', '--estado-bueno-fondo', 4.5],
   ['--estado-regular-texto', '--estado-regular-fondo', 4.5],
   ['--estado-malo-texto', '--estado-malo-fondo', 4.5],
