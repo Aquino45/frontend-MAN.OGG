@@ -1,7 +1,7 @@
-// El árbol pixelado centrado sobre el fondo oscuro, sin ocupar toda la pantalla. Sin texto, sin botones y sin conversación: se cierra
+// El árbol pixelado centrado sobre el fondo oscuro, sin ocupar toda la pantalla. Con el versículo en texto, sin botones y sin conversación: se cierra
 // solo (lo hace `EasterEgg`) o con Escape. Con «reducir movimiento» queda en su primer cuadro.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { EASTER_EGG } from '@/config/easteregg'
+import { EASTER_EGG, EASTER_EGG_VERSICULO } from '@/config/easteregg'
 import { usePideMenosMovimiento } from '@/compartido/usePideMenosMovimiento'
 import arbolPixelado from '@/assets/arbol-pixelado.gif'
 
@@ -53,6 +53,17 @@ export function PantallaArbolPixelado() {
     >
       {quieto && <canvas ref={refLienzo} className="easteregg__imagen" hidden={!dibujado} />}
       {(!quieto || !dibujado) && <img className="easteregg__imagen" src={arbolPixelado} alt="" />}
+      <div
+        className="easteregg__versiculo"
+        role="status"
+        aria-live="polite"
+        lang={EASTER_EGG_VERSICULO.idioma}
+      >
+        <p className="easteregg__versiculo-texto">{EASTER_EGG_VERSICULO.texto}</p>
+        <p className="easteregg__versiculo-cita">
+          — {EASTER_EGG_VERSICULO.cita} ({EASTER_EGG_VERSICULO.version})
+        </p>
+      </div>
     </div>
   )
 }

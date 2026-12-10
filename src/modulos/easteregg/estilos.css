@@ -5,6 +5,9 @@
   z-index: calc(var(--capa-desbloqueo) + 1);
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-3);
   overflow: hidden;
   background: var(--tronco-noche);
 }
@@ -22,4 +25,24 @@
   object-fit: contain;
   /* Los píxeles se ven como píxeles al ampliar */
   image-rendering: pixelated;
+}
+
+/* El versículo: centrado bajo el árbol, claro sobre el fondo oscuro (contraste AA en los dos temas) */
+.easteregg__versiculo {
+  max-inline-size: min(var(--medida-cuerpo), 100%);
+  color: var(--texto-lectura);
+  font-size: var(--texto-cuerpo);
+  line-height: var(--interlinea-cuerpo);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.easteregg__versiculo-texto,
+.easteregg__versiculo-cita {
+  margin: 0;
+}
+
+.easteregg__versiculo-cita {
+  margin-block-start: var(--espacio-2);
+  font-weight: 700;
 }
