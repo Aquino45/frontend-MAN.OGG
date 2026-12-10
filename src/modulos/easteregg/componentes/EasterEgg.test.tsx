@@ -7,6 +7,7 @@ import {
   EASTER_EGG_VERSICULO,
   PROBABILIDAD_EASTER_EGG,
 } from '@/config/easteregg'
+import { FUNDIDO_REDUCIDO_MS, ROTURA_TOTAL_MS } from '@/config/transicionEasterEgg'
 import { EasterEgg } from './EasterEgg'
 
 function Navegador() {
@@ -30,7 +31,7 @@ function montar(aleatorio: () => number, inicial = '/') {
 }
 
 const ir = (nombre: string) => fireEvent.click(screen.getByRole('button', { name: nombre }))
-const capa = () => screen.queryByRole('dialog')
+const capa = () => document.querySelector<HTMLElement>('.easteregg')
 
 describe('EasterEgg', () => {
   beforeEach(() => {})
@@ -135,14 +136,18 @@ describe('EasterEgg: duración fija', () => {
     expect(PROBABILIDAD_EASTER_EGG).toBe(0.0005)
   })
 
-  it('sigue visible a los 9999 ms y desaparece a los 10000 ms, sin depender del GIF', () => {
+  it('sigue entero a los 9999 ms; a los 10000 ms empieza a romperse y al terminar la transición ya no está', () => {
     montar(() => 0)
     ir('ir al mapa')
     expect(capa()).toBeInTheDocument()
     avanzar(9999)
-    expect(capa()).toBeInTheDocument()
+    expect(capa()).not.toHaveClass('easteregg--saliendo')
     // Que el GIF termine o se repita no lo cierra ni lo alarga
     fireEvent.load(capa()!.querySelector('img') as HTMLImageElement)
+    expect(capa()).not.toHaveClass('easteregg--saliendo')
+    avanzar(1)
+    expect(capa()).toHaveClass('easteregg--saliendo')
+    avanzar(ROTURA_TOTAL_MS - 1)
     expect(capa()).toBeInTheDocument()
     avanzar(1)
     expect(capa()).not.toBeInTheDocument()
@@ -152,10 +157,12 @@ describe('EasterEgg: duración fija', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
+    avanzar(ROTURA_TOTAL_MS)
+    expect(capa()).not.toBeInTheDocument()
     expect(sinPendientes()).toBe(0)
   })
 
-  it('con «reducir movimiento» también se cierra a los 10000 ms', () => {
+  it('con «reducir movimiento» se cierra con un fundido corto: a los 10000 ms + 200 ms', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     vi.stubGlobal('matchMedia', (consulta: string) => ({
       matches: consulta.includes('reduce'),
@@ -166,17 +173,21 @@ describe('EasterEgg: duración fija', () => {
     montar(() => 0)
     ir('ir al mapa')
     expect(capa()).toHaveAttribute('data-movimiento', 'reducido')
-    avanzar(EASTER_EGG_DURACION_MS - 1)
+    avanzar(EASTER_EGG_DURACION_MS)
+    expect(capa()).toHaveClass('easteregg--fundido')
+    avanzar(FUNDIDO_REDUCIDO_MS - 1)
     expect(capa()).toBeInTheDocument()
     avanzar(1)
     expect(capa()).not.toBeInTheDocument()
   })
 
-  it('con el teclado: Escape lo cierra antes y el temporizador se limpia', () => {
+  it('con el teclado: Escape lo cierra antes (con la transición) y los temporizadores se limpian', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(1000)
     fireEvent.keyDown(window, { key: 'Escape' })
+    expect(capa()).toHaveClass('easteregg--saliendo')
+    avanzar(ROTURA_TOTAL_MS)
     expect(capa()).not.toBeInTheDocument()
     expect(sinPendientes()).toBe(0)
   })
@@ -217,12 +228,14 @@ describe('EasterEgg: duración fija', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
+    avanzar(ROTURA_TOTAL_MS)
     expect(capa()).not.toBeInTheDocument()
     ir('ir a especies')
     expect(capa()).toBeInTheDocument()
     avanzar(EASTER_EGG_DURACION_MS - 1)
-    expect(capa()).toBeInTheDocument()
+    expect(capa()).not.toHaveClass('easteregg--saliendo')
     avanzar(1)
+    avanzar(ROTURA_TOTAL_MS)
     expect(capa()).not.toBeInTheDocument()
   })
 
@@ -271,14 +284,16 @@ describe('EasterEgg: versículo', () => {
     expect(region).toHaveTextContent(EASTER_EGG_VERSICULO.cita)
   })
 
-  it('el versículo está presente mientras dura (9999 ms) y se va con la capa (10000 ms)', () => {
+  it('el versículo está presente mientras dura (9999 ms) y se va con la capa al terminar la transición', () => {
     vi.useFakeTimers()
     montar(() => 0)
     ir('ir al mapa')
     expect(screen.getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
     act(() => void vi.advanceTimersByTime(9999))
     expect(screen.getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
+    // A los 10000 ms empieza la transición: el versículo se va con los fragmentos
     act(() => void vi.advanceTimersByTime(1))
+    act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
     expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
@@ -296,10 +311,12 @@ describe('EasterEgg: versículo', () => {
     expect(await screen.findByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
   })
 
-  it('Escape quita la capa y el versículo', () => {
+  it('Escape quita la capa y el versículo al terminar la transición', () => {
+    vi.useFakeTimers()
     montar(() => 0)
     ir('ir al mapa')
     fireEvent.keyDown(window, { key: 'Escape' })
+    act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
     expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
   })
 })
@@ -356,7 +373,7 @@ describe('EasterEgg: hojas que caen', () => {
     expect(within(dialogo).getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
   })
 
-  it('las hojas se van con la capa a los 10000 ms', () => {
+  it('las hojas se van con la capa al terminar la transición', () => {
     vi.useFakeTimers()
     montar(() => 0)
     ir('ir al mapa')
@@ -364,6 +381,7 @@ describe('EasterEgg: hojas que caen', () => {
     act(() => void vi.advanceTimersByTime(9999))
     expect(document.querySelectorAll('.easteregg__hoja').length).toBeGreaterThan(0)
     act(() => void vi.advanceTimersByTime(1))
+    act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
     expect(document.querySelectorAll('.easteregg__hoja')).toHaveLength(0)
     vi.useRealTimers()
   })

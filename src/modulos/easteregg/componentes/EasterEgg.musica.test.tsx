@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EASTER_EGG_DURACION_MS } from '@/config/easteregg'
+import { MUSICA_FADE_MS, ROTURA_TOTAL_MS } from '@/config/transicionEasterEgg'
 import {
   MUSICA_EASTER_EGG,
   MUSICA_ESPERA_AUTOPLAY_MS,
@@ -67,7 +68,7 @@ function montar(aleatorio: () => number = () => 0) {
   )
 }
 const ir = (nombre: string) => fireEvent.click(screen.getByRole('button', { name: nombre }))
-const capa = () => screen.queryByRole('dialog')
+const capa = () => document.querySelector<HTMLElement>('.easteregg')
 const reducirMovimiento = () => {
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
   vi.stubGlobal('matchMedia', (consulta: string) => ({
@@ -227,9 +228,14 @@ describe('EasterEgg: música de YouTube', () => {
       return { jugador, vista }
     }
 
-    it('a los 10000 ms (a los 9999 sigue sonando)', async () => {
+    it('a los 10000 ms empieza el fade y se destruye al terminar la transición (a los 9999 sigue sonando)', async () => {
       const { jugador } = await conMusica()
       act(() => void vi.advanceTimersByTime(EASTER_EGG_DURACION_MS - 1))
+      expect(jugador.destroy).not.toHaveBeenCalled()
+      expect(jugador.setVolume).toHaveBeenCalledTimes(1)
+      act(() => void vi.advanceTimersByTime(1))
+      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS - 1))
+      expect(capa()).toBeInTheDocument()
       expect(jugador.destroy).not.toHaveBeenCalled()
       act(() => void vi.advanceTimersByTime(1))
       expect(capa()).not.toBeInTheDocument()
@@ -237,9 +243,18 @@ describe('EasterEgg: música de YouTube', () => {
       expect(jugador.destroy).toHaveBeenCalledTimes(1)
     })
 
-    it('con Escape', async () => {
+    it('con Escape: baja el volumen hasta 0 en el fade y destruye al terminar la transición', async () => {
       const { jugador } = await conMusica()
+      jugador.setVolume.mockClear()
       fireEvent.keyDown(window, { key: 'Escape' })
+      act(() => void vi.advanceTimersByTime(MUSICA_FADE_MS))
+      const volumenes = jugador.setVolume.mock.calls.map(([volumen]) => volumen as number)
+      expect(volumenes.length).toBeGreaterThanOrEqual(3)
+      expect(volumenes[0]).toBeLessThan(40)
+      expect(volumenes.at(-1)).toBe(0)
+      expect([...volumenes].sort((a, b) => b - a)).toEqual(volumenes)
+      expect(jugador.destroy).not.toHaveBeenCalled()
+      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS - MUSICA_FADE_MS))
       expect(jugador.stopVideo).toHaveBeenCalledTimes(1)
       expect(jugador.destroy).toHaveBeenCalledTimes(1)
     })
@@ -265,11 +280,13 @@ describe('EasterEgg: música de YouTube', () => {
       await apiLista()
       JugadorFalso.creados[0].emitir('onReady')
       fireEvent.keyDown(window, { key: 'Escape' })
-      act(() => void vi.advanceTimersByTime(1))
+      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS + 1))
+      expect(capa()).not.toBeInTheDocument()
       expect(vi.getTimerCount()).toBe(0)
     })
 
     it('si se cierra antes de que cargue la API, no se crea ningún reproductor después', async () => {
+      vi.useFakeTimers()
       montar()
       ir('ir al mapa')
       fireEvent.keyDown(window, { key: 'Escape' })
@@ -333,12 +350,14 @@ describe('EasterEgg: música de YouTube', () => {
     })
 
     it('después del fallo, Escape sigue cerrando el easter egg', async () => {
+      vi.useFakeTimers()
       montar()
       ir('ir al mapa')
       await act(async () => {
         document.querySelector(SCRIPT)?.dispatchEvent(new Event('error'))
       })
       fireEvent.keyDown(window, { key: 'Escape' })
+      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
       expect(capa()).not.toBeInTheDocument()
     })
   })
