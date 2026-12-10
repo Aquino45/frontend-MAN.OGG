@@ -24,6 +24,7 @@ Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 
 ## Dónde estamos
+- **Salida del easter egg (FE-053):** al terminar (10 s o Escape) la capa se rompe como una ventana: 14 fragmentos poligonales con `clip-path`, grietas en SVG, caída de 700 ms con retardos de 0 a 150 ms (solo `transform` y `opacity`), impacto en el centro o donde está el cursor; con «reducir movimiento», fundido de 200 ms; la música baja su volumen en 500 ms. Con la entrada por teclado activa, la regla global de `base.estilos.css` anula toda animación, así que con Escape el corte es instantáneo (la capa se elimina igual a los 970 ms).
 - **Música del easter egg (FE-052):** el video de YouTube `k22qHUma93k` (youtube-nocookie, IFrame Player API cargada solo al aparecer el easter egg) reemplaza al mp3 local; botón «Reproducir música» si el navegador bloquea el audio, crédito con enlace, y se destruye al cerrarse. Créditos y privacidad en `docs/LICENCIAS.md`.
 - **Franja de Colaboradores (FE-048):** el título pasó de rótulo pequeño a h2 grande «Colaboradores»; el logo de cada tarjeta queda centrado y sin desbordar (medido en navegador a 360, 820 y 1366 px, en claro y oscuro).
 - **Equipo de Colaboradores (FE-047):** la docente es «M.Sc.»; Desarrollo lleva las etiquetas «Deb 1»/«Deb 2» (campo `etiqueta` de los datos); «Levantamiento de campo» muestra 5 grupos como tarjetas (`subgrupos` en `config/colaboradores.ts`).

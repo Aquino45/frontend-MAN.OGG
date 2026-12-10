@@ -197,3 +197,110 @@
 .easteregg__boton-musica:hover {
   background: var(--sombra-violeta);
 }
+
+/* ---------- Salida: la ventana que se rompe ---------- */
+/* Al romperse, la capa deja ver lo de abajo (los fragmentos llevan el fondo) y no captura clics. Lo real se oculta;
+   solo queda la música y la rotura, que es una copia decorativa. */
+.easteregg--saliendo {
+  background: transparent;
+  pointer-events: none;
+}
+
+.easteregg--saliendo > :not(.easteregg__rotura, .easteregg__musica-video) {
+  visibility: hidden;
+}
+
+.easteregg__rotura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Cada fragmento: su polígono, el fondo de la capa y la copia del contenido; cae con retardo propio */
+.easteregg__fragmento {
+  position: absolute;
+  inset: 0;
+  background: var(--tronco-noche);
+  clip-path: var(--fragmento-clip);
+  animation: easteregg-fragmento var(--rotura-duracion) ease-in-out var(--fragmento-retardo) both;
+}
+
+.easteregg__copia {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--espacio-4);
+  padding: var(--espacio-3);
+}
+
+@keyframes easteregg-fragmento {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(var(--fragmento-dx), var(--fragmento-dy)) rotate(var(--fragmento-giro));
+    opacity: 0;
+  }
+}
+
+/* Las grietas: líneas finas y claras que se ven un instante, antes de que caigan los fragmentos */
+.easteregg__grietas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  animation: easteregg-grietas var(--rotura-total) linear both;
+}
+
+.easteregg__grieta {
+  fill: none;
+  stroke: var(--texto-lectura);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+@keyframes easteregg-grietas {
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Con «reducir movimiento»: sin fragmentos, solo un fundido corto de opacidad */
+.easteregg--fundido {
+  pointer-events: none;
+  animation: easteregg-fundido var(--fundido-duracion) linear both;
+}
+
+@keyframes easteregg-fundido {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .easteregg__fragmento,
+  .easteregg__grietas {
+    animation: none;
+  }
+}
