@@ -79,14 +79,14 @@ describe('PanelSector: cabecera', () => {
     expect(screen.queryByText(TEXTOS_MAPA.limitesProvisionales)).not.toBeInTheDocument()
   })
 
-  it('el total del sector es la suma de las filas de /conteos de ese sector: vivos, muertos y en revisión', () => {
+  it('el total del sector = vivos + muertos de las filas de /conteos de ese sector, y en revisión aparte', () => {
     montar(LISTO)
     const lineas = within(cabecera()).getByRole('list', { name: TEXTOS_CONTEOS.grupo })
     expect(
       within(lineas)
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
-    ).toEqual(['11 vivos (de ellos 1 sin ubicar)', '13 muertos', '1 en revisión'])
+    ).toEqual(['24 árboles (13 muertos)', '1 en revisión'])
   })
 
   it('no usa el total que trae el sector: solo /conteos', () => {
@@ -101,7 +101,7 @@ describe('PanelSector: cabecera', () => {
       { estado: 'error' },
     ] as EstadoConteosDelCampus[]) {
       const { unmount } = montar(LISTO, {}, SECTOR_1, null, conteos)
-      expect(cabecera()).not.toHaveTextContent(/vivos/)
+      expect(cabecera()).not.toHaveTextContent(/árboles|muert/)
       unmount()
     }
   })
@@ -183,12 +183,10 @@ describe('PanelSector: lista de especies', () => {
       expect.stringContaining('Huarango'),
       expect.stringContaining('No identificado'),
     ])
-    expect(tarjetas[0]).toHaveTextContent('3 ejemplares')
-    expect(tarjetas[0]).toHaveTextContent('4 muertos')
+    expect(tarjetas[0]).toHaveTextContent('3 ejemplares (4 muertos)')
     expect(tarjetas[1]).toHaveTextContent('2 ejemplares')
     expect(tarjetas[1]).not.toHaveTextContent(/muert/)
-    expect(tarjetas[2]).toHaveTextContent('6 ejemplares')
-    expect(tarjetas[2]).toHaveTextContent('9 muertos')
+    expect(tarjetas[2]).toHaveTextContent('6 ejemplares (9 muertos)')
     expect(lista).not.toHaveTextContent(/T-[MH]\d|T-SN/)
     expect(lista).not.toHaveTextContent('Álamo')
   })

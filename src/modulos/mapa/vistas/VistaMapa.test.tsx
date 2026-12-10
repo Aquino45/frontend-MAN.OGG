@@ -38,13 +38,11 @@ describe('VistaMapa', () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: 'Sector 1, 118 árboles' }))
     const franja = screen.getByRole('region', { name: 'Sector 1' })
-    expect(franja).toHaveTextContent('4 vivos (de ellos 1 sin ubicar)')
+    expect(franja).toHaveTextContent('8 árboles (4 muertos)')
 
     fireEvent.click(screen.getAllByRole('button', { name: /^Sector 2,/ })[0])
     // Un sector sin árboles: sus conteos en cero (de /conteos) y la lista vacía
-    expect(screen.getByRole('region', { name: 'Sector 2' })).toHaveTextContent(
-      '0 vivos (de ellos 0 sin ubicar)',
-    )
+    expect(screen.getByRole('region', { name: 'Sector 2' })).toHaveTextContent('0 árboles')
     expect(await screen.findByText(TEXTOS_MAPA.sinArboles)).toBeInTheDocument()
   })
 

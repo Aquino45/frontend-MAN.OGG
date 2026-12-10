@@ -5,20 +5,30 @@ import { LineasDeConteo } from './LineasDeConteo'
 
 const CONTEO = { vivos: 57, vivosPublicados: 1, sinUbicar: 56, muertos: 45, enRevision: 2 }
 
+const lineas = () =>
+  within(screen.getByRole('list', { name: TEXTOS_CONTEOS.grupo }))
+    .getAllByRole('listitem')
+    .map((i) => i.textContent)
+
 describe('LineasDeConteo', () => {
-  it('es una lista con vivos, muertos y en revisión, en ese orden', () => {
+  it('una sola línea «N árboles (N muertos)» con el total = vivos + muertos, y «N en revisión» aparte', () => {
     render(<LineasDeConteo conteo={CONTEO} />)
-    const lista = screen.getByRole('list', { name: TEXTOS_CONTEOS.grupo })
-    expect(
-      within(lista)
-        .getAllByRole('listitem')
-        .map((i) => i.textContent),
-    ).toEqual(['57 vivos (de ellos 56 sin ubicar)', '45 muertos', '2 en revisión'])
+    expect(lineas()).toEqual(['102 árboles (45 muertos)', '2 en revisión'])
   })
 
-  it('sin árboles en revisión esa línea no sale, pero «0 muertos» sí', () => {
+  it('sin muertos: «N árboles» sin paréntesis; sin en revisión esa línea no sale', () => {
     render(<LineasDeConteo conteo={{ ...CONTEO, enRevision: 0, muertos: 0 }} />)
-    expect(screen.queryByText(/en revisión/)).toBeNull()
-    expect(screen.getByText('0 muertos')).toBeInTheDocument()
+    expect(lineas()).toEqual(['57 árboles'])
+    expect(screen.queryByText(/en revisión|muert/)).toBeNull()
+  })
+
+  it('singular: «1 árbol (1 muerto)»', () => {
+    render(<LineasDeConteo conteo={{ ...CONTEO, vivos: 0, muertos: 1, enRevision: 0 }} />)
+    expect(lineas()).toEqual(['1 árbol (1 muerto)'])
+  })
+
+  it('nunca muestra «sin ubicar» ni «vivos», aunque el conteo traiga el dato', () => {
+    const { container } = render(<LineasDeConteo conteo={CONTEO} />)
+    expect(container).not.toHaveTextContent(/ubicar|vivo/i)
   })
 })

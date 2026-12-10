@@ -46,8 +46,8 @@ const FILAS = [
 describe('calcularCifrasCenso', () => {
   const cifras = calcularCifrasCenso(SECTORES, ARBOLES, FILAS)
 
-  it('el total de árboles es la suma de los vivos de /conteos, con sus sin ubicar, muertos y en revisión', () => {
-    expect(cifras.totalArboles).toBe(7)
+  it('el total de árboles es vivos + muertos de /conteos (7 + 10); el conteo trae todo', () => {
+    expect(cifras.totalArboles).toBe(17)
     expect(cifras.conteo).toEqual({
       vivos: 7,
       vivosPublicados: 6,

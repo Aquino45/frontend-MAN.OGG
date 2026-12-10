@@ -66,12 +66,12 @@ describe('VistaCifras: contenido general y por especie', () => {
     ver()
     const resumen = await esperarCifras()
     const valor = (nombre: string) => within(resumen).getByRole('group', { name: nombre })
-    expect(valor(T.resumen.arboles)).toHaveTextContent('7')
+    expect(valor(T.resumen.arboles)).toHaveTextContent('17')
     expect(valor(T.resumen.especies)).toHaveTextContent('3')
     expect(valor(T.resumen.sectores)).toHaveTextContent(String(sectoresMock.features.length))
   })
 
-  it('junto al total: «N vivos (de ellos N sin ubicar)», «N muertos» y «N en revisión» de /conteos', async () => {
+  it('junto al total: «N árboles (N muertos)» y «N en revisión» de /conteos', async () => {
     ver()
     const resumen = await esperarCifras()
     const lineas = within(resumen).getByRole('list', { name: TEXTOS_CONTEOS.grupo })
@@ -79,7 +79,7 @@ describe('VistaCifras: contenido general y por especie', () => {
       within(lineas)
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
-    ).toEqual(['7 vivos (de ellos 1 sin ubicar)', '10 muertos', '1 en revisión'])
+    ).toEqual(['17 árboles (10 muertos)', '1 en revisión'])
   })
 
   it('sin árboles en revisión esa línea no sale', async () => {
@@ -89,7 +89,8 @@ describe('VistaCifras: contenido general y por especie', () => {
     ver()
     const resumen = await esperarCifras()
     expect(resumen).not.toHaveTextContent(/en revisión/)
-    expect(resumen).toHaveTextContent('10 muertos')
+    expect(resumen).toHaveTextContent('17 árboles (10 muertos)')
+    expect(resumen).not.toHaveTextContent(/sin ubicar/i)
   })
 
   it('árboles y especies por sector, con una fila por sector de la API', async () => {
@@ -115,13 +116,12 @@ describe('VistaCifras: contenido general y por especie', () => {
     expect(region).toHaveTextContent(T.especie.ejemplares.sinEspecieUno)
   })
 
-  it('ejemplares por especie: vivos, sin ubicar, muertos y en revisión de /conteos en la tabla', async () => {
+  it('ejemplares por especie: vivos, muertos y en revisión de /conteos en la tabla, sin «sin ubicar»', async () => {
     ver()
     await esperarCifras()
     const tabla = within(bloque(T.especie.ejemplares.titulo)).getByRole('table')
     for (const columna of [
       T.especie.ejemplares.valor,
-      T.especie.ejemplares.sinUbicar,
       T.especie.ejemplares.muertos,
       T.especie.ejemplares.enRevision,
     ]) {
@@ -131,7 +131,8 @@ describe('VistaCifras: contenido general y por especie', () => {
     const celdas = within(molle)
       .getAllByRole('cell')
       .map((celda) => celda.textContent)
-    expect(celdas).toEqual(['3', '1', '2', '1'])
+    expect(celdas).toEqual(['3', '2', '1'])
+    expect(tabla).not.toHaveTextContent(/sin ubicar/i)
     const noIdentificado = within(tabla).getByRole('row', { name: /No identificado/ })
     expect(noIdentificado).toHaveTextContent('5')
   })
@@ -190,6 +191,6 @@ describe('VistaCifras: contenido general y por especie', () => {
   it('las URLs viejas con filtros se ignoran sin error y dan las mismas cifras', async () => {
     ver('/cifras?sector=1&especie=schinus%20molle&metrica=co2')
     const resumen = await esperarCifras()
-    expect(within(resumen).getByRole('group', { name: T.resumen.arboles })).toHaveTextContent('7')
+    expect(within(resumen).getByRole('group', { name: T.resumen.arboles })).toHaveTextContent('17')
   })
 })

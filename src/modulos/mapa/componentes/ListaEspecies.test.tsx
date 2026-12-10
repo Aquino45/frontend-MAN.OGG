@@ -37,10 +37,8 @@ describe('ListaEspecies', () => {
       expect.stringContaining('Huarango'),
       expect.stringContaining('No identificado'),
     ])
-    expect(tarjetas[1]).toHaveTextContent('3 ejemplares')
-    expect(tarjetas[1]).toHaveTextContent('2 muertos')
-    expect(tarjetas[3]).toHaveTextContent('0 ejemplares')
-    expect(tarjetas[3]).toHaveTextContent('7 muertos')
+    expect(tarjetas[1]).toHaveTextContent('3 ejemplares (2 muertos)')
+    expect(tarjetas[3]).toHaveTextContent('0 ejemplares (7 muertos)')
   })
 
   it('solo las especies con árbol publicado son botones; las demás son tarjetas sin botón', () => {

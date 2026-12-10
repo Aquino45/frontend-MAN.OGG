@@ -34,11 +34,11 @@ describe('VistaExplorar: conteos del endpoint', () => {
     expect(obtenerArbolesFalso).not.toHaveBeenCalled()
   })
 
-  it('«N muertos» va aparte y solo en las tarjetas que tienen', async () => {
+  it('«N ejemplares (N muertos)» en una sola línea y sin paréntesis en las tarjetas sin muertos', async () => {
     ver()
     await esperarLista()
     expect(filas()[1]).toHaveTextContent('1 ejemplar')
-    expect(filas()[1]).toHaveTextContent('4 muertos')
+    expect(filas()[1]).toHaveTextContent('(4 muertos)')
     expect(filas()[0]).not.toHaveTextContent(/muert/)
   })
 
@@ -58,8 +58,7 @@ describe('VistaExplorar: conteos del endpoint', () => {
       'Huarango',
       'Álamo',
     ])
-    expect(filas()[2]).toHaveTextContent('9 ejemplares')
-    expect(filas()[2]).toHaveTextContent('134 muertos')
+    expect(filas()[2]).toHaveTextContent('9 ejemplares (134 muertos)')
   })
 
   it('una especie con solo muertos tiene su tarjeta (no es un botón ni un enlace)', async () => {
@@ -69,8 +68,7 @@ describe('VistaExplorar: conteos del endpoint', () => {
     ver()
     await esperarLista()
     expect(nombresVisibles()).toEqual(['No identificado'])
-    expect(filas()[0]).toHaveTextContent('0 ejemplares')
-    expect(filas()[0]).toHaveTextContent('134 muertos')
+    expect(filas()[0]).toHaveTextContent('0 ejemplares (134 muertos)')
     expect(within(filas()[0]).queryByRole('button')).toBeNull()
     expect(within(filas()[0]).queryByRole('link')).toBeNull()
   })

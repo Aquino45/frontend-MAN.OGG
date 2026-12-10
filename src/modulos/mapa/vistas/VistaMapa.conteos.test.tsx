@@ -44,8 +44,7 @@ describe('VistaMapa: conteos de /conteos', () => {
         .map((linea) => linea.textContent),
     ).toEqual(['4 vivos (de ellos 1 sin ubicar)', '4 muertos', '1 en revisión'])
     const huarango = within(lista).getByText('Huarango').closest('li') as HTMLElement
-    expect(huarango).toHaveTextContent('2 ejemplares')
-    expect(huarango).toHaveTextContent('3 muertos')
+    expect(huarango).toHaveTextContent('2 ejemplares (3 muertos)')
   })
 
   it('un sector con solo especies sin árbol publicado las lista sin botón, con «No identificado» al final', async () => {
@@ -58,7 +57,7 @@ describe('VistaMapa: conteos de /conteos', () => {
       expect.stringContaining('No identificado'),
     ])
     expect(within(lista).queryAllByRole('button')).toHaveLength(0)
-    expect(tarjetas[1]).toHaveTextContent('4 muertos')
+    expect(tarjetas[1]).toHaveTextContent('0 ejemplares (4 muertos)')
   })
 
   it('si /conteos falla, el mapa sigue en pie: el panel dice el error y «Reintentar» solo pide los conteos', async () => {

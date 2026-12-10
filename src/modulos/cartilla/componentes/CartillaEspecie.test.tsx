@@ -59,17 +59,17 @@ describe('CartillaEspecie: encabezado', () => {
 })
 
 describe('CartillaEspecie: conteos de /conteos', () => {
-  it('las líneas de la especie: vivos (de ellos sin ubicar), muertos y en revisión', () => {
+  it('las líneas de la especie: «N árboles (N muertos)» y «N en revisión»', () => {
     render(<CartillaEspecie especie={MOLLE} conteos={CON_CONTEO} />)
     const lineas = screen.getByRole('list', { name: TEXTOS_CONTEOS.grupo })
     expect(
       within(lineas)
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
-    ).toEqual(['57 vivos (de ellos 56 sin ubicar)', '45 muertos', '2 en revisión'])
+    ).toEqual(['102 árboles (45 muertos)', '2 en revisión'])
   })
 
-  it('sin árboles en revisión esa línea no sale; «0 muertos» sí', () => {
+  it('sin muertos ni árboles en revisión: solo «N árboles», sin paréntesis', () => {
     render(
       <CartillaEspecie
         especie={MOLLE}
@@ -77,7 +77,8 @@ describe('CartillaEspecie: conteos de /conteos', () => {
       />,
     )
     expect(screen.queryByText(/en revisión/)).toBeNull()
-    expect(screen.getByText('0 muertos')).toBeInTheDocument()
+    expect(screen.getByText('57 árboles')).toBeInTheDocument()
+    expect(screen.queryByText(/muert|ubicar/)).toBeNull()
   })
 
   it('mientras cargan los conteos no hay números de ejemplares ni líneas', () => {

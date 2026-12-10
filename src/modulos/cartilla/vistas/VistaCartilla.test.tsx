@@ -27,7 +27,7 @@ describe('VistaCartilla (por especie)', () => {
     expect(screen.getByText('Prosopis pallida')).toBeInTheDocument()
   })
 
-  it('los conteos de la especie salen de /conteos (el mock): vivos, sin ubicar y muertos', async () => {
+  it('los conteos de la especie salen de /conteos (el mock): «N árboles (N muertos)»', async () => {
     render(<VistaCartilla codigo="S01-A012" onVolver={() => {}} />)
     await screen.findByRole('heading', { name: 'Huarango' })
     const lineas = await screen.findByRole('list', { name: TEXTOS_CONTEOS.grupo })
@@ -35,7 +35,7 @@ describe('VistaCartilla (por especie)', () => {
       within(lineas)
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
-    ).toEqual(['2 vivos (de ellos 1 sin ubicar)', '3 muertos'])
+    ).toEqual(['5 árboles (3 muertos)'])
     expect(screen.getByText(/^2 ejemplares/)).toBeInTheDocument()
   })
 

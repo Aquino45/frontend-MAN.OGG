@@ -87,13 +87,17 @@ describe('TarjetaEspecie', () => {
     expect(boton).toHaveAttribute('data-especie', 'schinus molle')
   })
 
-  it('«N ejemplares» son los vivos y los muertos van aparte, solo si hay', () => {
+  it('una sola línea «N ejemplares (N muertos)»: ejemplares = vivos, el paréntesis son los muertos', () => {
     const { boton, unmount } = ver({ ...MOLLE, cantidad: 57, muertos: 45 })
-    expect(within(boton).getByText('57 ejemplares')).toBeInTheDocument()
-    expect(within(boton).getByText('45 muertos')).toBeInTheDocument()
+    expect(within(boton).getByText('57 ejemplares (45 muertos)')).toBeInTheDocument()
     unmount()
-    ver({ ...MOLLE, cantidad: 3, muertos: 1 })
-    expect(screen.getByText('1 muerto')).toBeInTheDocument()
+    ver({ ...MOLLE, cantidad: 1, muertos: 1 })
+    expect(screen.getByText('1 ejemplar (1 muerto)')).toBeInTheDocument()
+  })
+
+  it('nunca dice «sin ubicar»', () => {
+    const { boton } = ver({ ...MOLLE, cantidad: 57, muertos: 45 })
+    expect(boton).not.toHaveTextContent(/ubicar/i)
   })
 
   it('sin muertos no dice nada de muertos', () => {

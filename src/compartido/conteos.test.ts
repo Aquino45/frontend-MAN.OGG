@@ -6,6 +6,7 @@ import {
   conteoDelCampus,
   especiesConConteo,
   sumarConteos,
+  totalDeArboles,
 } from './conteos'
 import { filaDeConteo, filasDePrueba } from './conteosDePrueba'
 
@@ -81,5 +82,24 @@ describe('especiesConConteo', () => {
   it('conteoDeEspecie da el del campus o null si no hay filas de esa especie', () => {
     expect(conteoDeEspecie(filasDePrueba(), 'prosopis pallida')?.vivos).toBe(2)
     expect(conteoDeEspecie(filasDePrueba(), 'no existe')).toBeNull()
+  })
+})
+
+describe('totalDeArboles', () => {
+  it('es vivos + muertos; los sin ubicar ya están dentro de los vivos y los en revisión no cuentan', () => {
+    const conteo = sumarConteos([
+      filaDeConteo(1, 'Molle', 'Schinus molle', {
+        vivosPublicados: 1,
+        sinUbicar: 56,
+        muertos: 45,
+        enRevision: 2,
+      }),
+    ])
+    expect(conteo.vivos).toBe(57)
+    expect(totalDeArboles(conteo)).toBe(102)
+  })
+
+  it('sin conteo es 0', () => {
+    expect(totalDeArboles(CONTEO_VACIO)).toBe(0)
   })
 })
