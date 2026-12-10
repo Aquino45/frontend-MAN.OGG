@@ -63,3 +63,4 @@ rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). De
 | 10/12/2026 | FE-055 | Nubert | ORQ-RISC | — |
 | 10/12/2026 | FE-056 | Clover | ORQ-RISC | — |
 | 10/12/2026 | FE-057 | Starwalker | ORQ-RISC | — |
+| 10/12/2026 | FE-058 | Gerson | ORQ-RISC | — |

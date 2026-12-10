@@ -186,7 +186,6 @@ describe('VistaCifras: contenido general y por especie', () => {
     expect(screen.queryByRole('link', { name: /S0\d-A\d+/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(document.querySelectorAll('svg circle, svg rect')).toHaveLength(0)
   })
 
   it('las URLs viejas con filtros se ignoran sin error y dan las mismas cifras', async () => {
@@ -201,7 +200,7 @@ describe('VistaCifras: las sumas coinciden con el número grande', () => {
     ver()
     const resumen = await esperarCifras()
     const grupo = within(resumen).getByRole('group', { name: T.resumen.arboles })
-    const total = Number(grupo.querySelector('.cifras-resumen__valor')?.textContent)
+    const total = Number(grupo.querySelector('.cifras-resumen__valor .solo-lectores')?.textContent)
     const sumar = (tabla: HTMLElement) =>
       within(tabla)
         .getAllByRole('row')
