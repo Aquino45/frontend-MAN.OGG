@@ -260,3 +260,12 @@ describe('VistaColaboradores: equipo', () => {
     expect(container.querySelectorAll('.persona-tarjeta')).toHaveLength(1)
   })
 })
+
+describe('VistaColaboradores: texto introductorio', () => {
+  it('habla de «Esta página web», sin el nombre interno del proyecto', () => {
+    expect(TEXTOS_COLABORADORES.introduccion).toBe(
+      'Esta página web existe gracias a las instituciones que respaldan el proyecto y a las personas que lo hicieron posible: quienes lo asesoran, quienes desarrollan esta página y quienes recorrieron el campus para registrar y medir cada árbol.',
+    )
+    expect(JSON.stringify(TEXTOS_COLABORADORES)).not.toMatch(/man[._ -]?ogg/i)
+  })
+})
