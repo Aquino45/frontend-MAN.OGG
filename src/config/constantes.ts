@@ -542,7 +542,7 @@ export const ENLACES_NAVEGACION = [
 export const TEXTOS_COLABORADORES = {
   titulo: 'Colaboradores',
   introduccion:
-    'MAN.OGG existe gracias a las instituciones que respaldan el proyecto y a las personas que lo hicieron posible: quienes lo asesoran, quienes desarrollan esta página y quienes recorrieron el campus para registrar y medir cada árbol.',
+    'Esta página web existe gracias a las instituciones que respaldan el proyecto y a las personas que lo hicieron posible: quienes lo asesoran, quienes desarrollan esta página y quienes recorrieron el campus para registrar y medir cada árbol.',
   institucionales: 'Colaboradores institucionales',
   equipo: 'Equipo',
   provisional: 'Provisional',
