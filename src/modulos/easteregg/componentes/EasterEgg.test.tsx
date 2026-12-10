@@ -194,6 +194,11 @@ describe('EasterEgg: duración fija', () => {
   })
 
   const avanzar = (ms: number) => act(() => void vi.advanceTimersByTime(ms))
+  // React deja algún temporizador propio un instante: se deja pasar 1 ms y no debe quedar ninguno
+  const sinPendientes = () => {
+    avanzar(1)
+    return vi.getTimerCount()
+  }
 
   it('la duración es una constante con nombre: 7770 ms (7,77 s), y la probabilidad no cambió', () => {
     expect(EASTER_EGG_DURACION_MS).toBe(7770)
@@ -218,7 +223,7 @@ describe('EasterEgg: duración fija', () => {
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
     expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
-    expect(vi.getTimerCount()).toBe(0)
+    expect(sinPendientes()).toBe(0)
   })
 
   it('con «reducir movimiento» también se cierra a los 7770 ms', () => {
@@ -245,7 +250,7 @@ describe('EasterEgg: duración fija', () => {
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(capa()).not.toBeInTheDocument()
     expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
-    expect(vi.getTimerCount()).toBe(0)
+    expect(sinPendientes()).toBe(0)
   })
 
   it('otras teclas no lo cierran', () => {
@@ -263,7 +268,7 @@ describe('EasterEgg: duración fija', () => {
     azar.mockClear()
     ir('ir a especies')
     expect(capa()).not.toBeInTheDocument()
-    expect(vi.getTimerCount()).toBe(0)
+    expect(sinPendientes()).toBe(0)
     // Esa navegación solo lo cerró: no hace otro sorteo
     expect(azar).not.toHaveBeenCalled()
   })
@@ -279,9 +284,8 @@ describe('EasterEgg: duración fija', () => {
       </MemoryRouter>,
     )
     ir('ir al mapa')
-    expect(vi.getTimerCount()).toBe(1)
     unmount()
-    expect(vi.getTimerCount()).toBe(0)
+    expect(sinPendientes()).toBe(0)
   })
 
   it('tras cerrarse, un nuevo cambio de página con suerte vuelve a mostrarlo otros 7770 ms', () => {
@@ -300,6 +304,6 @@ describe('EasterEgg: duración fija', () => {
   it('sin suerte nunca arranca un temporizador', () => {
     montar(() => 0.5)
     ir('ir al mapa')
-    expect(vi.getTimerCount()).toBe(0)
+    expect(sinPendientes()).toBe(0)
   })
 })

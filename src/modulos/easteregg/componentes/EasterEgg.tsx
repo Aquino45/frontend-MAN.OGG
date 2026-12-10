@@ -1,8 +1,9 @@
 // El easter egg del árbol pixelado: lo activa el cambio de página (con el azar inyectado) y, si sale,
-// muestra el árbol centrado con su música. Va dentro del router.
+// muestra el árbol centrado con su música durante EASTER_EGG_DURACION_MS y se cierra solo. Va dentro del router.
 import '../estilos.css'
-import { EASTER_EGG, PROBABILIDAD_EASTER_EGG } from '@/config/easteregg'
+import { EASTER_EGG, EASTER_EGG_DURACION_MS, PROBABILIDAD_EASTER_EGG } from '@/config/easteregg'
 import musica from '@/assets/el-hombre-olvidado.mp3'
+import { useCierreEasterEgg } from '../hooks/useCierreEasterEgg'
 import { useMusica } from '../hooks/useMusica'
 import { useSorteoAlCambiarDePagina } from '../hooks/useSorteoAlCambiarDePagina'
 import { PantallaArbolPixelado } from './PantallaArbolPixelado'
@@ -23,7 +24,8 @@ export function EasterEgg({
   probabilidad = PROBABILIDAD_EASTER_EGG,
   crearAudio = AUDIO_REAL,
 }: PropsEasterEgg) {
-  const salio = useSorteoAlCambiarDePagina(aleatorio, probabilidad)
+  const { salio, cerrar } = useSorteoAlCambiarDePagina(aleatorio, probabilidad)
+  useCierreEasterEgg(salio, EASTER_EGG_DURACION_MS, cerrar)
   useMusica(musica, EASTER_EGG.volumen, salio, crearAudio)
   return salio ? <PantallaArbolPixelado /> : null
 }

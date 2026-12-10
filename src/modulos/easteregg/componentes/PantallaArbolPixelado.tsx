@@ -1,5 +1,5 @@
-// El árbol pixelado centrado sobre el fondo oscuro, sin ocupar toda la pantalla. Sin texto, sin botones y sin conversación: se sale
-// recargando la página. Con «reducir movimiento» queda en su primer cuadro.
+// El árbol pixelado centrado sobre el fondo oscuro, sin ocupar toda la pantalla. Sin texto, sin botones y sin conversación: se cierra
+// solo (lo hace `EasterEgg`) o con Escape. Con «reducir movimiento» queda en su primer cuadro.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EASTER_EGG } from '@/config/easteregg'
 import { usePideMenosMovimiento } from '@/compartido/usePideMenosMovimiento'
