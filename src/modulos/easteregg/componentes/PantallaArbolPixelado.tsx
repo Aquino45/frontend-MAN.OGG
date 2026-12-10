@@ -8,6 +8,7 @@ import arbolPixelado from '@/assets/arbol-pixelado.gif'
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
 import { HojasCayendo } from './HojasCayendo'
+import { MusicaYoutube } from './MusicaYoutube'
 
 // Dibuja el primer cuadro del GIF en un lienzo; si no se puede, se usa la imagen tal cual
 function useCuadroQuieto(activo: boolean) {
@@ -69,6 +70,7 @@ export function PantallaArbolPixelado() {
           — {EASTER_EGG_VERSICULO.cita} ({EASTER_EGG_VERSICULO.version})
         </p>
       </div>
+      <MusicaYoutube manual={quieto} />
     </div>
   )
 }

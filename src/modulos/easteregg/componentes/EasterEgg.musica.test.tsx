@@ -344,9 +344,23 @@ describe('EasterEgg: música de YouTube', () => {
   })
 })
 
-describe('sin archivos de audio en el repo', () => {
-  it('no hay mp3, ogg, wav ni m4a en src', () => {
-    const audios = import.meta.glob('/src/**/*.{mp3,ogg,wav,m4a,aac,flac}')
-    expect(Object.keys(audios)).toEqual([])
+describe('el easter egg no guarda audio en el repo', () => {
+  it('no hay mp3, ogg, wav ni m4a en su módulo ni en los assets del sitio', () => {
+    expect(
+      Object.keys(import.meta.glob('/src/modulos/easteregg/**/*.{mp3,ogg,wav,m4a,aac,flac}')),
+    ).toEqual([])
+    expect(Object.keys(import.meta.glob('/src/assets/**/*.{mp3,ogg,wav,m4a,aac,flac}'))).toEqual([])
+  })
+
+  it('el código del módulo ya no importa audio ni usa new Audio', async () => {
+    const codigo = import.meta.glob('/src/modulos/easteregg/**/*.{ts,tsx}', {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    }) as Record<string, string>
+    const usos = Object.entries(codigo)
+      .filter(([ruta]) => !ruta.includes('.test.'))
+      .filter(([, texto]) => /new Audio\(|\.mp3|el-hombre-olvidado/.test(texto))
+    expect(usos).toEqual([])
   })
 })

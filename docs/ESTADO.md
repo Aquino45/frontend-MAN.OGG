@@ -24,6 +24,7 @@ Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 
 ## Dónde estamos
+- **Música del easter egg (FE-052):** el video de YouTube `k22qHUma93k` (youtube-nocookie, IFrame Player API cargada solo al aparecer el easter egg) reemplaza al mp3 local; botón «Reproducir música» si el navegador bloquea el audio, crédito con enlace, y se destruye al cerrarse. Créditos y privacidad en `docs/LICENCIAS.md`.
 - **Franja de Colaboradores (FE-048):** el título pasó de rótulo pequeño a h2 grande «Colaboradores»; el logo de cada tarjeta queda centrado y sin desbordar (medido en navegador a 360, 820 y 1366 px, en claro y oscuro).
 - **Equipo de Colaboradores (FE-047):** la docente es «M.Sc.»; Desarrollo lleva las etiquetas «Deb 1»/«Deb 2» (campo `etiqueta` de los datos); «Levantamiento de campo» muestra 5 grupos como tarjetas (`subgrupos` en `config/colaboradores.ts`).
 - **Colaboradores (FE-046):** vuelve la cuadrícula de niveles (la pirámide de FE-045 se revirtió); el nivel «Escuela» se llama «Escuela Profesional»; el equipo trae los nombres reales (asesoría, desarrollo y 19 de apoyo de campo) sin marcas «Provisional».
