@@ -1,7 +1,12 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EASTER_EGG, EASTER_EGG_DURACION_MS, PROBABILIDAD_EASTER_EGG } from '@/config/easteregg'
+import {
+  EASTER_EGG,
+  EASTER_EGG_DURACION_MS,
+  EASTER_EGG_VERSICULO,
+  PROBABILIDAD_EASTER_EGG,
+} from '@/config/easteregg'
 import { EasterEgg } from './EasterEgg'
 
 class AudioFalso {
@@ -200,16 +205,16 @@ describe('EasterEgg: duración fija', () => {
     return vi.getTimerCount()
   }
 
-  it('la duración es una constante con nombre: 7770 ms (7,77 s), y la probabilidad no cambió', () => {
-    expect(EASTER_EGG_DURACION_MS).toBe(7770)
+  it('la duración es una constante con nombre: 10000 ms (10 s), y la probabilidad no cambió', () => {
+    expect(EASTER_EGG_DURACION_MS).toBe(10000)
     expect(PROBABILIDAD_EASTER_EGG).toBe(0.0005)
   })
 
-  it('sigue visible a los 7769 ms y desaparece a los 7770 ms, sin depender del GIF', () => {
+  it('sigue visible a los 9999 ms y desaparece a los 10000 ms, sin depender del GIF', () => {
     montar(() => 0)
     ir('ir al mapa')
     expect(capa()).toBeInTheDocument()
-    avanzar(EASTER_EGG_DURACION_MS - 1)
+    avanzar(9999)
     expect(capa()).toBeInTheDocument()
     // Que el GIF termine o se repita no lo cierra ni lo alarga
     fireEvent.load(capa()!.querySelector('img') as HTMLImageElement)
@@ -226,7 +231,7 @@ describe('EasterEgg: duración fija', () => {
     expect(sinPendientes()).toBe(0)
   })
 
-  it('con «reducir movimiento» también se cierra a los 7770 ms', () => {
+  it('con «reducir movimiento» también se cierra a los 10000 ms', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     vi.stubGlobal('matchMedia', (consulta: string) => ({
       matches: consulta.includes('reduce'),
@@ -288,7 +293,7 @@ describe('EasterEgg: duración fija', () => {
     expect(sinPendientes()).toBe(0)
   })
 
-  it('tras cerrarse, un nuevo cambio de página con suerte vuelve a mostrarlo otros 7770 ms', () => {
+  it('tras cerrarse, un nuevo cambio de página con suerte vuelve a mostrarlo otros 10000 ms', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
@@ -305,5 +310,79 @@ describe('EasterEgg: duración fija', () => {
     montar(() => 0.5)
     ir('ir al mapa')
     expect(sinPendientes()).toBe(0)
+  })
+})
+
+describe('EasterEgg: versículo', () => {
+  beforeEach(() => {
+    AudioFalso.creados = []
+    AudioFalso.rechazos = 0
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('el versículo y su cita salen de constantes: Josué 1:9, Reina-Valera 1960, en español', () => {
+    expect(EASTER_EGG_VERSICULO.texto).toBe(
+      'Mira que te mando que te esfuerces y seas valiente; no temas ni desmayes, porque Jehová tu Dios estará contigo en dondequiera que vayas.',
+    )
+    expect(EASTER_EGG_VERSICULO.cita).toBe('Josué 1:9')
+    expect(EASTER_EGG_VERSICULO.version).toBe('Reina-Valera 1960')
+    expect(EASTER_EGG_VERSICULO.idioma).toBe('es')
+  })
+
+  it('mientras se muestra, el versículo y su cita están en texto, con lang="es"', async () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    const dialogo = await screen.findByRole('dialog')
+    const versiculo = within(dialogo).getByText(EASTER_EGG_VERSICULO.texto)
+    expect(versiculo.closest('[lang]')).toHaveAttribute('lang', 'es')
+    expect(within(dialogo).getByText(/Josué 1:9/)).toHaveTextContent('Reina-Valera 1960')
+    // Sin botones: el texto no tapa nada que se pueda pulsar
+    expect(dialogo.querySelectorAll('button')).toHaveLength(0)
+  })
+
+  it('un lector de pantalla lo anuncia con cortesía: región role="status" (aria-live polite)', async () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    const dialogo = await screen.findByRole('dialog')
+    const region = within(dialogo).getByRole('status')
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toHaveTextContent(EASTER_EGG_VERSICULO.texto)
+    expect(region).toHaveTextContent(EASTER_EGG_VERSICULO.cita)
+  })
+
+  it('el versículo está presente mientras dura (9999 ms) y se va con la capa (10000 ms)', () => {
+    vi.useFakeTimers()
+    montar(() => 0)
+    ir('ir al mapa')
+    expect(screen.getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
+    act(() => void vi.advanceTimersByTime(9999))
+    expect(screen.getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
+    act(() => void vi.advanceTimersByTime(1))
+    expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('con «reducir movimiento» el versículo también se ve', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.stubGlobal('matchMedia', (consulta: string) => ({
+      matches: consulta.includes('reduce'),
+      media: consulta,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    montar(() => 0)
+    ir('ir al mapa')
+    expect(await screen.findByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
+  })
+
+  it('Escape quita la capa y el versículo', () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
   })
 })

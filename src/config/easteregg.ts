@@ -2,7 +2,7 @@
 // árbol centrado sobre fondo oscuro con su música. Se cierra solo a los 7,77 s; antes, con Escape o al navegar.
 
 // Probabilidad de que salga en cada cambio de página: 0,05 % (0,0005). Es la única perilla.
-export const PROBABILIDAD_EASTER_EGG = 0.0005
+export const PROBABILIDAD_EASTER_EGG = 1
 
 // Cuánto se muestra: exactamente 7,77 s, sin depender de la duración ni del loop del GIF
 export const EASTER_EGG_DURACION_MS = 7770
