@@ -487,6 +487,7 @@ export const RUTAS = {
   mapa: '/mapa',
   especies: '/especies',
   cifras: '/cifras',
+  colaboradores: '/colaboradores',
 } as const
 
 // LICENCIA DE LOS DATOS DEL CONTORNO DEL CAMPUS (OpenStreetMap, ODbL)
@@ -499,6 +500,7 @@ export const TEXTOS_ARMAZON = {
   mapa: 'Mapa',
   especies: 'Especies',
   cifras: 'Cifras',
+  colaboradores: 'Colaboradores',
   menu: 'Menú',
   creditoContorno: 'Contorno del campus © colaboradores de OpenStreetMap',
   nombreLicencia: 'ODbL',
@@ -514,7 +516,23 @@ export const ENLACES_NAVEGACION = [
   { ruta: RUTAS.mapa, texto: TEXTOS_ARMAZON.mapa, exacta: false },
   { ruta: RUTAS.especies, texto: TEXTOS_ARMAZON.especies, exacta: false },
   { ruta: RUTAS.cifras, texto: TEXTOS_ARMAZON.cifras, exacta: false },
+  { ruta: RUTAS.colaboradores, texto: TEXTOS_ARMAZON.colaboradores, exacta: false },
 ] as const
+
+// ---------- PÁGINA «COLABORADORES» ----------
+// (las instituciones, los logos y las personas están en `config/colaboradores.ts`)
+export const TEXTOS_COLABORADORES = {
+  titulo: 'Colaboradores',
+  introduccion:
+    'MAN.OGG existe gracias a las instituciones que respaldan el proyecto y a las personas que lo hicieron posible: quienes lo asesoran, quienes desarrollan esta página y quienes recorrieron el campus para registrar y medir cada árbol.',
+  institucionales: 'Colaboradores institucionales',
+  notaNiveles: 'Los niveles son provisionales: el orden definitivo está por confirmar.',
+  equipo: 'Equipo',
+  provisional: 'Provisional',
+  nombrePorDefinir: 'Nombre por definir',
+  nuevaPestana: '(se abre en una pestaña nueva)',
+  pie: 'Hecho por alumnos de la promoción 2026 de Ingeniería Ambiental',
+} as const
 
 // ---------- ESPECIES Y CIFRAS DEL CENSO ----------
 

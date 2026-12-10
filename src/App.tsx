@@ -10,6 +10,7 @@ import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { ProveedorTransicionDePagina } from '@/compartido/ProveedorTransicionDePagina'
 import { Cabecera, Pie, VistaNoEncontrada } from '@/modulos/armazon'
 import { precargarVistaCifras, VistaCifras } from '@/modulos/cifras'
+import { VistaColaboradores } from '@/modulos/colaboradores'
 import { ProveedorEntradaAlterna, VistaEntrada } from '@/modulos/entrada'
 import { precargarVistaExplorar, RedireccionAEspecies, VistaExplorar } from '@/modulos/explorar'
 import { EasterEgg } from '@/modulos/easteregg'
@@ -90,6 +91,7 @@ function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
             <Route path={RUTAS.especies} element={<VistaExplorar />} />
             <Route path={RUTA_ARBOLES_ANTERIOR} element={<RedireccionAEspecies />} />
             <Route path={RUTAS.cifras} element={<VistaCifras />} />
+            <Route path={RUTAS.colaboradores} element={<VistaColaboradores />} />
             <Route path="*" element={<VistaNoEncontrada />} />
           </Routes>
         </Suspense>

@@ -43,3 +43,4 @@ rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). De
 | 09/12/2026 | FE-035 | Muffet | ORQ-RISC | — |
 | 09/12/2026 | FE-036 | Asgore | ORQ-RISC | — |
 | 09/12/2026 | FE-037 | Sans | ORQ-RISC | — |
+| 09/12/2026 | FE-038 | Flowey | ORQ-RISC | — |

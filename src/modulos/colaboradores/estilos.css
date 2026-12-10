@@ -1,0 +1,221 @@
+/* Página «Colaboradores»: introducción, logos por niveles y equipo. Una columna a 360 px; varias en
+   pantallas anchas. Solo tokens; el foco lo dibuja la regla global (`:focus-visible`). */
+
+.colaboradores {
+  max-inline-size: var(--inicio-ancho-maximo);
+  margin-inline: auto;
+  padding: var(--espacio-5) var(--espacio-3) var(--espacio-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-inline-size: 0;
+}
+
+.colaboradores__titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-cabecera);
+  line-height: var(--interlinea-titulo);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+
+.colaboradores__introduccion {
+  margin: 0;
+  max-inline-size: var(--medida-cuerpo);
+  color: var(--color-texto-suave);
+}
+
+.colaboradores__seccion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-inline-size: 0;
+}
+
+.colaboradores__encabezado {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-xl);
+  line-height: var(--interlinea-titulo);
+  overflow-wrap: anywhere;
+}
+
+.colaboradores__subtitulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 700;
+  font-size: var(--texto-md);
+  overflow-wrap: anywhere;
+}
+
+.colaboradores__nota,
+.equipo__descripcion {
+  margin: 0;
+  max-inline-size: var(--medida-cuerpo);
+  color: var(--color-texto-suave);
+}
+
+/* La palabra «Provisional» (no solo un color): se ve igual en claro y oscuro */
+.colaboradores__marca {
+  align-self: flex-start;
+  padding: 0 var(--espacio-2);
+  border: var(--grosor-borde-ui) solid var(--color-texto-tenue);
+  border-radius: var(--radio-tarjeta);
+  color: var(--color-texto-suave);
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  font-size: var(--texto-cartilla-etiqueta);
+}
+
+/* ---------- Colaboradores institucionales ---------- */
+.colaboradores__nivel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-inline-size: 0;
+}
+
+/* Un nivel provisional lleva borde punteado, no solo color */
+.colaboradores__nivel[data-provisional='true'] {
+  padding: var(--espacio-3);
+  border: var(--grosor-borde-ui) dashed var(--color-texto-tenue);
+  border-radius: var(--radio-tarjeta);
+}
+
+.colaboradores__nivel-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.colaboradores__logos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--espacio-3);
+}
+
+.colaboradores__logo {
+  min-inline-size: 0;
+  display: flex;
+  background: var(--color-tarjeta);
+  border-radius: var(--radio-tarjeta);
+}
+
+.logo-colaborador {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espacio-3);
+  border-radius: var(--radio-tarjeta);
+  color: inherit;
+}
+
+.logo-colaborador__imagen {
+  display: none;
+  inline-size: min(100%, 16rem);
+  block-size: 5rem;
+  object-fit: contain;
+}
+
+.logo-colaborador__imagen--oscuro {
+  display: block;
+}
+
+:root[data-tema='claro'] .logo-colaborador__imagen--claro {
+  display: block;
+}
+
+:root[data-tema='claro'] .logo-colaborador__imagen--oscuro {
+  display: none;
+}
+
+/* El borde verde oscuro del engranaje se pierde sobre el azul del tema oscuro: un halo claro lo dibuja */
+.logo-colaborador--contorno .logo-colaborador__imagen--oscuro {
+  filter: drop-shadow(0 0 0.1rem var(--color-texto)) drop-shadow(0 0 0.1rem var(--color-texto));
+}
+
+.logo-colaborador__sin-logo {
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Equipo ---------- */
+.equipo__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  min-inline-size: 0;
+}
+
+.equipo-tarjetas {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espacio-3);
+}
+
+.persona-tarjeta {
+  min-inline-size: 0;
+  padding: var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  background: var(--color-tarjeta);
+  border-radius: var(--radio-tarjeta);
+}
+
+.persona__nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.persona__nombre--pendiente {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--color-texto-suave);
+}
+
+.persona__cargo {
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.equipo-lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--espacio-2) var(--espacio-3);
+}
+
+.equipo-lista__persona {
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+/* ---------- Pie de la sección ---------- */
+.colaboradores__pie {
+  margin: 0;
+  padding-block-start: var(--espacio-3);
+  border-block-start: var(--grosor-borde-ui) solid var(--color-texto-tenue);
+  color: var(--color-texto-suave);
+  text-align: center;
+}

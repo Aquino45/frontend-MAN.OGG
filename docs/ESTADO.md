@@ -15,6 +15,7 @@ Actualizado: 09/12/2026 (ticket FE-034, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-035, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-036, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-037, en revisión, solo local).
+Actualizado: 09/12/2026 (ticket FE-038, en revisión, solo local).
 
 ## Dónde estamos
 - **Mapa real (RF-10):** junto al mapa ilustrado, las vistas «Calles» (teselas de OpenStreetMap, sin clave) y «Satélite» (Esri World Imagery, solo con `VITE_ESRI_CLAVE`), con los mismos sectores y árboles: límite continuo si el sector es real y punteado si es provisional, nombre de cada sector, y los árboles con el mismo punto del mapa ilustrado (`PuntoArbol`, montado en marcadores HTML de MapLibre): cascada al entrar al sector, hover y resaltado sincronizados con la lista, foco y apertura con clic, Enter o espacio, y estrella en los destacados. Sin clave no hay satélite ni errores. Va en su propio chunk (`MapaReal`, MapLibre 6.11.2) y solo se descarga al activar una de las dos vistas; con «reducir movimiento» la cámara salta. Atribución visible: «© OpenStreetMap» en las dos vistas y la de Esri en el satélite.
@@ -37,6 +38,7 @@ Actualizado: 09/12/2026 (ticket FE-037, en revisión, solo local).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
+- FE-038 — página «Colaboradores» (rama `ticket/FE-038-colaboradores`, desde FE-037, solo local): `/colaboradores`, quinto enlace del menú. Introducción, logos institucionales por niveles (provisionales y marcados como tales), equipo (asesora, desarrollo de la página, apoyo de campo en lista; nombres «por definir») y el pie «Hecho por alumnos de la promoción 2026 de Ingeniería Ambiental». Todo sale de `src/config/colaboradores.ts`. Logos WebP con fondo transparente en `src/assets/colaboradores/` (claro y oscuro). Resumen en `docs/tickets/FE-038.md`.
 - FE-037 — fuentes por sitio (rama `ticket/FE-037-fuentes-por-sitio`, desde FE-036, solo local): la cartilla de especie muestra una sola línea «Fuentes: …» al final, con solo el nombre de cada sitio (tabla de nombres en `src/config/fuentes.ts`, o lo anterior a los dos puntos, o el dominio sin «www.»), sin duplicados y con enlaces accesibles en pestaña nueva. Resumen en `docs/tickets/FE-037.md`.
 - FE-036 — historia y datos curiosos de la ficha (rama `ticket/FE-036-historia-y-datos-curiosos`, desde FE-035, solo local): contrato 0.9.0; la cartilla de especie muestra `ficha.historia` y `ficha.datos_curiosos` (lista) con su fuente. «No identificado» no lleva esas dos secciones; una especie identificada sin ficha (o sin historia o sin datos) sigue con «Pendiente de redactar». Resumen en `docs/tickets/FE-036.md`.
 - FE-035 — «No identificado» al final (rama `ticket/FE-035-no-identificado-al-final`, desde FE-034, solo local): en la lista de especies del panel del sector la tarjeta «No identificado / Por verificar» va siempre al final, sin importar sus ejemplares; el resto sigue de más a menos. Se reconoce con `ESPECIE_SIN_IDENTIFICAR` (constantes). Resumen en `docs/tickets/FE-035.md`.
