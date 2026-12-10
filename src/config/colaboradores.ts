@@ -99,8 +99,16 @@ export const GRUPOS_DEL_EQUIPO: GrupoDelEquipo[] = [
     titulo: 'Desarrollo de la página web',
     formato: 'tarjetas',
     personas: [
-      { etiqueta: 'Deb 1', nombre: 'Cristhian G. Aquino Hermosa', cargo: null },
-      { etiqueta: 'Deb 2', nombre: 'Cristhian H. Cotrado Ancco', cargo: null },
+      {
+        etiqueta: 'Deb 1',
+        nombre: 'Cristhian G. Aquino Hermosa',
+        cargo: 'Estudiante de Ingeniería de Sistemas · 8.° ciclo',
+      },
+      {
+        etiqueta: 'Deb 2',
+        nombre: 'Cristhian H. Cotrado Ancco',
+        cargo: 'Bachiller en Ingeniería Ambiental',
+      },
     ],
   },
   {

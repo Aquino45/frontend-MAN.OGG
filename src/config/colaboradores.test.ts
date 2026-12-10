@@ -128,8 +128,16 @@ describe('datos de los colaboradores', () => {
 
   it('el desarrollo trae las etiquetas «Deb 1» y «Deb 2» como campo editable de cada persona', () => {
     expect(GRUPOS_DEL_EQUIPO[1].personas).toEqual([
-      { etiqueta: 'Deb 1', nombre: 'Cristhian G. Aquino Hermosa', cargo: null },
-      { etiqueta: 'Deb 2', nombre: 'Cristhian H. Cotrado Ancco', cargo: null },
+      {
+        etiqueta: 'Deb 1',
+        nombre: 'Cristhian G. Aquino Hermosa',
+        cargo: 'Estudiante de Ingeniería de Sistemas · 8.° ciclo',
+      },
+      {
+        etiqueta: 'Deb 2',
+        nombre: 'Cristhian H. Cotrado Ancco',
+        cargo: 'Bachiller en Ingeniería Ambiental',
+      },
     ])
   })
 

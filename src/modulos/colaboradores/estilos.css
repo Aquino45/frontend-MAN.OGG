@@ -238,19 +238,20 @@
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: var(--espacio-3);
 }
 
 .persona-tarjeta {
   min-inline-size: 0;
   padding: var(--espacio-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--espacio-3);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-superficie) 50%, var(--color-tarjeta)),
+    color-mix(in srgb, var(--color-superficie) 55%, var(--color-tarjeta)),
     var(--color-tarjeta)
   );
   border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--color-borde) 45%, transparent);
@@ -259,6 +260,28 @@
   transition:
     transform var(--duracion-hover) var(--curva-salida),
     border-color var(--duracion-hover) var(--curva-hover);
+}
+
+.persona__avatar {
+  inline-size: var(--tamano-control);
+  block-size: var(--tamano-control);
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-control);
+  background: color-mix(in srgb, var(--color-acento) 18%, var(--color-superficie));
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--color-acento) 50%, transparent);
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-sm);
+  letter-spacing: var(--etiqueta-espaciado);
+  color: var(--color-texto);
+}
+
+.persona__datos {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
 }
 
 .persona__nombre {
@@ -271,6 +294,7 @@
 
 .persona__etiqueta {
   align-self: flex-start;
+  margin-block-end: var(--espacio-1);
   padding: var(--espacio-1) var(--espacio-2);
   border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--color-acento) 45%, transparent);
   border-radius: var(--radio-pildora);
@@ -284,44 +308,118 @@
 }
 
 .persona__cargo {
-  font-size: var(--texto-md);
+  font-size: var(--texto-sm);
+  line-height: var(--interlinea-cuerpo);
   color: var(--color-texto-tenue);
   overflow-wrap: anywhere;
 }
 
-/* Subgrupos del levantamiento de campo: una tarjeta por grupo; una columna a 360 px */
+/* Subgrupos del levantamiento de campo: una tarjeta por brigada con su color de sector del campus */
 .equipo-grupos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-  gap: var(--espacio-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: var(--espacio-4);
 }
 
 .equipo-grupo {
+  --grupo-color: var(--sector-color-0);
+  position: relative;
+  overflow: hidden;
   min-inline-size: 0;
   padding: var(--espacio-4);
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
   background: var(--color-tarjeta);
-  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--color-borde) 45%, transparent);
-  border-block-start: var(--grosor-acento) solid var(--color-secundario);
+  background-image: radial-gradient(
+    circle at 100% 0%,
+    color-mix(in srgb, var(--grupo-color) 16%, transparent),
+    transparent 62%
+  );
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--grupo-color) 42%, transparent);
+  border-block-start: var(--grosor-acento) solid var(--grupo-color);
   border-radius: var(--radio-tarjeta);
   transition:
     transform var(--duracion-hover) var(--curva-salida),
     border-color var(--duracion-hover) var(--curva-hover);
 }
 
+.equipo-grupo:nth-child(5n + 1) {
+  --grupo-color: var(--sector-color-1);
+}
+
+.equipo-grupo:nth-child(5n + 2) {
+  --grupo-color: var(--sector-color-0);
+}
+
+.equipo-grupo:nth-child(5n + 3) {
+  --grupo-color: var(--sector-color-2);
+}
+
+.equipo-grupo:nth-child(5n + 4) {
+  --grupo-color: var(--sector-color-3);
+}
+
+.equipo-grupo:nth-child(5n + 5) {
+  --grupo-color: var(--sector-color-4);
+}
+
+.equipo-grupo__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  padding-block-end: var(--espacio-3);
+  border-block-end: var(--grosor-borde-ui) solid
+    color-mix(in srgb, var(--grupo-color) 32%, transparent);
+}
+
+.equipo-grupo__identidad {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-12);
+  min-inline-size: 0;
+}
+
+.equipo-grupo__numero {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding-inline: var(--espacio-2);
+  border-radius: var(--radio-control);
+  background: color-mix(in srgb, var(--grupo-color) 20%, var(--color-superficie));
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--grupo-color) 55%, transparent);
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-md);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-texto);
+}
+
 .equipo-grupo__titulo {
   margin: 0;
-  padding-block-end: var(--espacio-2);
-  border-block-end: var(--grosor-borde-ui) solid
-    color-mix(in srgb, var(--color-borde) 35%, transparent);
+  font-family: var(--fuente-display);
+  font-size: var(--texto-lg);
+  font-weight: 800;
+  line-height: var(--interlinea-titulo);
+  color: var(--color-texto);
+}
+
+.equipo-grupo__conteo {
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-pildora);
+  background: color-mix(in srgb, var(--color-superficie) 75%, var(--color-tarjeta));
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--color-borde) 40%, transparent);
   font-family: var(--fuente-etiqueta);
   font-size: var(--texto-xs);
   font-weight: var(--etiqueta-peso);
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   letter-spacing: var(--etiqueta-espaciado);
-  color: var(--color-acento);
+  text-transform: uppercase;
+  color: var(--color-texto-tenue);
 }
 
 .equipo-lista {
@@ -336,21 +434,44 @@
 .equipo-lista__persona {
   min-inline-size: 0;
   display: flex;
-  align-items: baseline;
-  gap: var(--espacio-2);
-  font-size: var(--texto-md);
+  align-items: center;
+  gap: var(--espacio-12);
+  padding: var(--espacio-2) var(--espacio-12);
+  border-radius: var(--radio-control);
+  background: color-mix(in srgb, var(--color-superficie) 42%, transparent);
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--color-borde) 22%, transparent);
+  font-size: var(--texto-sm);
   line-height: var(--interlinea-cuerpo);
   overflow-wrap: anywhere;
+  transition:
+    background-color var(--duracion-hover) var(--curva-hover),
+    border-color var(--duracion-hover) var(--curva-hover);
 }
 
-.equipo-lista__persona::before {
-  content: '';
+.equipo-lista__avatar {
   flex: none;
-  inline-size: var(--espacio-2);
-  block-size: var(--espacio-2);
+  inline-size: 2rem;
+  block-size: 2rem;
+  display: grid;
+  place-items: center;
   border-radius: var(--radio-pildora);
-  background: var(--color-secundario);
-  transform: translateY(-1px);
+  background: color-mix(
+    in srgb,
+    var(--grupo-color, var(--color-acento)) 20%,
+    var(--color-superficie)
+  );
+  border: var(--grosor-borde-ui) solid
+    color-mix(in srgb, var(--grupo-color, var(--color-acento)) 50%, transparent);
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--etiqueta-espaciado);
+  color: var(--color-texto);
+}
+
+.equipo-lista__nombre {
+  min-inline-size: 0;
+  font-weight: 600;
 }
 
 /* ---------- Pie de la sección ---------- */
@@ -370,10 +491,23 @@
 /* ---------- Hover sutil solo en puntero fino ---------- */
 @media (hover: hover) and (pointer: fine) {
   .colaboradores__nivel:hover,
-  .persona-tarjeta:hover,
-  .equipo-grupo:hover {
+  .persona-tarjeta:hover {
     transform: translateY(-2px);
     border-color: var(--color-acento);
+  }
+
+  .equipo-grupo:hover {
+    transform: translateY(-2px);
+    border-color: var(--grupo-color);
+  }
+
+  .equipo-lista__persona:hover {
+    background: color-mix(
+      in srgb,
+      var(--grupo-color, var(--color-acento)) 14%,
+      var(--color-superficie)
+    );
+    border-color: color-mix(in srgb, var(--grupo-color, var(--color-acento)) 45%, transparent);
   }
 
   .colaboradores__nivel:hover .logo-colaborador__imagen {
