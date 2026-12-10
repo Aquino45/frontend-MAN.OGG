@@ -131,9 +131,9 @@ describe('EasterEgg: duración fija', () => {
     return vi.getTimerCount()
   }
 
-  it('la duración es una constante con nombre: 10000 ms (10 s), y la probabilidad no cambió', () => {
+  it('la duración es una constante con nombre: 10000 ms (10 s), y la probabilidad es de 7,77 %', () => {
     expect(EASTER_EGG_DURACION_MS).toBe(10000)
-    expect(PROBABILIDAD_EASTER_EGG).toBe(0.0005)
+    expect(PROBABILIDAD_EASTER_EGG).toBe(0.0777)
   })
 
   it('sigue entero a los 9999 ms; a los 10000 ms empieza a romperse y al terminar la transición ya no está', () => {

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { EASTER_EGG, PROBABILIDAD_EASTER_EGG } from './easteregg'
 
 describe('config del easter egg', () => {
-  it('la probabilidad es de 0,05 %', () => {
-    expect(PROBABILIDAD_EASTER_EGG).toBe(0.0005)
+  it('la probabilidad es de 7,77 %', () => {
+    expect(PROBABILIDAD_EASTER_EGG).toBe(0.0777)
   })
 
   it('el volumen es razonable (entre 0 y 0,5)', () => {
