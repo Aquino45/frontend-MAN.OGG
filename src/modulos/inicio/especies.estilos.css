@@ -1,0 +1,146 @@
+/* Bloque «Especies principales por zona» de Inicio: una tarjeta plana por sector, con sus especies
+   de campo y de ejemplo en grupos separados. Una columna a 360 px y una grilla en pantallas anchas. */
+
+.inicio-especies__contenido {
+  max-inline-size: var(--inicio-ancho-maximo);
+  margin-inline: auto;
+  padding: var(--espacio-6) var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.inicio-especies__titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-cabecera);
+  line-height: var(--interlinea-titulo);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: anywhere;
+}
+
+/* Recibe el foco por programa desde «Ver especies por zona»: no es interactivo, no dibuja anillo. */
+.inicio-especies__titulo:focus {
+  outline: none;
+}
+
+.inicio-especies__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--espacio-4);
+}
+
+.inicio-especies__item {
+  min-inline-size: 0;
+}
+
+.zona-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  min-inline-size: 0;
+  block-size: 100%;
+  padding: var(--espacio-4);
+  border: var(--grosor-borde-ui) solid transparent;
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-tarjeta);
+}
+
+.zona-tarjeta__nombre {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-xl);
+  line-height: var(--interlinea-titulo);
+  overflow-wrap: anywhere;
+}
+
+.zona-tarjeta__grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.zona-tarjeta__grupo-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: 0;
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  font-size: var(--texto-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  color: var(--color-texto-tenue);
+}
+
+.zona-tarjeta__especies {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.zona-especie {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--espacio-3);
+  align-items: baseline;
+}
+
+.zona-especie__nombre {
+  font-weight: 600;
+  font-size: var(--texto-base);
+  overflow-wrap: anywhere;
+}
+
+.zona-especie__cientifico {
+  grid-column: 1;
+  font-size: var(--texto-sm);
+  font-style: italic;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
+.zona-especie__cantidad {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto-tenue);
+  white-space: nowrap;
+}
+
+.zona-tarjeta__enlace {
+  margin-block-start: auto;
+  align-self: flex-start;
+}
+
+/* Las tarjetas entran una tras otra la primera vez que el bloque se ve (50 ms de escalón) */
+@keyframes inicio-zona-entra {
+  from {
+    opacity: 0;
+    transform: translateY(var(--desplazamiento-entrada));
+  }
+}
+
+.inicio-especies__lista[data-visible='false'] .inicio-especies__item {
+  opacity: 0;
+}
+
+.inicio-especies__lista[data-visible='true'] .inicio-especies__item {
+  animation: inicio-zona-entra var(--duracion-entrada) var(--curva-salida) backwards;
+  animation-delay: calc(var(--indice) * var(--retraso-escalonado-zona));
+}

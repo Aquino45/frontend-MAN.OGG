@@ -1,0 +1,159 @@
+/* Portada de Inicio, estilo banner: la foto del campus a todo ancho, un degradado azul oscuro a la
+   izquierda que deja ver la foto a la derecha, y el texto sobre el degradado. El banner es oscuro
+   en los dos temas, así que su texto y sus botones usan los tokens --banner-*, no los del tema. */
+.inicio-portada {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: var(--banner-alto-minimo);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: var(--banner-base);
+  color: var(--banner-texto);
+  --boton-principal-fondo: var(--banner-acento);
+  --boton-principal-texto: var(--banner-base);
+  --boton-secundario-borde: var(--banner-texto);
+  --boton-secundario-texto: var(--banner-texto);
+}
+
+.inicio-portada :focus-visible {
+  outline-color: var(--banner-acento);
+}
+
+.inicio-portada__foto {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: var(--banner-foto-posicion);
+}
+
+/* Degradado: azul sólido a la izquierda (donde va el texto), la foto a la derecha, y el pie del
+   banner vuelve al azul para que el horizonte de copa de abajo case con él. En pantallas angostas
+   el texto ocupa todo el ancho, así que el degradado es más cerrado. */
+.inicio-portada::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 80%, var(--banner-base)),
+    linear-gradient(
+      var(--banner-degradado-direccion),
+      var(--banner-base) var(--banner-degradado-solido),
+      color-mix(in srgb, var(--banner-base) 55%, transparent) var(--banner-degradado-medio),
+      transparent var(--banner-degradado-fin)
+    );
+}
+
+.inicio-portada__contador {
+  align-self: flex-end;
+  margin: var(--espacio-3) var(--espacio-3) 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espacio-1);
+  background: color-mix(in srgb, var(--banner-base) 78%, transparent);
+  border: 1px solid var(--banner-borde);
+  border-radius: var(--radio-pildora);
+  text-align: end;
+}
+
+.inicio-portada__contador-etiqueta {
+  margin: 0;
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  font-size: var(--texto-antetitulo);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+}
+
+.inicio-portada__contador-valor {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-contador);
+  line-height: 1;
+  color: var(--banner-acento);
+  font-variant-numeric: tabular-nums;
+}
+
+.inicio-portada__contador-detalle {
+  margin: 0;
+  font-size: var(--texto-xs);
+}
+
+.inicio-portada__contenido {
+  inline-size: 100%;
+  max-inline-size: var(--inicio-ancho-maximo);
+  margin-inline: auto;
+  padding: var(--espacio-5) var(--espacio-3);
+  min-inline-size: 0;
+}
+
+.inicio-portada__texto {
+  max-inline-size: var(--banner-ancho-texto);
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.inicio-portada__antetitulo {
+  margin: 0;
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  font-size: var(--texto-antetitulo);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  overflow-wrap: anywhere;
+}
+
+.inicio-portada__titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-portada);
+  line-height: var(--interlinea-display);
+  letter-spacing: var(--tracking-display);
+  overflow-wrap: break-word;
+}
+
+.inicio-portada__acento {
+  color: var(--banner-acento);
+}
+
+.inicio-portada__frase {
+  margin: 0;
+  max-inline-size: min(var(--inicio-ancho-frase), var(--medida-cuerpo));
+  font-size: var(--texto-frase);
+  line-height: var(--interlinea-cuerpo);
+}
+
+.inicio-portada__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+}
+
+/* Escritorio: el contador sale de la fila y se pega arriba a la derecha del banner */
+@media (min-width: 64rem) {
+  .inicio-portada {
+    --banner-degradado-direccion: to right;
+    --banner-degradado-solido: 38%;
+    --banner-degradado-medio: 58%;
+    --banner-degradado-fin: 85%;
+  }
+
+  .inicio-portada__contador {
+    position: absolute;
+    inset-block-start: var(--espacio-4);
+    inset-inline-end: var(--espacio-4);
+    margin: 0;
+  }
+}

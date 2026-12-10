@@ -51,8 +51,8 @@
   --texto-cartilla-etiqueta: var(--texto-xs);
   /* Sombra de una tarjeta elevada (va en un pseudo-elemento que cambia de opacidad) */
   --sombra-elevada: 0 10px 22px var(--color-sombra);
-  /* Lado de una celda del árbol de la portada, en px enteros (la rejilla es de 40 x 40) */
-  --arbol-celda: 7px;
+  /* Lado de una celda del árbol de la portada, en px enteros (la rejilla es de 48 x 48) */
+  --arbol-celda: 6px;
   /* Alto del logo: 32 px en el celular y 40 px desde 48rem (cabecera); 56 px en la co-marca completa */
   --marca-cabecera-alto: 2rem;
   --marca-completa-alto: 3.5rem;
@@ -65,7 +65,7 @@
 
 @media (min-width: 40rem) {
   :root {
-    --arbol-celda: 9px;
+    --arbol-celda: 8px;
   }
 }
 
@@ -78,7 +78,7 @@
 
 @media (min-width: 64rem) {
   :root {
-    --arbol-celda: 12px;
+    --arbol-celda: 10px;
   }
 }
 
@@ -87,7 +87,24 @@
 @supports (width: round(down, 10px, 1px)) {
   :root {
     --arbol-lado-objetivo: min(85vw, 70vh, 640px);
-    /* 40 = celdas por lado de la rejilla del árbol (LADO_REJILLA_ARBOL) */
-    --arbol-celda: round(down, calc(var(--arbol-lado-objetivo) / 40), 1px);
+    /* 48 = celdas por lado de la rejilla del árbol (LADO_REJILLA_ARBOL) */
+    --arbol-celda: round(down, calc(var(--arbol-lado-objetivo) / 48), 1px);
   }
+}
+
+:root {
+  /* Banner de la portada (no cambia con el tema): azul oscuro y texto blanco en los dos temas (blanco sobre azul 12.61:1;
+     amarillo sobre azul 9.24:1). El degradado cubre todo el ancho en el celular. */
+  --banner-base: var(--upeu-azul);
+  --banner-texto: var(--blanco);
+  --banner-acento: var(--upeu-amarillo);
+  --banner-borde: color-mix(in srgb, var(--blanco) 35%, transparent);
+  --banner-alto-minimo: clamp(26rem, 70vh, 38rem);
+  --banner-ancho-texto: 40rem;
+  --banner-foto-posicion: 70% center;
+  --banner-degradado-direccion: to bottom;
+  --banner-degradado-solido: 70%;
+  --banner-degradado-medio: 90%;
+  --banner-degradado-fin: 100%;
+  --texto-contador: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
 }

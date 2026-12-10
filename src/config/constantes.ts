@@ -489,7 +489,7 @@ export const MARCA_HISTORIAL = 'censoArboreoEntrada'
 export const RUTAS = {
   inicio: '/',
   mapa: '/mapa',
-  arboles: '/arboles',
+  especies: '/especies',
   cifras: '/cifras',
 } as const
 
@@ -501,7 +501,7 @@ export const TEXTOS_ARMAZON = {
   navegacionPrincipal: 'Principal',
   inicio: 'Inicio',
   mapa: 'Mapa',
-  arboles: 'Árboles',
+  especies: 'Especies',
   cifras: 'Cifras',
   menu: 'Menú',
   creditoContorno: 'Contorno del campus © colaboradores de OpenStreetMap',
@@ -528,43 +528,43 @@ export const PLANTILLAS_NOTA_DATOS = {
 export const ENLACES_NAVEGACION = [
   { ruta: RUTAS.inicio, texto: TEXTOS_ARMAZON.inicio, exacta: true },
   { ruta: RUTAS.mapa, texto: TEXTOS_ARMAZON.mapa, exacta: false },
-  { ruta: RUTAS.arboles, texto: TEXTOS_ARMAZON.arboles, exacta: false },
+  { ruta: RUTAS.especies, texto: TEXTOS_ARMAZON.especies, exacta: false },
   { ruta: RUTAS.cifras, texto: TEXTOS_ARMAZON.cifras, exacta: false },
 ] as const
 
-// ---------- EXPLORAR ÁRBOLES Y CIFRAS DEL CENSO ----------
+// ---------- ESPECIES Y CIFRAS DEL CENSO ----------
 
-// TEXTOS DE LAS PÁGINAS DE EXPLORAR Y DE CIFRAS (mientras llegan sus vistas completas)
+// RUTA ANTERIOR DE LA PÁGINA DE ESPECIES (antes «Árboles»): redirige a RUTAS.especies
+export const RUTA_ARBOLES_ANTERIOR = '/arboles'
+
+// TEXTOS DE LA PÁGINA DE ESPECIES (una tarjeta por especie, sector y origen del dato)
 export const TEXTOS_EXPLORAR = {
-  titulo: 'Explorar árboles',
-  ariaFiltros: 'Buscar y filtrar árboles',
+  titulo: 'Especies',
+  ariaFiltros: 'Buscar y filtrar especies',
   buscar: 'Buscar',
-  ayudaBuscar: 'Código, nombre común o nombre científico',
+  ayudaBuscar: 'Nombre común o nombre científico',
   sector: 'Sector',
   todosSectores: 'Todos los sectores',
   sectorDesconocido: 'Sector {id}',
-  estado: 'Estado general',
-  todosEstados: 'Todos los estados',
   origen: 'Origen del dato',
   todosOrigenes: 'Todos los orígenes',
   origenCampo: 'Datos de campo',
   origenEjemplo: 'Datos de ejemplo',
-  soloDestacados: 'Solo destacados',
   resultados: 'Resultados',
-  arbolSingular: 'árbol',
-  arbolPlural: 'árboles',
-  cargando: 'Cargando los árboles…',
-  error: 'No pudimos cargar los árboles.',
-  sinResultados: 'Ningún árbol coincide con la búsqueda y los filtros.',
-  sinArboles: 'Aún no hay árboles registrados.',
+  especieSingular: 'especie',
+  especiePlural: 'especies',
+  ejemplar: 'ejemplar',
+  ejemplares: 'ejemplares',
+  cargando: 'Cargando las especies…',
+  error: 'No pudimos cargar las especies.',
+  sinResultados: 'Ninguna especie coincide con la búsqueda y los filtros.',
+  sinEspecies: 'Aún no hay especies registradas.',
 } as const
 
-// NOMBRES DE LOS PARÁMETROS DE LA URL DE EXPLORAR (?q=…&sector=…&estado=…&destacados=1&origen=…)
+// NOMBRES DE LOS PARÁMETROS DE LA URL DE ESPECIES (?q=…&sector=…&origen=…)
 export const PARAMETROS_EXPLORAR = {
   busqueda: 'q',
   sector: 'sector',
-  estado: 'estado',
-  destacados: 'destacados',
   origen: 'origen',
 } as const
 
@@ -576,9 +576,6 @@ export const DEBOUNCE_BUSQUEDA_MS = 200
 
 // TIEMPO, EN ms, QUE VALE LO YA PEDIDO DE SECTORES Y ÁRBOLES DEL CAMPUS ANTES DE VOLVER A PEDIRLO
 export const TIEMPO_VIDA_CACHE_CAMPUS_MS = 5 * 60 * 1000
-
-// VALOR DEL PARÁMETRO «destacados» CUANDO EL FILTRO ESTÁ ACTIVO
-export const VALOR_FILTRO_ACTIVO = '1'
 
 export const TEXTOS_CIFRAS = {
   titulo: 'Cifras del censo',
@@ -682,7 +679,10 @@ export const TEXTOS_INICIO = {
   frasePortada:
     'Recorre el campus por sectores, entra a cualquier árbol y abre su cartilla: especie, altura, diámetro, estado y foto.',
   explorarMapa: 'Explorar el mapa',
-  verDestacados: 'Ver destacados',
+  verEspecies: 'Ver especies por zona',
+  contadorArboles: 'Contador de árboles',
+  contadorCargando: 'Cargando',
+  contadorDetalle: { deCampo: 'de campo', deEjemplo: 'de ejemplo' },
   tituloFranja: 'El campus, árbol por árbol.',
   fraseFranja:
     'Elige un sector en el mapa para ver sus árboles. Cada punto abre una cartilla con su especie, sus medidas y su estado.',
@@ -693,14 +693,16 @@ export const TEXTOS_INICIO = {
   sinArbolesAun: 'Sin árboles aún',
   cargandoSectores: 'Cargando los sectores…',
   errorSectores: 'No pudimos cargar los sectores.',
-  tituloDestacados: 'Árboles destacados',
-  cargandoDestacados: 'Cargando los árboles destacados…',
-  errorDestacados: 'No pudimos cargar los árboles destacados.',
-  sinDestacados: 'Aún no hay árboles destacados.',
-  destacados: {
-    dap: 'DAP',
-    altura: 'Altura',
-    cargandoMedidas: 'Cargando medidas…',
+  tituloEspecies: 'Especies principales por zona',
+  cargandoEspecies: 'Cargando las especies de cada zona…',
+  errorEspecies: 'No pudimos cargar las especies de las zonas.',
+  sinEspecies: 'Aún no hay especies identificadas.',
+  especies: {
+    deCampo: 'Datos de campo',
+    deEjemplo: 'Datos de ejemplo',
+    ejemplar: 'ejemplar',
+    ejemplares: 'ejemplares',
+    verSector: 'Ver en el mapa',
   },
   tituloCifras: 'El censo hoy',
   cargandoCifras: 'Cargando las cifras del censo…',
@@ -716,11 +718,11 @@ export const TEXTOS_INICIO = {
   },
 } as const
 
-// CUÁNTAS TARJETAS DE ÁRBOLES DESTACADOS MUESTRA INICIO (como máximo)
-export const CANTIDAD_DESTACADOS_INICIO = 6
+// CUÁNTAS ESPECIES PRINCIPALES MUESTRA INICIO POR ZONA (como máximo, en cada grupo: campo y ejemplo)
+export const ESPECIES_PRINCIPALES_POR_ZONA = 3
 
-// ID DEL TÍTULO DEL BLOQUE DE DESTACADOS (a él apunta «Ver destacados» de la portada)
-export const ID_TITULO_DESTACADOS = 'destacados'
+// ID DEL TÍTULO DEL BLOQUE DE ESPECIES (a él apunta «Ver especies por zona» de la portada)
+export const ID_TITULO_ESPECIES = 'especies'
 
 // CUÁNTOS BLOQUES DE ESQUELETO SE MUESTRAN EN LAS CIFRAS MIENTRAS CARGAN (uno por cifra)
 export const CANTIDAD_CIFRAS_INICIO = Object.keys(TEXTOS_INICIO.cifras).length
@@ -763,8 +765,8 @@ export const CONTEO_ANIMADO = {
   duracionMs: 900,
 } as const
 
-// Cuántas tarjetas destacadas escalonan su entrada; las demás entran con la última
-export const DESTACADOS_PASOS_ESCALONADO = 6
+// Cuántas tarjetas de zona escalonan su entrada; las demás entran con la última
+export const ESPECIES_PASOS_ESCALONADO = 6
 
 // ---------- ÁRBOL ANIMADO DE LA PORTADA ----------
 // Todo va en cuadros enteros, como pixel art: nada gira ni se escala, y lo que se mueve se mueve

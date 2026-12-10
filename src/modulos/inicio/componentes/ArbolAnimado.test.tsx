@@ -77,10 +77,10 @@ describe('ArbolAnimado', () => {
     Reflect.deleteProperty(Element.prototype, 'animate')
   })
 
-  it('es decorativo y está dibujado en una rejilla de 40 x 40', () => {
+  it('es decorativo y está dibujado en una rejilla de 48 x 48', () => {
     const { container } = render(<ArbolAnimado />)
     expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
-    expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 40 40')
+    expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 48 48')
   })
 
   it('se dibuja con trazos, sin un rectángulo por fila', () => {
@@ -92,7 +92,7 @@ describe('ArbolAnimado', () => {
   it('se ve completo y quieto desde el primer cuadro, aunque la entrada no haya terminado', async () => {
     entradaTerminada = false
     const { container } = render(<ArbolAnimado />)
-    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(9)
     expect(container.querySelector('[data-cuadro="1"]')).toBeNull()
     await arrancar()
     expect(container.firstElementChild).toHaveAttribute('data-fase', 'esperando')
@@ -167,7 +167,7 @@ describe('ArbolAnimado', () => {
     await arrancar()
     expect(container.firstElementChild).toHaveAttribute('data-fase', 'quieto')
     expect(llamadas).toHaveLength(0)
-    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(7)
+    expect(container.querySelectorAll('[data-pieza]')).toHaveLength(9)
     expect(container.querySelector('[data-cuadro="1"]')).toBeNull()
   })
 

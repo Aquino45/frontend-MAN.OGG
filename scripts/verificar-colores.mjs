@@ -1,9 +1,12 @@
-// Falla si hay colores literales (#rgb, #rrggbb, rgb(, hsl() en src/ fuera de tokens.css.
+// Falla si hay colores literales (#rgb, #rrggbb, rgb(, hsl() en src/ fuera de las hojas de colores
+// (tokens.css y follaje.tokens.css).
 import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 
 const RAIZ_SRC = resolve('src')
-const ARCHIVO_PERMITIDO = join(RAIZ_SRC, 'styles', 'tokens.css')
+const ARCHIVOS_PERMITIDOS = ['tokens.css', 'follaje.tokens.css'].map((nombre) =>
+  join(RAIZ_SRC, 'styles', nombre),
+)
 const PATRON_COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/g
 
 function* listarArchivos(directorio) {
@@ -16,7 +19,7 @@ function* listarArchivos(directorio) {
 
 const infracciones = []
 for (const ruta of listarArchivos(RAIZ_SRC)) {
-  if (ruta === ARCHIVO_PERMITIDO) continue
+  if (ARCHIVOS_PERMITIDOS.includes(ruta)) continue
   // Los archivos binarios (audio, imágenes, fuentes) no son texto: leerlos como texto da falsos positivos
   if (/\.(mp3|gif|png|jpe?g|webp|woff2?)$/i.test(ruta)) continue
   // Los logos oficiales de terceros (carpetas `recursos/`) se usan tal cual, con sus colores
@@ -34,7 +37,7 @@ for (const ruta of listarArchivos(RAIZ_SRC)) {
 }
 
 if (infracciones.length > 0) {
-  console.error('Colores literales fuera de src/styles/tokens.css:')
+  console.error('Colores literales fuera de tokens.css y follaje.tokens.css:')
   infracciones.forEach((infraccion) => console.error(`  ${infraccion}`))
   process.exit(1)
 }

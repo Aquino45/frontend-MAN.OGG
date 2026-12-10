@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- auxiliar de pruebas, no es un módulo de la app */
-// Montaje compartido de las pruebas de la página «Árboles»: datos de ejemplo, la API simulada y
+// Montaje compartido de las pruebas de la página «Especies»: datos de ejemplo, la API simulada y
 // los auxiliares para mirar la lista y la URL. Cada archivo de pruebas declara su propio vi.mock
 // de '@/api/cliente'.
 import { render, screen, within } from '@testing-library/react'
@@ -43,31 +43,24 @@ export function feature(codigo: string, cambios: Partial<ArbolResumen> = {}): Ar
   return { type: 'Feature', id: codigo, geometry: null, properties: propiedades } as ArbolFeature
 }
 
-export const MOTIVO = 'Ejemplar de más de cien años'
+// Cinco tarjetas: S1 Palma real (2 de campo) y Molle; S2 Álamo (sin científico), Huarango de campo y
+// Huarango de ejemplo (separadas aunque sea la misma especie)
 const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
   1: [
-    feature('S01-A002', {
-      nombre_comun: 'Palma real',
-      nombre_cientifico: 'Roystonea regia',
-      estado_general: 'Regular',
-    }),
-    feature('S01-A001', {
-      nombre_comun: 'Molle',
-      nombre_cientifico: 'Schinus molle',
-      estado_general: 'Bueno',
-    }),
+    feature('S01-A002', { nombre_comun: 'Palma real', nombre_cientifico: 'Roystonea regia' }),
+    feature('S01-A001', { nombre_comun: 'Molle', nombre_cientifico: 'Schinus molle' }),
+    feature('S01-A003', { nombre_comun: 'Palma real', nombre_cientifico: 'Roystonea regia' }),
   ],
   2: [
     feature('S02-A001', {
       nombre_comun: 'Huarango',
       nombre_cientifico: 'Prosopis pallida',
-      estado_general: 'Regular',
       demo: true,
       destacado: true,
-      motivo_destacado: MOTIVO,
-      foto_miniatura_url: 'https://fotos.invalid/h.jpg',
     }),
     feature('S02-A002', { nombre_comun: 'Álamo' }),
+    feature('S02-A003', { nombre_comun: 'Huarango', nombre_cientifico: 'Prosopis pallida' }),
+    feature('S02-A004'),
   ],
 }
 
@@ -90,7 +83,7 @@ function Sonda() {
   )
 }
 
-export function ver(url: string = RUTAS.arboles) {
+export function ver(url: string = RUTAS.especies) {
   return render(
     <MemoryRouter initialEntries={[url]}>
       <VistaExplorar />
@@ -104,8 +97,9 @@ export const tipoNavegacion = () => screen.getByTestId('tipo-navegacion').textCo
 export const lista = () => screen.getByRole('list')
 export const filas = () => within(lista()).getAllByRole('listitem')
 export const contador = () => document.querySelector('.explorar__contador') as HTMLElement
-export const codigosVisibles = () =>
-  filas().map((fila) => within(fila).getByRole('link').getAttribute('href'))
+// Nombre común (o científico, o «Sin dato») de cada tarjeta, en el orden en que se ven
+export const nombresVisibles = () =>
+  filas().map((fila) => fila.querySelector('.explorar-especie__nombre')?.textContent ?? '')
 
 export async function esperarLista() {
   await screen.findByRole('list')

@@ -1,73 +1,83 @@
+/* Paleta institucional UPeU: la de la interfaz. Contrastes con la fórmula WCAG 2.x (texto normal ≥ 4.5:1).
+   Sobre azul: blanco 12.61, amarillo 9.24, ámbar 6.34, celeste 4.24 (solo texto grande, bordes y gráficos).
+   Azul sobre amarillo 9.24 y sobre ámbar 6.34. Blanco sobre celeste 2.97: no se usa. */
 :root {
-  /* Paleta del GIF (docs/requerimientos.md) */
+  --upeu-azul: #003366;
+  --upeu-celeste: #009fe3;
+  --upeu-amarillo: #ffdb0a;
+  --upeu-ambar: #f7a800;
+  --blanco: #ffffff;
+  --celeste-hondo: color-mix(in srgb, var(--upeu-celeste) 45%, var(--upeu-azul));
+  --celeste-profundo: color-mix(in srgb, var(--upeu-celeste) 55%, var(--upeu-azul));
+  --fondo-claro: color-mix(in srgb, var(--upeu-celeste) 6%, var(--blanco));
+  --superficie-clara: color-mix(in srgb, var(--upeu-celeste) 14%, var(--blanco));
+  --azul-tenue: color-mix(in srgb, var(--upeu-azul) 80%, var(--blanco));
+
+  /* Paleta del GIF: SOLO sprites, árbol animado y entrada */
   --copa-carmin: #e02040;
   --copa-magenta-oscuro: #a00080;
   --copa-magenta: #c00080;
   --tronco-noche: #202040;
   --sombra-violeta: #413e59;
-
-  /* Neutro de lectura (decisión Cristhian, 08/10). 13.7:1 sobre --tronco-noche. */
   --texto-lectura: #f6eef2;
 
-  /* Superficie del tema claro: magenta al 12 % sobre el neutro de lectura (≈ #f0d1e4).
-     Texto noche encima: 11.1:1. */
-  --superficie-clara: color-mix(in srgb, var(--copa-magenta) 12%, var(--texto-lectura));
+  /* Superficies oscuras: blanco mezclado con el azul. Sobre la tarjeta: blanco 10.67:1, tenue 7.57:1;
+     sobre la superficie: blanco 8.94:1, tenue 6.34:1. */
+  --superficie-tarjeta: color-mix(in srgb, var(--blanco) 6%, var(--upeu-azul));
+  --superficie-media: color-mix(in srgb, var(--blanco) 12%, var(--upeu-azul));
+  --texto-tenue: color-mix(in srgb, var(--blanco) 82%, var(--upeu-azul));
+  --texto-suave: color-mix(in srgb, var(--blanco) 92%, var(--upeu-azul));
 
-  /* Colores de la cartilla, tomados del diseño de referencia (por aprobar en el PR).
-     Sobre --tronco-noche: la tarjeta es una superficie un paso más clara; el texto tenue y
-     el suave se leen a más de 4.5:1 sobre la tarjeta. */
-  --superficie-tarjeta: #2b2a52;
-  --texto-tenue: #d9cfe3;
-  --texto-suave: #e7dcee;
-  /* Texto sobre los chips de estado de fondo oscuro o carmín (4.7:1 sobre el carmín) */
-  --blanco: #ffffff;
-
-  /* Alias semánticos: los únicos que usan los componentes.
-     OJO (RNF-03): el carmín sobre noche da solo 3.32:1. Va SOLO en títulos
-     grandes y acentos, nunca en párrafos. */
-  --color-fondo: var(--tronco-noche);
-  --color-superficie: var(--sombra-violeta);
-  --color-texto: var(--texto-lectura);
-  --color-acento: var(--copa-carmin);
-  --color-secundario: var(--copa-magenta);
-  --color-borde: var(--copa-magenta-oscuro);
-  /* Texto sobre el carmín: 4.1:1, así que solo texto grande o en negrita */
-  --color-texto-sobre-acento: var(--texto-lectura);
-  --color-sombra: color-mix(in srgb, var(--tronco-noche) 55%, transparent);
-  /* Cartilla: tarjetas, textos secundarios, pista de los indicadores y bloque de CO₂ */
+  /* Alias semánticos: los únicos que usan los componentes (oscuro).
+     Realce = lo que antes era carmín: rellenos de barras, series y marcas. */
+  --color-fondo: var(--upeu-azul);
+  --color-superficie: var(--superficie-media);
+  --color-texto: var(--blanco);
+  --color-acento: var(--upeu-amarillo);
+  --color-secundario: var(--upeu-celeste);
+  --color-borde: var(--celeste-hondo);
+  --color-texto-sobre-acento: var(--upeu-azul);
+  --color-realce: var(--upeu-amarillo);
+  --color-realce-2: var(--celeste-hondo);
+  --color-realce-3: var(--upeu-celeste);
+  --color-texto-sobre-realce: var(--blanco);
+  --color-sombra: color-mix(in srgb, var(--upeu-azul) 55%, transparent);
   --color-tarjeta: var(--superficie-tarjeta);
   --color-texto-tenue: var(--texto-tenue);
   --color-texto-suave: var(--texto-suave);
-  --color-pista: var(--sombra-violeta);
-  --color-co2-fondo: var(--texto-lectura);
-  --color-co2-texto: var(--tronco-noche);
-  --color-co2-acento: var(--copa-magenta-oscuro);
+  --color-pista: var(--superficie-media);
+  --color-co2-fondo: var(--blanco);
+  --color-co2-texto: var(--upeu-azul);
+  --color-co2-acento: var(--celeste-hondo);
+  --serie-0: var(--upeu-amarillo);
+  --serie-1: var(--upeu-celeste);
+  --serie-2: var(--upeu-ambar);
+  --serie-3: color-mix(in srgb, var(--upeu-celeste) 50%, var(--blanco));
+  --serie-4: var(--texto-tenue);
   color-scheme: dark;
 
   /* Mapa de sectores (se apoya en los alias, así cambia solo con el tema).
-     El relleno resaltado es magenta oscuro: la etiqueta sobre él da 6.6:1 en los 2 temas. */
+     El relleno resaltado es el celeste hondo: la etiqueta blanca sobre él da 6.3:1 en los 2 temas. */
   --mapa-relleno-reposo: var(--color-superficie);
-  --mapa-relleno-resaltado: var(--copa-magenta-oscuro);
+  --mapa-relleno-resaltado: var(--celeste-hondo);
   --mapa-borde: var(--color-secundario);
   --mapa-borde-foco: var(--color-texto);
   --mapa-etiqueta: var(--color-texto);
-  --mapa-etiqueta-resaltada: var(--texto-lectura);
+  --mapa-etiqueta-resaltada: var(--blanco);
   --mapa-glifo: var(--color-secundario);
-  --mapa-glifo-resaltado: var(--texto-lectura);
-  /* Puntos de los árboles: claros con borde noche sobre el relleno resaltado del sector */
-  --punto-relleno: var(--texto-lectura);
-  --punto-borde: var(--tronco-noche);
-  --punto-resaltado: var(--copa-carmin);
+  --mapa-glifo-resaltado: var(--blanco);
+  /* Puntos de los árboles: blancos con borde azul sobre el relleno resaltado del sector */
+  --punto-relleno: var(--blanco);
+  --punto-borde: var(--upeu-azul);
+  --punto-resaltado: var(--upeu-ambar);
   --punto-grosor-borde: 1.5;
   --punto-grosor-demo: 2;
   --punto-trazo-demo: 3 2;
   --punto-escala-resaltado: 1.45;
-  /* Estrella de los árboles destacados: relleno ámbar con borde noche.
-     Relleno sobre el relleno resaltado del sector (magenta oscuro) 5.19:1 y sobre la superficie
-     oscura 7.08:1; borde noche sobre el neutro de lectura 13.73:1 y sobre la superficie clara 11.14:1.
+  /* Estrella de los árboles destacados: relleno amarillo con borde azul (azul sobre amarillo 9.24:1).
      Valen igual en los 2 temas. */
-  --punto-destacado: #ffd166;
-  --punto-destacado-borde: var(--tronco-noche);
+  --punto-destacado: var(--upeu-amarillo);
+  --punto-destacado-borde: var(--upeu-azul);
   --punto-destacado-escala: 1.25;
   --insignia-estrella-tamano: 1.125em;
   --mapa-opacidad-glifo: 0.75;
@@ -92,9 +102,7 @@
   --panel-ancho: 28rem;
   --hoja-asa-ancho: 2.5rem;
   --hoja-asa-alto: 0.3125rem;
-  /* Zona del asa donde se agarra la hoja del celular (44 px de alto menos el relleno) y lo que la
-     hoja se extiende bajo el borde de la pantalla para poder jalarla hacia arriba con elástico
-     (igual a HOJA_ARRASTRE.elasticoPx) */
+  /* Asa de la hoja del celular y cuánto se extiende bajo la pantalla (igual a HOJA_ARRASTRE.elasticoPx) */
   --hoja-asa-zona: 1.75rem;
   --hoja-extension: 24px;
   --foto-proporcion: 11 / 5;
@@ -114,10 +122,10 @@
   --retraso-escalonado: 40ms;
 
   /* Chips de estado general (el texto cumple 4.5:1 sobre su fondo) */
-  --estado-bueno-fondo: var(--texto-lectura);
-  --estado-bueno-texto: var(--tronco-noche);
-  --estado-regular-fondo: var(--copa-magenta-oscuro);
-  --estado-regular-texto: var(--blanco);
+  --estado-bueno-fondo: var(--blanco);
+  --estado-bueno-texto: var(--upeu-azul);
+  --estado-regular-fondo: var(--upeu-ambar);
+  --estado-regular-texto: var(--upeu-azul);
   --estado-malo-fondo: var(--copa-carmin);
   --estado-malo-texto: var(--blanco);
   --estado-otro-fondo: var(--color-superficie);
@@ -148,71 +156,72 @@
   /* Única sombra de lo que flota (hoja inferior y menú) */
   --sombra-flotante: 0 -8px 24px var(--color-sombra);
 
-  /* Superficies del navegador: selección en magenta oscuro con texto claro (6.6:1) */
-  --seleccion-fondo: var(--copa-magenta-oscuro);
-  --seleccion-texto: var(--texto-lectura);
+  --seleccion-fondo: var(--celeste-hondo);
+  --seleccion-texto: var(--blanco);
   --scrollbar-pulgar: var(--color-secundario);
   --scrollbar-pista: var(--color-fondo);
 }
 
-/* Tema claro: redefine solo los alias semánticos.
-   Sobre --texto-lectura: noche 13.7:1, magenta oscuro 6.6:1, magenta 5.2:1 y
-   carmín 4.1:1 (este último solo en títulos grandes y acentos). */
+/* Tema claro: redefine solo los alias semánticos. Sobre el fondo claro: azul 11.83:1, tenue 6.56:1,
+   celeste profundo 5.53:1. El celeste puro (2.79:1) no va sobre claro. */
 :root[data-tema='claro'] {
-  --color-fondo: var(--texto-lectura);
+  --color-fondo: var(--fondo-claro);
   --color-superficie: var(--superficie-clara);
-  --color-texto: var(--tronco-noche);
-  --color-secundario: var(--copa-magenta-oscuro);
-  /* Cartilla en claro: la tarjeta es la superficie clara; el bloque de CO₂ se invierte */
+  --color-texto: var(--upeu-azul);
+  --color-secundario: var(--celeste-profundo);
+  --color-borde: var(--celeste-profundo);
+  --color-acento: var(--upeu-azul);
+  --color-texto-sobre-acento: var(--blanco);
+  --color-realce: var(--upeu-azul);
+  --color-realce-2: var(--celeste-hondo);
+  --color-realce-3: var(--celeste-profundo);
   --color-tarjeta: var(--superficie-clara);
-  --color-texto-tenue: var(--sombra-violeta);
-  --color-texto-suave: var(--tronco-noche);
-  --color-pista: color-mix(in srgb, var(--tronco-noche) 18%, var(--superficie-clara));
-  --color-co2-fondo: var(--tronco-noche);
-  --color-co2-texto: var(--texto-lectura);
-  --color-co2-acento: var(--texto-lectura);
+  --color-texto-tenue: var(--azul-tenue);
+  --color-texto-suave: var(--upeu-azul);
+  --color-pista: color-mix(in srgb, var(--upeu-azul) 18%, var(--superficie-clara));
+  --color-co2-fondo: var(--upeu-azul);
+  --color-co2-texto: var(--blanco);
+  --color-co2-acento: var(--blanco);
+  --serie-0: var(--upeu-azul);
+  --serie-1: var(--celeste-profundo);
+  --serie-2: color-mix(in srgb, var(--upeu-ambar) 60%, var(--upeu-azul));
+  --serie-3: var(--celeste-hondo);
+  --serie-4: var(--azul-tenue);
   color-scheme: light;
 }
 
 /* ---------- Armazón del sitio y página de Inicio (se suman a los tokens de arriba) ----------
-   Contrastes calculados con la fórmula de WCAG 2.x. Texto normal: mínimo 4.5:1.
-   El carmín va solo en títulos grandes (3.32:1 sobre noche, 4.14:1 sobre el neutro de lectura). */
+   Contrastes con la fórmula WCAG 2.x. Texto normal: mínimo 4.5:1. */
 :root {
-  /* Franja de contraste (sectores): invierte el tema.
-     Oscuro: texto noche sobre el neutro de lectura 13.73:1, tenue (sombra violeta) 8.96:1,
-     botón blanco sobre magenta oscuro 7.48:1. */
-  --franja-contraste-fondo: var(--texto-lectura);
-  --franja-contraste-texto: var(--tronco-noche);
-  --franja-contraste-tenue: var(--sombra-violeta);
-  --franja-contraste-boton-fondo: var(--copa-magenta-oscuro);
+  /* Franja de contraste (sectores): invierte el tema. Oscuro: azul sobre fondo claro 11.83:1, tenue 6.56:1. */
+  --franja-contraste-fondo: var(--fondo-claro);
+  --franja-contraste-texto: var(--upeu-azul);
+  --franja-contraste-tenue: var(--azul-tenue);
+  --franja-contraste-boton-fondo: var(--celeste-hondo);
   --franja-contraste-boton-texto: var(--blanco);
 
   /* Mapa compacto de Inicio, sobre la franja de contraste.
-     Oscuro: etiqueta blanca sobre el relleno de campo (magenta oscuro) 7.48:1;
-     etiqueta noche sobre el relleno de ejemplo (superficie clara) 11.14:1;
-     nota sombra violeta sobre el relleno de ejemplo 7.26:1.
-     El punteado de los límites provisionales reutiliza --mapa-trazo-provisional. */
-  --mapa-inicio-relleno-campo: var(--copa-magenta-oscuro);
-  --mapa-inicio-borde-campo: var(--tronco-noche);
+     Oscuro: etiqueta blanca sobre el relleno de campo (celeste hondo) 6.3:1;
+     etiqueta azul sobre el relleno de ejemplo (superficie clara) 10.85:1; nota tenue 6.02:1. */
+  --mapa-inicio-relleno-campo: var(--celeste-hondo);
+  --mapa-inicio-borde-campo: var(--upeu-azul);
   --mapa-inicio-relleno-ejemplo: var(--superficie-clara);
-  --mapa-inicio-borde-ejemplo: var(--copa-magenta-oscuro);
-  --mapa-inicio-etiqueta: var(--tronco-noche);
+  --mapa-inicio-borde-ejemplo: var(--celeste-hondo);
+  --mapa-inicio-etiqueta: var(--upeu-azul);
   --mapa-inicio-etiqueta-campo: var(--blanco);
-  --mapa-inicio-nota: var(--sombra-violeta);
+  --mapa-inicio-nota: var(--azul-tenue);
 
-  /* Franja de cifras. Oscuro: texto de lectura sobre la tarjeta 11.85:1, texto suave 10.20:1,
-     texto tenue 8.99:1. El separador es decorativo. */
+  /* Franja de cifras. Oscuro: blanco sobre la tarjeta 10.67:1, tenue 7.57:1. Separador decorativo. */
   --franja-cifras-fondo: var(--superficie-tarjeta);
-  --cifras-separador: var(--sombra-violeta);
+  --cifras-separador: var(--superficie-media);
 
-  /* Botones. Principal: blanco sobre carmín 4.72:1 (el texto lectura daría 4.14:1);
-     el texto del botón va en 18 px o más y semibold.
-     Secundario: borde tenue sobre noche 10.42:1 (sobre el neutro de lectura, en claro, 8.96:1). */
-  --boton-principal-fondo: var(--copa-carmin);
-  --boton-principal-texto: var(--blanco);
+  /* Botones. Principal: azul sobre amarillo 9.24:1 (en claro, blanco sobre azul 12.61:1).
+     Secundario: borde tenue sobre azul 7.57:1. El hover mezcla el fondo con --boton-mezcla-hover. */
+  --boton-principal-fondo: var(--upeu-amarillo);
+  --boton-principal-texto: var(--upeu-azul);
   --boton-secundario-borde: var(--color-texto-tenue);
+  --boton-mezcla-hover: var(--upeu-azul);
 
-  /* Tamaños de Inicio. En 360 px: portada ≈ 45 px, título de franja ≈ 36 px, cifra ≈ 44 px. */
   --texto-portada: var(--texto-portada-grande);
   --texto-franja-titulo: clamp(2.25rem, 0.75rem + 5.4vw, 5rem);
   --texto-cifra: clamp(2.75rem, 1.5rem + 3.5vw, 4rem);
@@ -227,26 +236,27 @@
 }
 
 /* Tema claro: lo que cambia de los tokens de arriba.
-   Franja de contraste invertida: texto de lectura sobre noche 13.73:1, tenue 10.42:1,
-   botón noche sobre el neutro de lectura 13.73:1.
-   Mapa compacto: etiqueta de lectura sobre el relleno de ejemplo (tarjeta) 11.85:1, etiqueta
-   blanca sobre el relleno de campo 7.48:1, nota tenue sobre el relleno de ejemplo 8.99:1.
-   Cifras: texto noche sobre la superficie clara 11.14:1, texto tenue (sombra violeta) 7.26:1. */
+   Franja invertida: blanco sobre azul 12.61:1. Mapa compacto: etiqueta blanca sobre ejemplo 10.67:1 y
+   sobre campo 6.3:1. Cifras: azul sobre la superficie clara 10.85:1, tenue 6.02:1. */
 :root[data-tema='claro'] {
-  --franja-contraste-fondo: var(--tronco-noche);
-  --franja-contraste-texto: var(--texto-lectura);
+  --franja-contraste-fondo: var(--upeu-azul);
+  --franja-contraste-texto: var(--blanco);
   --franja-contraste-tenue: var(--texto-tenue);
-  --franja-contraste-boton-fondo: var(--texto-lectura);
-  --franja-contraste-boton-texto: var(--tronco-noche);
+  --franja-contraste-boton-fondo: var(--blanco);
+  --franja-contraste-boton-texto: var(--upeu-azul);
 
-  --mapa-inicio-borde-campo: var(--texto-lectura);
+  --mapa-inicio-borde-campo: var(--blanco);
   --mapa-inicio-relleno-ejemplo: var(--superficie-tarjeta);
   --mapa-inicio-borde-ejemplo: var(--texto-tenue);
-  --mapa-inicio-etiqueta: var(--texto-lectura);
+  --mapa-inicio-etiqueta: var(--blanco);
   --mapa-inicio-nota: var(--texto-tenue);
 
   --franja-cifras-fondo: var(--superficie-clara);
-  --cifras-separador: var(--copa-magenta-oscuro);
+  --cifras-separador: var(--celeste-hondo);
+
+  --boton-principal-fondo: var(--upeu-azul);
+  --boton-principal-texto: var(--blanco);
+  --boton-mezcla-hover: var(--blanco);
 }
 
 /* Esqueletos y tamaños del mapa compacto de Inicio (bloques decorativos, sin texto).

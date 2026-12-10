@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 import estilosBase from './estilos.css?raw'
 import estilosCifras from './cifras.estilos.css?raw'
 import estilosMapa from './mapa.estilos.css?raw'
+import estilosPortada from './portada.estilos.css?raw'
 
 // Todo el CSS de Inicio: el principal importa los otros dos.
-const estilosCss = [estilosBase, estilosMapa, estilosCifras].join('\n')
+const estilosCss = [estilosBase, estilosMapa, estilosCifras, estilosPortada].join('\n')
 
 // Texto del bloque «@media (prefers-reduced-motion: reduce) { … }»
 function bloqueMovimientoReducido(css: string): string {
@@ -73,27 +74,34 @@ describe('estilos de Inicio', () => {
   })
 })
 
-describe('escenario del árbol de la portada', () => {
+describe('banner de la portada', () => {
   const bloque = (selector: string) => {
-    const inicio = estilosBase.lastIndexOf(selector)
-    return inicio < 0 ? '' : estilosBase.slice(inicio, estilosBase.indexOf('}', inicio))
+    const inicio = estilosPortada.indexOf(selector)
+    return inicio < 0 ? '' : estilosPortada.slice(inicio, estilosPortada.indexOf('}', inicio))
   }
-  const compartido = bloque('.inicio-portada__arbol::before,')
-  const halo = bloque('.inicio-portada__arbol::before {')
-  const suelo = bloque('.inicio-portada__arbol::after {')
 
-  it('el árbol tiene un halo y una sombra de suelo hechos con tokens', () => {
-    expect(halo).toMatch(/radial-gradient/)
-    expect(halo).toMatch(/var\(--copa-magenta-oscuro\)/)
-    expect(suelo).toMatch(/radial-gradient/)
-    expect(suelo).toMatch(/var\(--color-sombra\)/)
-    expect(halo + suelo).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)
+  it('el archivo principal importa los estilos de la portada', () => {
+    expect(estilosBase).toContain("@import './portada.estilos.css'")
   })
 
-  it('van detrás del árbol, sin animarse y sin atrapar clics', () => {
-    expect(compartido).toMatch(/z-index:\s*-1/)
-    expect(compartido).toMatch(/pointer-events:\s*none/)
-    expect(compartido + halo + suelo).not.toMatch(/animation|transition/)
-    expect(bloque('.inicio-portada__arbol {')).toMatch(/isolation:\s*isolate/)
+  it('la foto cubre el banner detrás del degradado, que no atrapa clics', () => {
+    expect(bloque('.inicio-portada__foto {')).toMatch(/object-fit:\s*cover/)
+    expect(bloque('.inicio-portada__foto {')).toMatch(/z-index:\s*-2/)
+    const degradado = bloque('.inicio-portada::before')
+    expect(degradado).toMatch(/linear-gradient/)
+    expect(degradado).toMatch(/pointer-events:\s*none/)
+  })
+
+  it('el texto y los botones usan los tokens del banner, no los del tema', () => {
+    const banner = bloque('.inicio-portada {')
+    expect(banner).toMatch(/color:\s*var\(--banner-texto\)/)
+    expect(banner).toMatch(/--boton-secundario-texto:\s*var\(--banner-texto\)/)
+    expect(estilosPortada).not.toMatch(/var\(--color-(texto|acento)/)
+  })
+
+  it('el contador va arriba a la derecha desde el ancho de escritorio', () => {
+    const escritorio = estilosPortada.slice(estilosPortada.indexOf('@media (min-width: 64rem)'))
+    expect(escritorio).toMatch(/position:\s*absolute/)
+    expect(escritorio).toMatch(/inset-inline-end/)
   })
 })

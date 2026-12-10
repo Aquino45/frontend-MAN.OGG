@@ -21,7 +21,7 @@ describe('VistaExplorar: entrada escalonada de la lista', () => {
     reiniciarApi()
   })
 
-  it('la primera vez que se ve la lista, cada fila entra con su turno', async () => {
+  it('la primera vez que se ve la lista, cada tarjeta entra con su turno', async () => {
     ver()
     await esperarLista()
     const turnos = filas().map((fila) => fila.style.getPropertyValue('--indice'))
@@ -31,7 +31,7 @@ describe('VistaExplorar: entrada escalonada de la lista', () => {
     for (const fila of filas()) expect(fila).toHaveClass('explorar__item--entra')
   })
 
-  it('pasado el tiempo de la entrada, filtrar no vuelve a animar las filas', async () => {
+  it('pasado el tiempo de la entrada, filtrar no vuelve a animar las tarjetas', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     ver()
     await esperarLista()

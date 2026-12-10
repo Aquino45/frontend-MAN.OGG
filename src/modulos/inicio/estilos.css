@@ -3,8 +3,9 @@
    El mapa compacto y las cifras tienen sus propios archivos. */
 @import './mapa.estilos.css';
 @import './cifras.estilos.css';
-@import './destacados.estilos.css';
+@import './especies.estilos.css';
 @import './arbol.estilos.css';
+@import './portada.estilos.css';
 .inicio {
   min-inline-size: 0;
 }
@@ -24,99 +25,6 @@
 
 .inicio-aparece--oculta {
   opacity: 0;
-}
-
-/* ---------- Portada ---------- */
-.inicio-portada__contenido {
-  max-inline-size: var(--inicio-ancho-maximo);
-  margin-inline: auto;
-  padding: var(--espacio-6) var(--espacio-3);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-5);
-}
-
-.inicio-portada__texto {
-  flex: 999 1 32.5rem;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-4);
-}
-
-.inicio-portada__antetitulo {
-  margin: 0;
-  font-family: var(--fuente-etiqueta);
-  font-weight: var(--etiqueta-peso);
-  font-size: var(--texto-antetitulo);
-  text-transform: uppercase;
-  letter-spacing: var(--etiqueta-espaciado);
-  color: var(--color-texto-tenue);
-  overflow-wrap: anywhere;
-}
-
-.inicio-portada__titulo {
-  margin: 0;
-  font-family: var(--fuente-display);
-  font-weight: 800;
-  font-size: var(--texto-portada);
-  line-height: var(--interlinea-display);
-  letter-spacing: var(--tracking-display);
-  overflow-wrap: break-word;
-}
-
-/* El carmín va solo en el título grande (3.32:1 sobre noche; 4.14:1 sobre el neutro de lectura) */
-.inicio-portada__acento {
-  color: var(--color-acento);
-}
-
-.inicio-portada__frase {
-  margin: 0;
-  max-inline-size: min(var(--inicio-ancho-frase), var(--medida-cuerpo));
-  font-size: var(--texto-frase);
-  line-height: var(--interlinea-cuerpo);
-  color: var(--color-texto-suave);
-}
-
-.inicio-portada__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-3);
-}
-
-.inicio-portada__arbol {
-  position: relative;
-  isolation: isolate;
-  flex: 1 0 auto;
-  min-inline-size: 0;
-  display: flex;
-  justify-content: center;
-}
-
-/* Escenario del árbol: un halo magenta suave detrás de la copa y la sombra del suelo bajo el tronco.
-   Solo colores de la paleta, sin movimiento y sin atrapar clics. */
-.inicio-portada__arbol::before,
-.inicio-portada__arbol::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.inicio-portada__arbol::before {
-  inset: -6% 6% 8%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--copa-magenta-oscuro) 42%, transparent),
-    transparent
-  );
-}
-
-.inicio-portada__arbol::after {
-  inset: auto 18% -3%;
-  block-size: 9%;
-  background: radial-gradient(closest-side, var(--color-sombra), transparent);
 }
 
 /* ---------- Franja de sectores (contraste) ---------- */

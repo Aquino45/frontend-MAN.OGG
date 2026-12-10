@@ -65,7 +65,7 @@ describe('hojas', () => {
   const hoja: EspecificacionHoja = {
     x: 12,
     y: 20,
-    clase: 'carmin',
+    clase: 'medio',
     pasos: 10,
     derivaPorPaso: 0,
     retrasoMs: 0,

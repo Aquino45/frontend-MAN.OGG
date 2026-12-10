@@ -15,6 +15,10 @@ const RECORTES_ESQUINA: Readonly<Record<number, readonly number[]>> = {
   2: [2, 1],
   3: [3, 1, 1],
   4: [4, 2, 1, 1],
+  5: [5, 3, 2, 1, 1],
+  6: [6, 4, 3, 2, 1, 1],
+  7: [7, 5, 4, 3, 2, 1, 1],
+  8: [8, 6, 4, 3, 2, 2, 1, 1],
 }
 
 function recorteDeFila(fila: number, alto: number, esquina: number): number {
@@ -75,6 +79,25 @@ export function bordeExterior(celdas: readonly Celda[]): Celda[] {
     }
   }
   return unirCeldas(borde)
+}
+
+// Las celdas de `celdas` que tienen algún vecino (arriba, abajo, izquierda o derecha) fuera de ellas:
+// el anillo de 1 celda de la silueta, por dentro
+export function anilloInterior(celdas: readonly Celda[]): Celda[] {
+  const dentro = new Set(celdas.map(([x, y]) => clave(x, y)))
+  return celdas.filter(
+    ([x, y]) =>
+      !dentro.has(clave(x, y - 1)) ||
+      !dentro.has(clave(x, y + 1)) ||
+      !dentro.has(clave(x - 1, y)) ||
+      !dentro.has(clave(x + 1, y)),
+  )
+}
+
+// Las celdas de `celdas` que también están en `otras`
+export function interseccionDeCeldas(celdas: readonly Celda[], otras: readonly Celda[]): Celda[] {
+  const dentro = new Set(otras.map(([x, y]) => clave(x, y)))
+  return celdas.filter(([x, y]) => dentro.has(clave(x, y)))
 }
 
 export function restarCeldas(base: readonly Celda[], quitar: readonly Celda[]): Celda[] {

@@ -117,26 +117,26 @@ describe('Cabecera', () => {
     expect(screen.getByRole('button', { name: /tema/i })).toBeInTheDocument()
   })
 
-  it('la navegación trae los 4 enlaces: Inicio, Mapa, Árboles y Cifras, en ese orden', () => {
+  it('la navegación trae los 4 enlaces: Inicio, Mapa, Especies y Cifras, en ese orden', () => {
     verCabecera(RUTAS.inicio)
     const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
     const enlaces = within(navegacion).getAllByRole('link')
     expect(enlaces.map((enlace) => enlace.textContent)).toEqual([
       TEXTOS_ARMAZON.inicio,
       TEXTOS_ARMAZON.mapa,
-      TEXTOS_ARMAZON.arboles,
+      TEXTOS_ARMAZON.especies,
       TEXTOS_ARMAZON.cifras,
     ])
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
       RUTAS.inicio,
       RUTAS.mapa,
-      RUTAS.arboles,
+      RUTAS.especies,
       RUTAS.cifras,
     ])
   })
 
   it.each([
-    [RUTAS.arboles, TEXTOS_ARMAZON.arboles],
+    [RUTAS.especies, TEXTOS_ARMAZON.especies],
     [RUTAS.cifras, TEXTOS_ARMAZON.cifras],
   ])('en «%s» solo «%s» lleva aria-current', (ruta, nombre) => {
     verCabecera(ruta)

@@ -21,40 +21,38 @@ function montar(url: string) {
 
 describe('useFiltrosEnUrl', () => {
   it('lee los filtros de la URL al montar', () => {
-    const { result } = montar(`${RUTAS.arboles}?q=molle&sector=2&destacados=1`)
+    const { result } = montar(`${RUTAS.especies}?q=molle&sector=2&origen=campo`)
     expect(result.current.filtros.filtros).toMatchObject({
       busqueda: 'molle',
       sectorId: 2,
-      soloDestacados: true,
+      origen: 'campo',
     })
   })
 
   it('cambiar un filtro escribe la URL y agrega una entrada al historial', () => {
-    const { result } = montar(RUTAS.arboles)
+    const { result } = montar(RUTAS.especies)
     act(() => result.current.filtros.cambiar({ sectorId: 3 }))
-    expect(result.current.ubicacion.pathname).toBe(RUTAS.arboles)
+    expect(result.current.ubicacion.pathname).toBe(RUTAS.especies)
     expect(result.current.ubicacion.search).toBe('?sector=3')
     expect(result.current.tipo).toBe('PUSH')
     expect(result.current.filtros.filtros.sectorId).toBe(3)
   })
 
   it('escribir en el buscador reemplaza la entrada para no llenar el historial', () => {
-    const { result } = montar(RUTAS.arboles)
+    const { result } = montar(RUTAS.especies)
     act(() => result.current.filtros.cambiar({ busqueda: 'mo' }, true))
     expect(result.current.ubicacion.search).toBe('?q=mo')
     expect(result.current.tipo).toBe('REPLACE')
   })
 
   it('cambiar un filtro conserva los demás', () => {
-    const { result } = montar(`${RUTAS.arboles}?sector=1`)
+    const { result } = montar(`${RUTAS.especies}?sector=1`)
     act(() => result.current.filtros.cambiar({ origen: 'campo' }))
     expect(result.current.ubicacion.search).toBe('?sector=1&origen=campo')
   })
 
   it('limpiar borra todos los parámetros', () => {
-    const { result } = montar(
-      `${RUTAS.arboles}?q=a&sector=1&estado=Bueno&destacados=1&origen=campo`,
-    )
+    const { result } = montar(`${RUTAS.especies}?q=a&sector=1&origen=campo`)
     act(() => result.current.filtros.limpiar())
     expect(result.current.ubicacion.search).toBe('')
     expect(result.current.filtros.filtros.busqueda).toBe('')

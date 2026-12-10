@@ -22,7 +22,7 @@
   --duracion-filtro: 260ms;
   --retraso-escalonado-grafico: 30ms;
   /* Inicio con presencia: entrada de las tarjetas destacadas y dibujo del mapa chico (una vez) */
-  --retraso-escalonado-destacado: 50ms;
+  --retraso-escalonado-zona: 50ms;
   --duracion-dibujo-mapa: 280ms;
   --retraso-dibujo-mapa: 90ms;
   /* Cascada de los puntos de los árboles al entrar a un sector por primera vez */
@@ -40,7 +40,5 @@
   --escala-activo: 0.96;
   /* Tarjetas y filas vivas: cuánto suben con el cursor (la sombra aparece con opacidad, no se anima) */
   --elevacion-hover: -3px;
-  /* Destello de la estrella de un destacado al aparecer */
-  --duracion-destello: 280ms;
   --alto-hoja: 85dvh;
 }

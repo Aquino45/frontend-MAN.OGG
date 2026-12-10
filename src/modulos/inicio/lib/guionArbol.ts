@@ -51,7 +51,7 @@ export function planCuadro(cuadro: number): PlanAnimacion {
 export interface EspecificacionHoja {
   x: number
   y: number
-  clase: 'carmin' | 'oscuro'
+  clase: 'medio' | 'contorno'
   // Cuántas celdas baja, de a una por paso
   pasos: number
   // Cuánto se corre de lado por cada paso, además del zigzag de 1 celda

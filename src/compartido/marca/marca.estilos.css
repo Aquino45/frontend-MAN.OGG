@@ -1,52 +1,110 @@
-/* Marca del producto: los dibujos pixel (cada letra del dibujo es un color de la paleta), el logo y la
-   co-marca con la UPeU. Todo el color sale de tokens. */
-
-.marca-px--C {
-  fill: var(--copa-carmin);
-}
-
-.marca-px--O {
-  fill: var(--copa-magenta-oscuro);
-}
-
-/* Brillos y bordes: el borde de 1 celda evita que un tronco se pierda sobre el fondo */
-.marca-px--M,
-.marca-px--B {
-  fill: var(--copa-magenta);
-}
-
-.marca-px--N {
-  fill: var(--tronco-noche);
-}
-
-.marca-px--V {
-  fill: var(--sombra-violeta);
-}
-
-.marca-px--W {
-  fill: var(--blanco);
-}
+/* Marca del producto: los dibujos pixel (cada letra del dibujo es un tono de follaje o de corteza, ver
+   follaje.tokens.css), el logo y la co-marca con la UPeU. Todo el color sale de tokens. */
 
 /* El color del fondo separa la insignia de lo que tiene debajo */
 .marca-px--F {
   fill: var(--color-fondo);
 }
 
-.marca-px--T {
-  fill: var(--arbol-tronco);
+/* Tonos de follaje y de corteza (sprites por especie y símbolo del logo). S sombra, E medio, L luz,
+   K contorno de la copa, A acento de la especie, Q corteza, P corteza en sombra, R borde del tronco,
+   Y insignia del símbolo y Z su visto (amarillo sobre azul y al revés según el tema) */
+.marca-px--S {
+  fill: var(--sprite-sombra);
 }
 
-/* El relleno del tronco: un paso más claro que el fondo en oscuro; en claro, el tronco de la paleta */
+.marca-px--E {
+  fill: var(--sprite-medio);
+}
+
+.marca-px--L {
+  fill: var(--sprite-luz);
+}
+
+.marca-px--K {
+  fill: var(--sprite-contorno);
+}
+
+.marca-px--A {
+  fill: var(--sprite-acento);
+}
+
+.marca-px--Q {
+  fill: var(--corteza);
+}
+
+.marca-px--R {
+  fill: var(--corteza-borde);
+}
+
+.marca-px--P {
+  fill: var(--corteza-sombra);
+}
+
+.marca-px--Y {
+  fill: var(--simbolo-insignia);
+}
+
+.marca-px--Z {
+  fill: var(--simbolo-visto);
+}
+
 .sprite-arbol,
 .simbolo-logo {
-  --arbol-tronco: var(--sombra-violeta);
   display: block;
   shape-rendering: crispEdges;
 }
 
-:root[data-tema='claro'] .sprite-arbol,
+/* Insignia del símbolo: amarillo con visto azul en oscuro; azul con visto amarillo en claro */
+.simbolo-logo {
+  --simbolo-insignia: var(--upeu-amarillo);
+  --simbolo-visto: var(--upeu-azul);
+}
+
 :root[data-tema='claro'] .simbolo-logo {
-  --arbol-tronco: var(--tronco-noche);
+  --simbolo-insignia: var(--upeu-azul);
+  --simbolo-visto: var(--upeu-amarillo);
+}
+
+/* Colores del sprite y del símbolo: los del follaje base (genérico) y, por especie, su variación de verde */
+.sprite-arbol,
+.simbolo-logo {
+  --sprite-sombra: var(--follaje-sombra);
+  --sprite-medio: var(--follaje-medio);
+  --sprite-luz: var(--follaje-luz);
+  --sprite-contorno: var(--follaje-contorno);
+  --sprite-acento: var(--follaje-medio);
+}
+
+.sprite-arbol[data-especie='palma'] {
+  --sprite-sombra: var(--follaje-palma-sombra);
+  --sprite-medio: var(--follaje-palma-medio);
+  --sprite-luz: var(--follaje-palma-luz);
+  --sprite-contorno: var(--follaje-palma-contorno);
+  --sprite-acento: var(--follaje-palma-acento);
+}
+
+.sprite-arbol[data-especie='huarango'] {
+  --sprite-sombra: var(--follaje-huarango-sombra);
+  --sprite-medio: var(--follaje-huarango-medio);
+  --sprite-luz: var(--follaje-huarango-luz);
+  --sprite-contorno: var(--follaje-huarango-contorno);
+  --sprite-acento: var(--follaje-huarango-acento);
+}
+
+.sprite-arbol[data-especie='molle'] {
+  --sprite-sombra: var(--follaje-molle-sombra);
+  --sprite-medio: var(--follaje-molle-medio);
+  --sprite-luz: var(--follaje-molle-luz);
+  --sprite-contorno: var(--follaje-molle-contorno);
+  --sprite-acento: var(--follaje-molle-acento);
+}
+
+.sprite-arbol[data-especie='ficus'] {
+  --sprite-sombra: var(--follaje-ficus-sombra);
+  --sprite-medio: var(--follaje-ficus-medio);
+  --sprite-luz: var(--follaje-ficus-luz);
+  --sprite-contorno: var(--follaje-ficus-contorno);
 }
 
 /* El sprite llena el espacio que le da su contenedor */

@@ -1,20 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorApi } from '@/api/cliente'
+import { TEXTOS_CARTILLA, TEXTOS_ESTADOS, TEXTOS_EXPLORAR } from '@/config/constantes'
 import {
-  PARAMETROS_URL,
-  RUTAS,
-  TEXTOS_CARTILLA,
-  TEXTOS_DESTACADO,
-  TEXTOS_ESTADOS,
-  TEXTOS_EXPLORAR,
-} from '@/config/constantes'
-import {
-  codigosVisibles,
   contador,
   esperarLista,
   filas,
-  MOTIVO,
+  nombresVisibles,
   obtenerSectoresFalso,
   prepararApi,
   reiniciarApi,
@@ -27,15 +19,16 @@ vi.mock('@/api/cliente', async (importarOriginal) => ({
   obtenerArbolesDeSector: vi.fn(),
 }))
 
-describe('VistaExplorar', () => {
+describe('VistaExplorar (Especies)', () => {
   beforeEach(prepararApi)
   afterEach(reiniciarApi)
 
-  it('tiene un solo h1 y la lista usa solo el resumen: no pide el detalle de ningún árbol', async () => {
+  it('tiene un solo h1 «Especies» y un h2 de resultados', async () => {
     ver()
     await esperarLista()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('heading', { level: 1, name: TEXTOS_EXPLORAR.titulo })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 1, name: 'Especies' })).toBeVisible()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(TEXTOS_EXPLORAR.titulo)
     expect(screen.getAllByRole('heading', { level: 2 }).map((t) => t.textContent)).toEqual([
       TEXTOS_EXPLORAR.resultados,
     ])
@@ -55,57 +48,63 @@ describe('VistaExplorar', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_EXPLORAR.error)
     fireEvent.click(screen.getByRole('button', { name: TEXTOS_ESTADOS.reintentar }))
     await esperarLista()
-    expect(filas()).toHaveLength(4)
+    expect(filas()).toHaveLength(5)
   })
 
-  it('lista todos los árboles en orden estable (sector y código) con un enlace a /mapa cada uno', async () => {
-    ver()
+  it('una tarjeta por especie, sector y origen, en orden estable, y sin enlaces ni códigos de árbol', async () => {
+    const { container } = ver()
     await esperarLista()
-    const esperados = ['S01-A001', 'S01-A002', 'S02-A001', 'S02-A002'].map((codigo) => {
-      const sector = Number(codigo.slice(1, 3))
-      const consulta = new URLSearchParams({
-        [PARAMETROS_URL.sector]: String(sector),
-        [PARAMETROS_URL.arbol]: codigo,
-      })
-      return `${RUTAS.mapa}?${consulta.toString()}`
-    })
-    expect(codigosVisibles()).toEqual(esperados)
+    expect(nombresVisibles()).toEqual(['Palma real', 'Molle', 'Álamo', 'Huarango', 'Huarango'])
+    expect(screen.queryAllByRole('link')).toHaveLength(0)
+    expect(container.textContent).not.toMatch(/S0\d-A\d/)
+    expect(container.querySelector('.explorar-especie__codigo')).toBeNull()
   })
 
-  it('el contador dice «N árboles» con plural correcto y avisa con aria-live polite', async () => {
+  it('el contador dice «N especies» con plural correcto y avisa con aria-live polite', async () => {
     ver()
     await esperarLista()
     expect(contador()).toHaveAttribute('aria-live', 'polite')
-    expect(contador()).toHaveTextContent('4 árboles')
+    expect(contador()).toHaveTextContent('5 especies')
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'molle' } })
-    await waitFor(() => expect(contador()).toHaveTextContent('1 árbol'))
-    expect(contador().textContent).not.toContain('árboles')
+    await waitFor(() => expect(contador()).toHaveTextContent('1 especie'))
+    expect(contador().textContent).not.toContain('especies')
   })
 
-  it('cada fila muestra nombre, científico en cursiva, código, sector y estado; «Sin dato» donde falta', async () => {
+  it('cada tarjeta muestra nombre común, científico en cursiva, sector y número de ejemplares', async () => {
     ver()
     await esperarLista()
-    const fila = filas()[0]
-    expect(within(fila).getByText('Molle')).toBeVisible()
-    expect(within(fila).getByText('Schinus molle').tagName).toBe('EM')
-    expect(fila).toHaveTextContent('S01-A001 · Sector 1')
-    expect(fila).toHaveTextContent(`${TEXTOS_CARTILLA.estado}: Bueno`)
-    const sinNombre = filas()[3]
-    expect(sinNombre.querySelectorAll('.sin-dato').length).toBeGreaterThanOrEqual(2)
+    const palma = filas()[0]
+    expect(within(palma).getByText('Palma real')).toBeVisible()
+    expect(within(palma).getByText('Roystonea regia').tagName).toBe('EM')
+    expect(palma).toHaveTextContent('Sector 1')
+    expect(palma).toHaveTextContent(`2 ${TEXTOS_EXPLORAR.ejemplares}`)
+    expect(filas()[1]).toHaveTextContent(`1 ${TEXTOS_EXPLORAR.ejemplar}`)
+    expect(filas()[1]).not.toHaveTextContent(`1 ${TEXTOS_EXPLORAR.ejemplares}`)
+    expect(palma.querySelector('.sprite-arbol')).not.toBeNull()
   })
 
-  it('un destacado de ejemplo lleva estrella, «Destacado», el sello y su miniatura, pero no el motivo', async () => {
+  it('«Sin dato» donde falta el nombre científico', async () => {
     ver()
     await esperarLista()
-    const fila = filas()[2]
-    expect(within(fila).getByText(TEXTOS_DESTACADO.etiqueta)).toBeVisible()
-    expect(fila.querySelector('.explorar-fila__estrella')).toHaveAttribute('aria-hidden', 'true')
-    expect(within(fila).getByText(TEXTOS_CARTILLA.selloDemo)).toBeVisible()
-    expect(fila.querySelector('img')).toHaveAttribute('src', 'https://fotos.invalid/h.jpg')
-    expect(screen.queryByText(MOTIVO)).not.toBeInTheDocument()
-    // Los de campo sin destacar no llevan ninguna de las dos marcas
-    expect(within(filas()[0]).queryByText(TEXTOS_DESTACADO.etiqueta)).not.toBeInTheDocument()
-    expect(within(filas()[0]).queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
-    expect(filas()[0].querySelector('.sprite-arbol')).not.toBeNull()
+    const alamo = filas()[2]
+    expect(alamo.querySelectorAll('.sin-dato')).toHaveLength(1)
+  })
+
+  it('«Dato de ejemplo» solo en las de ejemplo, y la misma especie de campo va en su propia tarjeta', async () => {
+    ver()
+    await esperarLista()
+    const conSello = filas().filter((fila) => within(fila).queryByText(TEXTOS_CARTILLA.selloDemo))
+    expect(conSello).toHaveLength(1)
+    expect(conSello[0]).toHaveTextContent('Huarango')
+    expect(within(filas()[3]).queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
+  })
+
+  it('ya no tiene estrella, «Destacado», estado general ni «Solo destacados»', async () => {
+    const { container } = ver()
+    await esperarLista()
+    expect(container.querySelector('.explorar-especie__estrella')).toBeNull()
+    expect(screen.queryByText(/destacad/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/estado general/i)).not.toBeInTheDocument()
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   })
 })

@@ -1,5 +1,5 @@
 /* Sistema único de botones: primario, secundario e ícono.
-   Primario: blanco sobre carmín 4.72:1 (el texto del botón va semibold).
+   Primario: azul sobre amarillo 9.24:1 (en claro, blanco sobre azul); el texto va semibold.
    Secundario: borde tenue y texto del tema; el borde pasa al acento al pasar el cursor.
    Ícono: 44 px por lado, con el dibujo centrado.
    El modificador de píldora es solo para el botón principal de la portada. */
@@ -8,7 +8,7 @@
   --boton-fondo: var(--boton-principal-fondo);
   --boton-texto: var(--boton-principal-texto);
   --boton-borde: transparent;
-  --boton-fondo-hover: color-mix(in srgb, var(--boton-fondo) 80%, var(--tronco-noche));
+  --boton-fondo-hover: color-mix(in srgb, var(--boton-fondo) 80%, var(--boton-mezcla-hover));
   --boton-borde-hover: transparent;
   display: inline-flex;
   align-items: center;
