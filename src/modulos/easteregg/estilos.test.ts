@@ -125,50 +125,20 @@ describe('estilos del easter egg', () => {
     })
   })
 
-  describe('transición de salida', () => {
-    it('al romperse, la capa deja ver lo de abajo: sin fondo propio y sin capturar clics', () => {
-      const saliendo = regla('.easteregg--saliendo')
-      expect(saliendo).toMatch(/background:\s*transparent/)
-      expect(saliendo).toMatch(/pointer-events:\s*none/)
-    })
-
-    it('la rotura y sus grietas no capturan clics y llenan la pantalla', () => {
-      expect(regla('.easteregg__rotura')).toMatch(/position:\s*absolute/)
-      expect(regla('.easteregg__rotura')).toMatch(/pointer-events:\s*none/)
-      expect(regla('.easteregg__grietas')).toMatch(/pointer-events:\s*none/)
-    })
-
-    it('cada fragmento recorta con su polígono y se mueve, gira y se desvanece con retardo propio', () => {
-      const fragmento = regla('.easteregg__fragmento')
-      expect(fragmento).toMatch(/clip-path:\s*var\(--fragmento-clip\)/)
-      expect(fragmento).toMatch(/background:\s*var\(--tronco-noche\)/)
-      expect(fragmento).toMatch(
-        /animation:[^;]*easteregg-fragmento[^;]*var\(--fragmento-retardo\)[^;]*both/,
-      )
-      expect(css).toMatch(
-        /@keyframes easteregg-fragmento\s*\{[\s\S]*?transform:[^;]*var\(--fragmento-dx\)[^;]*rotate\(var\(--fragmento-giro\)\)[\s\S]*?opacity:\s*0/,
-      )
-    })
-
-    it('las grietas son líneas finas y claras de token que se ven un instante', () => {
-      expect(css).toMatch(/\.easteregg__grieta\s*\{[^}]*stroke:\s*var\(--texto-lectura\)/)
-      expect(css).toMatch(/\.easteregg__grieta\s*\{[^}]*vector-effect:\s*non-scaling-stroke/)
-      expect(css).toMatch(/\.easteregg__grietas\s*\{[^}]*animation:[^;]*easteregg-grietas/)
-    })
-
-    it('con «reducir movimiento» solo hay un fundido de opacidad', () => {
-      expect(regla('.easteregg--fundido')).toMatch(/animation:\s*easteregg-fundido/)
+  describe('salida con crossfade', () => {
+    it('la capa entera se funde a opacidad 0 y no captura clics', () => {
+      expect(regla('.easteregg--saliendo')).toMatch(/pointer-events:\s*none/)
       expect(css).toMatch(/@keyframes easteregg-fundido\s*\{[\s\S]*?opacity:\s*0/)
+    })
+
+    it('el crossfade también corre con teclado (Escape) y con «reducir movimiento», que anulan animaciones', () => {
       expect(css).toMatch(
-        /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^@]*\.easteregg__fragmento[^}]*\{[^}]*animation:\s*none/,
+        /:root \.easteregg\.easteregg--saliendo\s*\{[^}]*animation:\s*easteregg-fundido var\(--salida-duracion\) ease-out both !important/,
       )
     })
 
-    it('la copia del contenido en cada fragmento se distribuye igual que la capa', () => {
-      const copia = regla('.easteregg__copia')
-      expect(copia).toMatch(/position:\s*absolute/)
-      expect(copia).toMatch(/place-items:\s*center/)
-      expect(copia).toMatch(/align-content:\s*center/)
+    it('no queda nada del vidrio roto', () => {
+      expect(css).not.toMatch(/fragmento|grieta|rotura|clip-path/)
     })
   })
 })

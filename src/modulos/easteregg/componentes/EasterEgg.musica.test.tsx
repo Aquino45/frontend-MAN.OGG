@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, useNavigate } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EASTER_EGG_DURACION_MS } from '@/config/easteregg'
-import { MUSICA_FADE_MS, ROTURA_TOTAL_MS } from '@/config/transicionEasterEgg'
+import { MUSICA_FADE_MS, CROSSFADE_MS } from '@/config/transicionEasterEgg'
 import {
   MUSICA_EASTER_EGG,
   MUSICA_ESPERA_AUTOPLAY_MS,
@@ -234,7 +234,7 @@ describe('EasterEgg: música de YouTube', () => {
       expect(jugador.destroy).not.toHaveBeenCalled()
       expect(jugador.setVolume).toHaveBeenCalledTimes(1)
       act(() => void vi.advanceTimersByTime(1))
-      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS - 1))
+      act(() => void vi.advanceTimersByTime(CROSSFADE_MS - 1))
       expect(capa()).toBeInTheDocument()
       expect(jugador.destroy).not.toHaveBeenCalled()
       act(() => void vi.advanceTimersByTime(1))
@@ -254,7 +254,7 @@ describe('EasterEgg: música de YouTube', () => {
       expect(volumenes.at(-1)).toBe(0)
       expect([...volumenes].sort((a, b) => b - a)).toEqual(volumenes)
       expect(jugador.destroy).not.toHaveBeenCalled()
-      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS - MUSICA_FADE_MS))
+      act(() => void vi.advanceTimersByTime(CROSSFADE_MS - MUSICA_FADE_MS))
       expect(jugador.stopVideo).toHaveBeenCalledTimes(1)
       expect(jugador.destroy).toHaveBeenCalledTimes(1)
     })
@@ -280,7 +280,7 @@ describe('EasterEgg: música de YouTube', () => {
       await apiLista()
       JugadorFalso.creados[0].emitir('onReady')
       fireEvent.keyDown(window, { key: 'Escape' })
-      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS + 1))
+      act(() => void vi.advanceTimersByTime(CROSSFADE_MS + 1))
       expect(capa()).not.toBeInTheDocument()
       expect(vi.getTimerCount()).toBe(0)
     })
@@ -357,7 +357,7 @@ describe('EasterEgg: música de YouTube', () => {
         document.querySelector(SCRIPT)?.dispatchEvent(new Event('error'))
       })
       fireEvent.keyDown(window, { key: 'Escape' })
-      act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
+      act(() => void vi.advanceTimersByTime(CROSSFADE_MS))
       expect(capa()).not.toBeInTheDocument()
     })
   })

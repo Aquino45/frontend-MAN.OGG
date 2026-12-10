@@ -7,7 +7,7 @@ import {
   EASTER_EGG_VERSICULO,
   PROBABILIDAD_EASTER_EGG,
 } from '@/config/easteregg'
-import { FUNDIDO_REDUCIDO_MS, ROTURA_TOTAL_MS } from '@/config/transicionEasterEgg'
+import { FUNDIDO_REDUCIDO_MS, CROSSFADE_MS } from '@/config/transicionEasterEgg'
 import { EasterEgg } from './EasterEgg'
 
 function Navegador() {
@@ -136,7 +136,7 @@ describe('EasterEgg: duración fija', () => {
     expect(PROBABILIDAD_EASTER_EGG).toBe(0.00777)
   })
 
-  it('sigue entero a los 9999 ms; a los 10000 ms empieza a romperse y al terminar la transición ya no está', () => {
+  it('sigue entero a los 9999 ms; a los 10000 ms empieza el crossfade y al terminar la transición ya no está', () => {
     montar(() => 0)
     ir('ir al mapa')
     expect(capa()).toBeInTheDocument()
@@ -147,7 +147,7 @@ describe('EasterEgg: duración fija', () => {
     expect(capa()).not.toHaveClass('easteregg--saliendo')
     avanzar(1)
     expect(capa()).toHaveClass('easteregg--saliendo')
-    avanzar(ROTURA_TOTAL_MS - 1)
+    avanzar(CROSSFADE_MS - 1)
     expect(capa()).toBeInTheDocument()
     avanzar(1)
     expect(capa()).not.toBeInTheDocument()
@@ -157,7 +157,7 @@ describe('EasterEgg: duración fija', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
-    avanzar(ROTURA_TOTAL_MS)
+    avanzar(CROSSFADE_MS)
     expect(capa()).not.toBeInTheDocument()
     expect(sinPendientes()).toBe(0)
   })
@@ -174,7 +174,7 @@ describe('EasterEgg: duración fija', () => {
     ir('ir al mapa')
     expect(capa()).toHaveAttribute('data-movimiento', 'reducido')
     avanzar(EASTER_EGG_DURACION_MS)
-    expect(capa()).toHaveClass('easteregg--fundido')
+    expect(capa()).toHaveClass('easteregg--saliendo')
     avanzar(FUNDIDO_REDUCIDO_MS - 1)
     expect(capa()).toBeInTheDocument()
     avanzar(1)
@@ -187,7 +187,7 @@ describe('EasterEgg: duración fija', () => {
     avanzar(1000)
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(capa()).toHaveClass('easteregg--saliendo')
-    avanzar(ROTURA_TOTAL_MS)
+    avanzar(CROSSFADE_MS)
     expect(capa()).not.toBeInTheDocument()
     expect(sinPendientes()).toBe(0)
   })
@@ -228,14 +228,14 @@ describe('EasterEgg: duración fija', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
-    avanzar(ROTURA_TOTAL_MS)
+    avanzar(CROSSFADE_MS)
     expect(capa()).not.toBeInTheDocument()
     ir('ir a especies')
     expect(capa()).toBeInTheDocument()
     avanzar(EASTER_EGG_DURACION_MS - 1)
     expect(capa()).not.toHaveClass('easteregg--saliendo')
     avanzar(1)
-    avanzar(ROTURA_TOTAL_MS)
+    avanzar(CROSSFADE_MS)
     expect(capa()).not.toBeInTheDocument()
   })
 
@@ -293,7 +293,7 @@ describe('EasterEgg: versículo', () => {
     expect(screen.getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
     // A los 10000 ms empieza la transición: el versículo se va con los fragmentos
     act(() => void vi.advanceTimersByTime(1))
-    act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
+    act(() => void vi.advanceTimersByTime(CROSSFADE_MS))
     expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
@@ -316,7 +316,7 @@ describe('EasterEgg: versículo', () => {
     montar(() => 0)
     ir('ir al mapa')
     fireEvent.keyDown(window, { key: 'Escape' })
-    act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
+    act(() => void vi.advanceTimersByTime(CROSSFADE_MS))
     expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
   })
 })
@@ -381,7 +381,7 @@ describe('EasterEgg: hojas que caen', () => {
     act(() => void vi.advanceTimersByTime(9999))
     expect(document.querySelectorAll('.easteregg__hoja').length).toBeGreaterThan(0)
     act(() => void vi.advanceTimersByTime(1))
-    act(() => void vi.advanceTimersByTime(ROTURA_TOTAL_MS))
+    act(() => void vi.advanceTimersByTime(CROSSFADE_MS))
     expect(document.querySelectorAll('.easteregg__hoja')).toHaveLength(0)
     vi.useRealTimers()
   })
