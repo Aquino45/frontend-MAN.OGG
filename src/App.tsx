@@ -7,6 +7,7 @@ import {
   TEXTOS_MAPA,
 } from '@/config/constantes'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
+import { LimiteDeError } from '@/compartido/LimiteDeError'
 import { ProveedorTransicionDePagina } from '@/compartido/ProveedorTransicionDePagina'
 import { Cabecera, Pie, VistaNoEncontrada } from '@/modulos/armazon'
 import { precargarVistaCifras, VistaCifras } from '@/modulos/cifras'
@@ -72,6 +73,11 @@ function usePrecargaDePaginas() {
   }, [])
 }
 
+// Un límite de error por ruta (con su clave, así al cambiar de página se empieza de cero)
+const conLimite = (ruta: string, vista: ReactNode) => (
+  <LimiteDeError key={ruta}>{vista}</LimiteDeError>
+)
+
 function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
   const ubicacion = useLocation()
   usePrecargaDePaginas()
@@ -86,12 +92,15 @@ function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
       <main>
         <Suspense fallback={<EstadoCarga etiqueta={TEXTO_CARGANDO_PAGINA} />}>
           <Routes>
-            <Route path={RUTAS.inicio} element={<RutaInicio />} />
-            <Route path={RUTAS.mapa} element={<RutaMapa />} />
-            <Route path={RUTAS.especies} element={<VistaExplorar />} />
+            <Route path={RUTAS.inicio} element={conLimite('inicio', <RutaInicio />)} />
+            <Route path={RUTAS.mapa} element={conLimite('mapa', <RutaMapa />)} />
+            <Route path={RUTAS.especies} element={conLimite('especies', <VistaExplorar />)} />
             <Route path={RUTA_ARBOLES_ANTERIOR} element={<RedireccionAEspecies />} />
-            <Route path={RUTAS.cifras} element={<VistaCifras />} />
-            <Route path={RUTAS.colaboradores} element={<VistaColaboradores />} />
+            <Route path={RUTAS.cifras} element={conLimite('cifras', <VistaCifras />)} />
+            <Route
+              path={RUTAS.colaboradores}
+              element={conLimite('colaboradores', <VistaColaboradores />)}
+            />
             <Route path="*" element={<VistaNoEncontrada />} />
           </Routes>
         </Suspense>
@@ -112,9 +121,12 @@ function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
 export default function App({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
   return (
     <BrowserRouter>
-      <ProveedorTransicionDePagina>
-        <Armazon aleatorioEntrada={aleatorioEntrada} aleatorioEasterEgg={aleatorioEasterEgg} />
-      </ProveedorTransicionDePagina>
+      {/* El último recurso: si falla algo fuera de las vistas (cabecera, pie), tampoco queda en blanco */}
+      <LimiteDeError>
+        <ProveedorTransicionDePagina>
+          <Armazon aleatorioEntrada={aleatorioEntrada} aleatorioEasterEgg={aleatorioEasterEgg} />
+        </ProveedorTransicionDePagina>
+      </LimiteDeError>
     </BrowserRouter>
   )
 }

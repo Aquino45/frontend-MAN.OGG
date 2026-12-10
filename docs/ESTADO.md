@@ -24,6 +24,7 @@ Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 
 ## Dónde estamos
+- **Sin páginas en blanco (FE-057):** el cliente rechaza un 200 con formato fuera de contrato (las vistas muestran su error), hay un límite de error por ruta y el vigilante de Vite espera a que termine la escritura (`awaitWriteFinish`), que era la causa de las páginas en blanco en desarrollo.
 - **Salida del easter egg (FE-053, FE-056):** al terminar (10 s o Escape) la capa entera se funde en 700 ms (200 ms con «reducir movimiento») y la música baja su volumen. El vidrio roto de FE-053 se quitó en FE-056.
 - **Música del easter egg (FE-052):** el video de YouTube `k22qHUma93k` (youtube-nocookie, IFrame Player API cargada solo al aparecer el easter egg) reemplaza al mp3 local; botón «Reproducir música» si el navegador bloquea el audio, crédito con enlace, y se destruye al cerrarse. Créditos y privacidad en `docs/LICENCIAS.md`.
 - **Franja de Colaboradores (FE-048):** el título pasó de rótulo pequeño a h2 grande «Colaboradores»; el logo de cada tarjeta queda centrado y sin desbordar (medido en navegador a 360, 820 y 1366 px, en claro y oscuro).

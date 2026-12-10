@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { RUTAS, TEXTOS_ESTADOS, TEXTOS_INICIO } from '@/config/constantes'
 import App from './App'
 
-vi.mock('@/modulos/colaboradores', () => ({
+// Inicio también usa este módulo (la franja de logos): solo se rompe la vista de Colaboradores
+vi.mock('@/modulos/colaboradores', async (original) => ({
+  ...(await original<typeof import('@/modulos/colaboradores')>()),
   VistaColaboradores: () => {
     throw new Error('fallo de prueba')
   },
@@ -33,7 +35,10 @@ describe('App: límite de error por ruta', () => {
     const cabecera = screen.getByRole('banner')
     fireEvent.click(within(cabecera).getByRole('link', { name: 'Inicio' }))
     expect(
-      await screen.findByRole('heading', { level: 1, name: new RegExp(TEXTOS_INICIO.titular) }),
+      await screen.findByRole('heading', {
+        level: 1,
+        name: `${TEXTOS_INICIO.tituloPortada}${TEXTOS_INICIO.tituloPortadaAcento}`,
+      }),
     ).toBeInTheDocument()
     expect(screen.queryByText(TEXTOS_ESTADOS.errorDePagina)).toBeNull()
   })

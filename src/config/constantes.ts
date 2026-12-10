@@ -215,6 +215,7 @@ export const PESOS_GLIFOS_ARBOL = { copaRedonda: 3, copaAlta: 2, palma: 1 } as c
 // TEXTOS DE LAS ACCIONES DE LOS ESTADOS COMPARTIDOS
 export const TEXTOS_ESTADOS = {
   reintentar: 'Reintentar',
+  errorDePagina: 'No pudimos mostrar esta página.',
   limpiarFiltros: 'Limpiar filtros',
 } as const
 

@@ -1,5 +1,6 @@
 // Cliente de la API del back: una función por ruta del contrato, con la URL del entorno.
 import { obtenerEntorno, type Entorno } from '@/config/entorno'
+import { esColeccionDeArboles, esColeccionDeSectores, esConteos } from './formato'
 import type { components } from './schema'
 
 export type SectorColeccion = components['schemas']['SectorColeccion']
@@ -41,17 +42,32 @@ export class ErrorNoEncontrado extends ErrorApi {
   }
 }
 
+// Respondió 200 pero con una forma que no es la del contrato.
+export class ErrorFormato extends ErrorApi {
+  constructor(ruta: string) {
+    super(ruta, ESTADO_OK)
+    this.name = 'ErrorFormato'
+    this.message = `La API respondió con un formato inesperado en ${ruta}.`
+  }
+}
+
 export interface OpcionesPeticion {
   signal?: AbortSignal
   entorno?: Entorno
 }
 
-async function pedirJson<Respuesta>(ruta: string, opciones: OpcionesPeticion): Promise<Respuesta> {
+async function pedirJson<Respuesta>(
+  ruta: string,
+  opciones: OpcionesPeticion,
+  cumpleElFormato: (cuerpo: unknown) => boolean = () => true,
+): Promise<Respuesta> {
   const { urlApi } = opciones.entorno ?? obtenerEntorno()
   const respuesta = await fetch(`${urlApi}${ruta}`, { signal: opciones.signal })
   if (respuesta.status === ESTADO_NO_ENCONTRADO) throw new ErrorNoEncontrado(ruta)
   if (respuesta.status !== ESTADO_OK) throw new ErrorApi(ruta, respuesta.status)
-  return (await respuesta.json()) as Respuesta
+  const cuerpo: unknown = await respuesta.json()
+  if (!cumpleElFormato(cuerpo)) throw new ErrorFormato(ruta)
+  return cuerpo as Respuesta
 }
 
 export async function obtenerSectores(opciones: OpcionesPeticion = {}): Promise<SectorColeccion> {
@@ -60,7 +76,7 @@ export async function obtenerSectores(opciones: OpcionesPeticion = {}): Promise<
     const { sectoresMock } = await import('@/mocks')
     return sectoresMock
   }
-  return pedirJson<SectorColeccion>(RUTA_SECTORES, { ...opciones, entorno })
+  return pedirJson<SectorColeccion>(RUTA_SECTORES, { ...opciones, entorno }, esColeccionDeSectores)
 }
 
 export async function obtenerArbolesDeSector(
@@ -73,7 +89,7 @@ export async function obtenerArbolesDeSector(
     const { arbolesMockPorSector } = await import('@/mocks')
     return arbolesMockPorSector[sectorId] ?? { type: 'FeatureCollection', features: [] }
   }
-  return pedirJson<ArbolColeccion>(ruta, { ...opciones, entorno })
+  return pedirJson<ArbolColeccion>(ruta, { ...opciones, entorno }, esColeccionDeArboles)
 }
 
 export async function obtenerArbol(
@@ -97,5 +113,5 @@ export async function obtenerConteos(opciones: OpcionesPeticion = {}): Promise<C
     const { conteosMock } = await import('@/mocks')
     return conteosMock
   }
-  return pedirJson<Conteos>(RUTA_CONTEOS, { ...opciones, entorno })
+  return pedirJson<Conteos>(RUTA_CONTEOS, { ...opciones, entorno }, esConteos)
 }

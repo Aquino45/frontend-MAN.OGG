@@ -98,3 +98,8 @@ Cada módulo usa solo las subcarpetas que necesita (`componentes/`, `hooks/`, `v
 - Nada secreto en el front: todo lo `VITE_*` es público.
 - Las URLs salen de `VITE_API_URL`; ningún `localhost` escrito a mano.
 - Nada de `dangerouslySetInnerHTML` con datos de la API.
+
+## Fallos que no dejan la página en blanco (FE-057)
+- `api/formato.ts`: el cliente rechaza (`ErrorFormato`) un 200 que no tiene la forma del contrato en `/sectores`, `/conteos` y los árboles de un sector; las vistas muestran su estado de error.
+- `compartido/LimiteDeError`: uno por ruta y uno general, en `App`.
+- `vite.config.ts`: `server.watch.awaitWriteFinish`, para que el servidor de desarrollo no guarde un archivo a medio escribir.
