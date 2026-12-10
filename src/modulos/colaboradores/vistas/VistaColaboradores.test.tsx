@@ -174,6 +174,7 @@ describe('VistaColaboradores: equipo', () => {
     expect(within(regiones[0]).getAllByRole('listitem')).toHaveLength(1)
     expect(within(regiones[1]).getAllByRole('listitem')).toHaveLength(2)
     expect(within(regiones[2]).getAllByRole('listitem')).toHaveLength(19)
+    expect(regiones[2]).toHaveAccessibleName('Levantamiento de campo')
   })
 
   it('con los datos reales, el equipo trae sus nombres, sin «Nombre por definir» ni «Provisional»', () => {
@@ -183,24 +184,62 @@ describe('VistaColaboradores: equipo', () => {
     expect(equipo).not.toHaveTextContent(/nombre por definir/i)
     expect(within(equipo).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
     expect(equipo.querySelector('.colaboradores__marca')).toBeNull()
-    expect(within(equipo).getByText('Magíster Nataly Carbo Bustinza')).toBeInTheDocument()
+    expect(within(equipo).getByText('M.Sc. Nataly Carbo Bustinza')).toBeInTheDocument()
     expect(within(equipo).getByText('Docente')).toBeInTheDocument()
     expect(within(equipo).getByText('Cristhian G. Aquino Hermosa')).toBeInTheDocument()
   })
 
-  it('el apoyo de campo es una lista en su orden, con Cristhian H. Cotrado Ancco también en Desarrollo', () => {
+  it('el desarrollo muestra la etiqueta «Deb 1» / «Deb 2» como rótulo pequeño sobre el nombre', () => {
     render(<VistaColaboradores />)
-    const apoyo = within(screen.getByRole('region', { name: 'Apoyo de campo' }))
-    const nombres = apoyo.getAllByRole('listitem').map((item) => item.textContent)
-    expect(nombres[0]).toBe('Brenda Allison Peralta Vasquez')
-    expect(nombres[1]).toBe('Cristhian Harold Cotrado Ancco')
-    expect(nombres.at(-1)).toBe('Samantha Vilma Casas Gutierrez')
+    const desarrollo = within(screen.getByRole('region', { name: 'Desarrollo de la página web' }))
+    const tarjetas = desarrollo.getAllByRole('listitem')
     expect(
-      within(screen.getByRole('region', { name: 'Desarrollo de la página web' })).getByText(
-        'Cristhian H. Cotrado Ancco',
-      ),
+      tarjetas.map((tarjeta) => tarjeta.querySelector('.persona__etiqueta')?.textContent),
+    ).toEqual(['Deb 1', 'Deb 2'])
+    expect(tarjetas[0]).toHaveTextContent('Cristhian G. Aquino Hermosa')
+    expect(tarjetas[1]).toHaveTextContent('Cristhian H. Cotrado Ancco')
+    expect(
+      tarjetas[0]
+        .querySelector('.persona__etiqueta')
+        ?.compareDocumentPosition(tarjetas[0].querySelector('.persona__nombre') as Element),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('una persona sin etiqueta no lleva rótulo', () => {
+    const { container } = render(
+      <VistaColaboradores niveles={NIVELES} instituciones={LISTA} grupos={EQUIPO} />,
+    )
+    expect(container.querySelector('.persona__etiqueta')).toBeNull()
+  })
+
+  it('el levantamiento de campo sale en 5 tarjetas, cada una con su subtítulo y sus nombres, en orden', () => {
+    const { container } = render(<VistaColaboradores />)
+    const levantamiento = screen.getByRole('region', { name: 'Levantamiento de campo' })
+    expect(
+      within(levantamiento).getByText(/identificación taxonómica, medición dasométrica/),
     ).toBeInTheDocument()
-    expect(apoyo.getByRole('list')).toHaveClass('equipo-lista')
+    const subgrupos = within(levantamiento).getAllByRole('region')
+    expect(subgrupos.map((subgrupo) => subgrupo.querySelector('h4')?.textContent)).toEqual([
+      'Grupo 1',
+      'Grupo 2',
+      'Grupo 3',
+      'Grupo 4',
+      'Grupo 5',
+    ])
+    expect(subgrupos.map((subgrupo) => within(subgrupo).getAllByRole('listitem').length)).toEqual([
+      3, 4, 4, 3, 5,
+    ])
+    expect(within(subgrupos[0]).getAllByRole('listitem')[0]).toHaveTextContent(
+      'Brenda Allison Peralta Vasquez',
+    )
+    expect(within(subgrupos[4]).getAllByRole('listitem').at(-1)).toHaveTextContent(
+      'Samantha Vilma Casas Gutierrez',
+    )
+    subgrupos
+      .slice(1)
+      .forEach((subgrupo, indice) => expect(antes(subgrupos[indice], subgrupo)).toBe(true))
+    expect(container.querySelector('.equipo-grupos')).not.toBeNull()
+    expect(container).not.toHaveTextContent(/Compañeros que censaron|Apoyo de campo/)
   })
 
   it('con nombres de los datos, los muestra con su cargo y sin marca', () => {

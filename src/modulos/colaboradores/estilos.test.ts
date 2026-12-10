@@ -42,12 +42,20 @@ describe('estilos de Colaboradores', () => {
     expect(estilosCss).toMatch(/\[data-provisional='true'\][^{]*\{[^}]*dashed/)
   })
 
-  it('la lista de apoyo de campo va en una o dos columnas que se leen de arriba abajo, sin desbordar', () => {
-    const regla = reglaDe('.equipo-lista')
-    expect(regla).toMatch(/columns:\s*2\s+\d+(\.\d+)?rem/)
-    expect(regla).not.toMatch(/grid/)
-    expect(reglaDe('.equipo-lista__persona')).toMatch(/break-inside:\s*avoid/)
+  it('los grupos del levantamiento van en una cuadrícula de una columna a 360 px, cada uno como tarjeta', () => {
+    expect(reglaDe('.equipo-grupos')).toMatch(
+      /grid-template-columns:\s*repeat\(auto-fit, minmax\(min\(100%,/,
+    )
+    expect(reglaDe('.equipo-grupo')).toMatch(/background:\s*var\(--color-tarjeta\)/)
+    expect(reglaDe('.equipo-grupo')).toMatch(/min-inline-size:\s*0/)
     expect(reglaDe('.equipo-lista__persona')).toMatch(/overflow-wrap:\s*anywhere/)
+  })
+
+  it('la etiqueta de la persona es un rótulo pequeño y en mayúsculas, con color de token', () => {
+    const regla = reglaDe('.persona__etiqueta')
+    expect(regla).toMatch(/font-size:\s*var\(--texto-xs\)/)
+    expect(regla).toMatch(/text-transform:\s*uppercase/)
+    expect(regla).toMatch(/color:\s*var\(--color-texto-suave\)/)
   })
 
   it('ya no hay estilo para nombres pendientes', () => {

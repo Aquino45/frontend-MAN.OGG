@@ -2,26 +2,52 @@ import { describe, expect, it } from 'vitest'
 import { GRUPOS_DEL_EQUIPO, INSTITUCIONES, NIVELES_INSTITUCIONALES } from './colaboradores'
 import { TEXTOS_COLABORADORES } from './constantes'
 
-const NOMBRES_APOYO = [
-  'Brenda Allison Peralta Vasquez',
-  'Cristhian Harold Cotrado Ancco',
-  'Yasumi Leslie Castañeda Lopez',
-  'Aner Efrid Chiclayo Chavez',
-  'Efrain Santi Ccoto Delgado',
-  'Jandy Jesus Villodas Vergara',
-  'Nixon Ernesto Melendez Soria',
-  'Hellen Celeste Meza Yauri',
-  'Giancarlo Edu Mayhuire Zuñiga',
-  'Luz Andrea Varillas Berrocal',
-  'Esteban Antonio Varillas Berrocal',
-  'Luis Angel Zanabria Arocutipa',
-  'Nicson Gerard Quispe Hancco',
-  'Dannitza Becket Mamani Aguilar',
-  'Ursula Brigit Obispo Orozco',
-  'Jeanpier Campos Huamani',
-  'Lia Esmeralda Adama Wisa',
-  'Adriana Katherine Salsavilca Luyo',
-  'Samantha Vilma Casas Gutierrez',
+// Como en el Excel: un subgrupo por equipo de campo, con sus nombres en orden
+const SUBGRUPOS_ESPERADOS = [
+  [
+    'Grupo 1',
+    [
+      'Brenda Allison Peralta Vasquez',
+      'Cristhian Harold Cotrado Ancco',
+      'Yasumi Leslie Castañeda Lopez',
+    ],
+  ],
+  [
+    'Grupo 2',
+    [
+      'Aner Efrid Chiclayo Chavez',
+      'Efrain Santi Ccoto Delgado',
+      'Jandy Jesus Villodas Vergara',
+      'Nixon Ernesto Melendez Soria',
+    ],
+  ],
+  [
+    'Grupo 3',
+    [
+      'Hellen Celeste Meza Yauri',
+      'Giancarlo Edu Mayhuire Zuñiga',
+      'Luz Andrea Varillas Berrocal',
+      'Esteban Antonio Varillas Berrocal',
+    ],
+  ],
+  [
+    'Grupo 4',
+    [
+      'Luis Angel Zanabria Arocutipa',
+      'Nicson Gerard Quispe Hancco',
+      'Dannitza Becket Mamani Aguilar',
+    ],
+  ],
+  [
+    'Grupo 5',
+    [
+      'Ursula Brigit Obispo Orozco',
+      'Jeanpier Campos Huamani',
+      'Lia Esmeralda Adama Wisa',
+      'Adriana Katherine Salsavilca Luyo',
+      'Samantha Vilma Casas Gutierrez',
+    ],
+  ],
 ]
 
 describe('datos de los colaboradores', () => {
@@ -83,39 +109,55 @@ describe('datos de los colaboradores', () => {
     expect(engranaje?.contornoEnOscuro).toBe(true)
   })
 
-  it('el equipo va en orden: asesoría, desarrollo de la página y apoyo de campo (lista)', () => {
+  it('el equipo va en orden: asesoría, desarrollo de la página y levantamiento de campo (en grupos)', () => {
     expect(GRUPOS_DEL_EQUIPO.map((grupo) => grupo.id)).toEqual(['asesoria', 'desarrollo', 'apoyo'])
     expect(GRUPOS_DEL_EQUIPO.map((grupo) => grupo.formato)).toEqual([
       'tarjetas',
       'tarjetas',
-      'lista',
+      'grupos',
     ])
-    expect(GRUPOS_DEL_EQUIPO.map((grupo) => grupo.personas.length)).toEqual([1, 2, 19])
+    expect(GRUPOS_DEL_EQUIPO.map((grupo) => grupo.personas.length)).toEqual([1, 2, 0])
+    expect(GRUPOS_DEL_EQUIPO[2].titulo).toBe('Levantamiento de campo')
   })
 
-  it('la asesoría y el desarrollo traen los nombres reales, con su cargo', () => {
-    const [asesoria, desarrollo] = GRUPOS_DEL_EQUIPO
-    expect(asesoria.personas).toEqual([
-      { nombre: 'Magíster Nataly Carbo Bustinza', cargo: 'Docente' },
-    ])
-    expect(desarrollo.personas.map((persona) => persona.nombre)).toEqual([
-      'Cristhian G. Aquino Hermosa',
-      'Cristhian H. Cotrado Ancco',
+  it('la docente es «M.Sc. Nataly Carbo Bustinza», con cargo «Docente»', () => {
+    expect(GRUPOS_DEL_EQUIPO[0].personas).toEqual([
+      { nombre: 'M.Sc. Nataly Carbo Bustinza', cargo: 'Docente' },
     ])
   })
 
-  it('el apoyo de campo trae los 19 nombres en su orden, con Cristhian H. Cotrado Ancco también aquí', () => {
-    const apoyo = GRUPOS_DEL_EQUIPO.find((grupo) => grupo.id === 'apoyo')
-    expect(apoyo?.personas.map((persona) => persona.nombre)).toEqual(NOMBRES_APOYO)
-    expect(new Set(NOMBRES_APOYO).size).toBe(NOMBRES_APOYO.length)
+  it('el desarrollo trae las etiquetas «Deb 1» y «Deb 2» como campo editable de cada persona', () => {
+    expect(GRUPOS_DEL_EQUIPO[1].personas).toEqual([
+      { etiqueta: 'Deb 1', nombre: 'Cristhian G. Aquino Hermosa', cargo: null },
+      { etiqueta: 'Deb 2', nombre: 'Cristhian H. Cotrado Ancco', cargo: null },
+    ])
   })
 
-  it('todas las personas tienen nombre (sin marcadores) y no hay correos, teléfonos ni códigos', () => {
-    const personas = GRUPOS_DEL_EQUIPO.flatMap((grupo) => grupo.personas)
-    for (const persona of personas) {
-      expect(typeof persona.nombre).toBe('string')
-      expect(persona.nombre.trim()).not.toBe('')
-    }
+  it('el levantamiento de campo es un arreglo de grupos {titulo, personas[]}, en el orden del Excel', () => {
+    const levantamiento = GRUPOS_DEL_EQUIPO[2]
+    expect(
+      levantamiento.subgrupos?.map((subgrupo) => [
+        subgrupo.titulo,
+        subgrupo.personas.map((persona) => persona.nombre),
+      ]),
+    ).toEqual(SUBGRUPOS_ESPERADOS)
+    expect(levantamiento.subgrupos?.flatMap((subgrupo) => subgrupo.personas)).toHaveLength(19)
+  })
+
+  it('el texto del levantamiento es el técnico pedido', () => {
+    expect(GRUPOS_DEL_EQUIPO[2].descripcion).toBe(
+      'Levantamiento de campo: identificación taxonómica, medición dasométrica y georreferenciación de los individuos arbóreos del campus.',
+    )
+    expect(JSON.stringify(GRUPOS_DEL_EQUIPO)).not.toMatch(/Compañeros|Excel|Apoyo de campo/)
+  })
+
+  it('todas las personas tienen nombre y no hay correos, teléfonos ni códigos', () => {
+    const personas = GRUPOS_DEL_EQUIPO.flatMap((grupo) => [
+      ...grupo.personas,
+      ...(grupo.subgrupos?.flatMap((subgrupo) => subgrupo.personas) ?? []),
+    ])
+    expect(personas.length).toBe(22)
+    for (const persona of personas) expect(persona.nombre.trim()).not.toBe('')
     expect(JSON.stringify(GRUPOS_DEL_EQUIPO)).not.toMatch(/@|tel:|mailto:|\d{5,}|provisional/i)
   })
 
