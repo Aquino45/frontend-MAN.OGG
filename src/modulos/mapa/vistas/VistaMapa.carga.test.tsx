@@ -61,6 +61,9 @@ const esqueleto = () => document.querySelector('.esqueleto-mapa')
 
 describe('VistaMapa: carga del mapa', () => {
   beforeEach(() => {
+    // El panel del sector pide sus árboles: con mocks y sin depender de un .env local
+    vi.stubEnv('VITE_API_URL', 'http://api.prueba.invalid/v1')
+    vi.stubEnv('VITE_USAR_MOCKS', 'true')
     vi.useFakeTimers()
     window.localStorage.clear()
     window.history.replaceState(null, '', '/mapa')
@@ -70,6 +73,7 @@ describe('VistaMapa: carga del mapa', () => {
     vi.useRealTimers()
     obtenerSectoresFalso.mockReset()
     invalidarCacheCampus()
+    vi.unstubAllEnvs()
   })
 
   it('carga rápida: los datos llegan antes de la espera y el esqueleto nunca se ve', async () => {

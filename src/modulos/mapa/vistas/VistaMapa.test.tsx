@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
 import { ErrorApi, obtenerSectores } from '@/api/cliente'
 import { FRASES_CARGA, MAPA_CARGA, TEXTOS_ESTADOS, TEXTOS_MAPA } from '@/config/constantes'
@@ -15,9 +15,16 @@ const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 const SIEMPRE_CERO = () => 0
 
 describe('VistaMapa', () => {
+  beforeEach(() => {
+    // El panel del sector pide sus árboles: con mocks y sin depender de un .env local
+    vi.stubEnv('VITE_API_URL', 'http://api.prueba.invalid/v1')
+    vi.stubEnv('VITE_USAR_MOCKS', 'true')
+  })
+
   afterEach(() => {
     obtenerSectoresFalso.mockReset()
     invalidarCacheCampus()
+    vi.unstubAllEnvs()
   })
 
   it('si la carga se demora muestra, a la vista, una frase de carga elegida por peso', () => {

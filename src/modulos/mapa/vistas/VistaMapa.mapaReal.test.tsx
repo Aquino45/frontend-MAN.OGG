@@ -54,12 +54,16 @@ async function elegirVista(nombre: string) {
 
 describe('VistaMapa: calles y satélite', () => {
   beforeEach(() => {
+    // El panel del sector pide sus árboles: con mocks y sin depender de un .env local
+    vi.stubEnv('VITE_API_URL', 'http://api.prueba.invalid/v1')
+    vi.stubEnv('VITE_USAR_MOCKS', 'true')
     obtenerSectoresFalso.mockResolvedValue(sectoresMock)
   })
 
   afterEach(() => {
     obtenerSectoresFalso.mockReset()
     invalidarCacheCampus()
+    vi.unstubAllEnvs()
   })
 
   it('sin clave de Esri hay calles pero no satélite, y no hay errores', async () => {
