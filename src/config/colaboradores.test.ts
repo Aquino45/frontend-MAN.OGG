@@ -131,7 +131,7 @@ describe('datos de los colaboradores', () => {
       {
         etiqueta: 'Deb 1',
         nombre: 'Cristhian G. Aquino Hermosa',
-        cargo: 'Estudiante de Ingeniería de Sistemas · 8.° ciclo',
+        cargo: 'Estudiante de Ingeniería de Sistemas',
       },
       {
         etiqueta: 'Deb 2',
