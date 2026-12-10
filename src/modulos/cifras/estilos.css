@@ -1,5 +1,6 @@
-/* Página «Cifras del censo»: la base de la página, el resumen y los bloques con gráfico de barras y
-   tabla. Una columna a 360 px y grilla de bloques en pantallas anchas. */
+/* Página «Cifras del censo»: la base de la página, las tarjetas del resumen, los bloques, las tablas
+   y el esqueleto. Una columna a 360 px y grilla en pantallas anchas. Los dibujos van en
+   graficos.estilos.css. */
 
 .cifras {
   max-inline-size: var(--inicio-ancho-maximo);
@@ -44,56 +45,14 @@
   background: var(--color-tarjeta);
 }
 
-.cifras-bloque__titulo {
+.cifras-bloque__titulo,
+.cifras-seccion__titulo {
   margin: 0;
   font-family: var(--fuente-display);
   font-weight: 800;
   font-size: var(--texto-xl);
   line-height: var(--interlinea-titulo);
   overflow-wrap: anywhere;
-}
-
-/* ---------- Gráfico de barras ---------- */
-.cifras-grafico {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-12);
-}
-
-.cifras-grafico__fila {
-  min-inline-size: 0;
-  display: grid;
-  gap: var(--espacio-1);
-}
-
-.cifras-grafico__etiqueta {
-  min-inline-size: 0;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.cifras-grafico__barra {
-  display: flex;
-  block-size: var(--grafico-barra-alto);
-  border-radius: var(--radio-chip);
-  background: var(--grafico-pista);
-  overflow: hidden;
-}
-
-.cifras-grafico__relleno {
-  display: block;
-  background: var(--grafico-relleno);
-  block-size: 100%;
-  box-sizing: border-box;
-}
-
-.cifras-grafico__valores {
-  font-size: var(--texto-sm);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-texto-suave);
 }
 
 /* ---------- Tabla accesible ---------- */
@@ -176,7 +135,18 @@
   flex-direction: column;
   gap: var(--espacio-1);
   border-radius: var(--radio-tarjeta);
+  border-block-start: var(--espacio-1) solid var(--color-acento);
   background: var(--color-tarjeta);
+}
+
+.cifras-icono {
+  inline-size: var(--glifo-marca);
+  block-size: var(--glifo-marca);
+  fill: none;
+  stroke: var(--color-acento);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .cifras-resumen__valor {
@@ -196,24 +166,44 @@
   color: var(--color-texto-tenue);
 }
 
-/* ---------- Entrada de las barras (se apaga con «reducir movimiento») ---------- */
-@keyframes cifras-crecer {
-  from {
-    transform: scaleX(0);
-  }
-
-  to {
-    transform: scaleX(1);
-  }
+/* ---------- Desplegable de la tabla ---------- */
+.cifras-detalle__resumen {
+  min-block-size: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  border-radius: var(--radio-control);
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.cifras-grafico__relleno {
-  transform-origin: left center;
-  animation: cifras-crecer var(--cifras-entrada-duracion) var(--curva-movimiento) both;
+.cifras-detalle__resumen::before {
+  content: '';
+  inline-size: var(--espacio-2);
+  block-size: var(--espacio-2);
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(-45deg);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .cifras-grafico__relleno {
-    animation: none;
-  }
+.cifras-detalle[open] > .cifras-detalle__resumen::before {
+  transform: rotate(45deg);
+}
+
+/* ---------- Esqueleto ---------- */
+.cifras-esqueleto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.cifras-esqueleto__tarjeta,
+.cifras-esqueleto__grafico {
+  min-inline-size: 0;
+  padding: var(--espacio-4) var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-tarjeta);
 }

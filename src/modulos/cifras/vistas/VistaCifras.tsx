@@ -1,18 +1,20 @@
 // Página «Cifras del censo»: solo información general y por especie. Todo sale de los árboles y los
 // sectores que entrega la API; no hay nada por árbol ni filtros (la URL no se lee). Cada gráfico
-// trae su tabla en texto.
+// trae texto alternativo y su tabla.
 import '../estilos.css'
+import '../graficos.estilos.css'
 import { useMemo, type CSSProperties } from 'react'
-import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
 import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { DURACION_ENTRADA_GRAFICOS_MS, TEXTOS_CIFRAS } from '@/config/constantes'
-import { BLOQUES_ESQUELETO_TABLERO, TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
+import { TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
+import { BloqueProporcion } from '../componentes/BloqueProporcion'
 import { BloquesPorEspecie } from '../componentes/BloquesPorEspecie'
 import { BloquesPorSector } from '../componentes/BloquesPorSector'
+import { EsqueletoCifras } from '../componentes/EsqueletoCifras'
 import { ResumenCifras } from '../componentes/ResumenCifras'
 import { calcularCifrasCenso } from '../lib/cifrasCenso'
 
@@ -56,13 +58,7 @@ export function VistaCifras() {
     <section className="cifras" style={ESTILO_ENTRADA}>
       <h1 className="cifras__titulo">{TEXTOS_CIFRAS.titulo}</h1>
       {hayError && <EstadoError mensaje={TEXTOS_CIFRAS.error} onReintentar={reintentar} />}
-      {!hayError && cifras === null && (
-        <EstadoCarga
-          etiqueta={TEXTOS_CIFRAS.cargando}
-          forma="lista"
-          cantidad={BLOQUES_ESQUELETO_TABLERO}
-        />
-      )}
+      {!hayError && cifras === null && <EsqueletoCifras etiqueta={TEXTOS_CIFRAS.cargando} />}
       {!hayError && sinArboles && <EstadoVacio mensaje={TEXTOS_CIFRAS.sinArboles} />}
       {!hayError && cifras !== null && !sinArboles && (
         <>
@@ -72,6 +68,7 @@ export function VistaCifras() {
             especies={cifras.especies}
             sectores={cifras.sectores}
           />
+          <BloqueProporcion conteo={cifras.conteo} />
           <BloquesPorSector filas={cifras.porSector} />
           <BloquesPorEspecie
             filas={cifras.porEspecie}

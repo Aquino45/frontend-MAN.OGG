@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
 import { BarrasApiladas } from './BarrasApiladas'
 import { BarrasHorizontales } from './BarrasHorizontales'
-import { DonaProporcion, LeyendaProporcion } from './DonaProporcion'
+import { DonaProporcion, LeyendaVivosMuertos } from './DonaProporcion'
 import { RangoAltura } from './RangoAltura'
 
 const estilos = (raiz: ParentNode, selector: string) =>
@@ -59,7 +59,7 @@ describe('DonaProporcion', () => {
   })
 
   it('la leyenda escribe cuántos y qué porcentaje de cada uno', () => {
-    const { container } = render(<LeyendaProporcion vivos={3} muertos={1} />)
+    const { container } = render(<LeyendaVivosMuertos cifras={{ vivos: 3, muertos: 1 }} />)
     expect(container).toHaveTextContent(`${T.proporcion.vivos}: 3 (75 %)`)
     expect(container).toHaveTextContent(`${T.proporcion.muertos}: 1 (25 %)`)
   })

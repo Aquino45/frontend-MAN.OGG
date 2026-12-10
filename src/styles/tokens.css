@@ -282,6 +282,9 @@
   --estado-alto-minimo: 12rem;
   /* Gráficos de barras de las cifras: la marca sigue al tema y lleva 7:1 o más sobre la tarjeta. */
   --grafico-relleno: var(--color-texto);
+  /* Vivos en el acento del tema y muertos en el secundario, además rayados: no depende solo del color */
+  --grafico-vivos: var(--color-acento);
+  --grafico-muertos: var(--color-secundario);
   --grafico-pista: var(--color-pista);
   --grafico-barra-alto: 0.75rem;
   --grafico-trama-ancho: 4px;

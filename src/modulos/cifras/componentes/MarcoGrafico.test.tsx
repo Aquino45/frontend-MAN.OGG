@@ -64,7 +64,10 @@ describe('MarcoGrafico', () => {
 
   it('entra al verse en pantalla; sin observador ya está visible', () => {
     const { unmount } = ver()
-    expect(screen.getByRole('region')).toHaveAttribute('data-visible', 'true')
+    expect(screen.getByRole('region', { name: 'Árboles por especie' })).toHaveAttribute(
+      'data-visible',
+      'true',
+    )
     unmount()
     vi.stubGlobal(
       'IntersectionObserver',
@@ -74,6 +77,9 @@ describe('MarcoGrafico', () => {
       },
     )
     ver()
-    expect(screen.getByRole('region')).toHaveAttribute('data-visible', 'false')
+    expect(screen.getByRole('region', { name: 'Árboles por especie' })).toHaveAttribute(
+      'data-visible',
+      'false',
+    )
   })
 })
