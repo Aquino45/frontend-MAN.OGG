@@ -46,6 +46,10 @@ export const TEXTOS_BLOQUES_CIFRAS = {
   },
   especie: {
     titulo: 'Por especie',
+    // La fila que va debajo del Top sin competir en él
+    fueraDelRanking: 'No identificado (fuera del ranking)',
+    // Lo que el texto alternativo añade sobre esa fila
+    alternativaAparte: 'Aparte, {etiqueta}: {texto}.',
     ejemplares: {
       titulo: `Top ${ESPECIES_EN_EL_TOP} por número de árboles`,
       descripcion: 'Árboles de cada especie: vivos y, entre paréntesis, los muertos',

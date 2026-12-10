@@ -68,6 +68,22 @@
   color: var(--color-texto-suave);
 }
 
+/* Lo no identificado: fuera del ranking, separado y atenuado. El dibujo baja de intensidad; el texto
+   usa el color tenue, que cumple AA. */
+.cifras-grafico__fila--aparte {
+  padding-block-start: var(--espacio-3);
+  border-block-start: var(--grosor-borde-ui) dashed var(--color-texto-tenue);
+  color: var(--color-texto-tenue);
+}
+
+.cifras-grafico__fila--aparte .cifras-grafico__valores {
+  color: inherit;
+}
+
+.cifras-grafico__fila--aparte :is(.cifras-grafico__barra, .cifras-rango, .sprite-arbol) {
+  opacity: 0.6;
+}
+
 /* ---------- Leyenda ---------- */
 .cifras-leyenda {
   margin: 0;

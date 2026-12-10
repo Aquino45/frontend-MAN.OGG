@@ -11,14 +11,19 @@ export interface FilaRango {
   maximo: number | null
   texto: string
   icono?: ReactNode
+  // Va debajo del ranking, separada y atenuada
+  aparte?: boolean
 }
 
 export function RangoAltura({ filas }: { filas: readonly FilaRango[] }) {
   const tope = Math.max(0, ...filas.map(({ maximo }) => maximo ?? 0))
   return (
     <ul className="cifras-grafico">
-      {filas.map(({ clave, etiqueta, minimo, promedio, maximo, texto, icono }) => (
-        <li key={clave} className="cifras-grafico__fila">
+      {filas.map(({ clave, etiqueta, minimo, promedio, maximo, texto, icono, aparte }) => (
+        <li
+          key={clave}
+          className={`cifras-grafico__fila${aparte ? ' cifras-grafico__fila--aparte' : ''}`}
+        >
           <span className="cifras-grafico__etiqueta">
             {icono}
             {etiqueta}
