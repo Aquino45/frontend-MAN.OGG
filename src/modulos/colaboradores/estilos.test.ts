@@ -41,4 +41,16 @@ describe('estilos de Colaboradores', () => {
   it('el nivel provisional lleva borde punteado, no solo color', () => {
     expect(estilosCss).toMatch(/\[data-provisional='true'\][^{]*\{[^}]*dashed/)
   })
+
+  it('la lista de apoyo de campo va en una o dos columnas que se leen de arriba abajo, sin desbordar', () => {
+    const regla = reglaDe('.equipo-lista')
+    expect(regla).toMatch(/columns:\s*2\s+\d+(\.\d+)?rem/)
+    expect(regla).not.toMatch(/grid/)
+    expect(reglaDe('.equipo-lista__persona')).toMatch(/break-inside:\s*avoid/)
+    expect(reglaDe('.equipo-lista__persona')).toMatch(/overflow-wrap:\s*anywhere/)
+  })
+
+  it('ya no hay estilo para nombres pendientes', () => {
+    expect(estilosCss).not.toMatch(/persona__nombre--pendiente/)
+  })
 })

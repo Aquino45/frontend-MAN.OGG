@@ -85,7 +85,7 @@ describe('VistaColaboradores: colaboradores institucionales', () => {
       'Universidad',
       'Sostenibilidad',
       'Facultad',
-      'Escuela',
+      'Escuela Profesional',
     ])
     regiones
       .slice(1)
@@ -173,15 +173,34 @@ describe('VistaColaboradores: equipo', () => {
     expect(antes(regiones[1], regiones[2])).toBe(true)
     expect(within(regiones[0]).getAllByRole('listitem')).toHaveLength(1)
     expect(within(regiones[1]).getAllByRole('listitem')).toHaveLength(2)
-    expect(within(regiones[2]).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(regiones[2]).getAllByRole('listitem')).toHaveLength(19)
   })
 
-  it('sin nombres, cada persona dice «Nombre por definir» con la marca «Provisional»', () => {
+  it('con los datos reales, el equipo trae sus nombres, sin «Nombre por definir» ni «Provisional»', () => {
     render(<VistaColaboradores />)
     const equipo = screen.getByRole('heading', { level: 2, name: TEXTOS_COLABORADORES.equipo })
       .parentElement as HTMLElement
-    expect(within(equipo).getAllByText(TEXTOS_COLABORADORES.nombrePorDefinir)).toHaveLength(6)
-    expect(within(equipo).getAllByText(TEXTOS_COLABORADORES.provisional)).toHaveLength(6)
+    expect(equipo).not.toHaveTextContent(/nombre por definir/i)
+    expect(within(equipo).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
+    expect(equipo.querySelector('.colaboradores__marca')).toBeNull()
+    expect(within(equipo).getByText('Magíster Nataly Carbo Bustinza')).toBeInTheDocument()
+    expect(within(equipo).getByText('Docente')).toBeInTheDocument()
+    expect(within(equipo).getByText('Cristhian G. Aquino Hermosa')).toBeInTheDocument()
+  })
+
+  it('el apoyo de campo es una lista en su orden, con Cristhian H. Cotrado Ancco también en Desarrollo', () => {
+    render(<VistaColaboradores />)
+    const apoyo = within(screen.getByRole('region', { name: 'Apoyo de campo' }))
+    const nombres = apoyo.getAllByRole('listitem').map((item) => item.textContent)
+    expect(nombres[0]).toBe('Brenda Allison Peralta Vasquez')
+    expect(nombres[1]).toBe('Cristhian Harold Cotrado Ancco')
+    expect(nombres.at(-1)).toBe('Samantha Vilma Casas Gutierrez')
+    expect(
+      within(screen.getByRole('region', { name: 'Desarrollo de la página web' })).getByText(
+        'Cristhian H. Cotrado Ancco',
+      ),
+    ).toBeInTheDocument()
+    expect(apoyo.getByRole('list')).toHaveClass('equipo-lista')
   })
 
   it('con nombres de los datos, los muestra con su cargo y sin marca', () => {

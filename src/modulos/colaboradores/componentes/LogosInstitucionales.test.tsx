@@ -24,7 +24,7 @@ describe('LogosInstitucionales', () => {
     render(<LogosInstitucionales />)
     const subtitulos = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(subtitulos).toEqual(NIVELES_INSTITUCIONALES.map((nivel) => nivel.titulo))
-    expect(subtitulos).toEqual(['Universidad', 'Sostenibilidad', 'Facultad', 'Escuela'])
+    expect(subtitulos).toEqual(['Universidad', 'Sostenibilidad', 'Facultad', 'Escuela Profesional'])
   })
 
   it('cada institución con logo sale con su texto alternativo (versión clara y oscura)', () => {
@@ -56,7 +56,6 @@ describe('LogosInstitucionales', () => {
   it('no trae equipo, pie ni introducción de la página', () => {
     const { container } = render(<LogosInstitucionales />)
     expect(container).not.toHaveTextContent(TEXTOS_COLABORADORES.pie)
-    expect(container).not.toHaveTextContent(TEXTOS_COLABORADORES.nombrePorDefinir)
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull()
   })
 })
