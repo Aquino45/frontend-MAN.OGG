@@ -68,6 +68,14 @@
   background: var(--color-superficie);
 }
 
+@media (min-width: 56rem) {
+  .foto-arbol {
+    /* Sin el ancho fijo, la proporción 4:5 angostaría el marco al toparse con el alto */
+    inline-size: 100%;
+    max-block-size: var(--foto-alto-maximo);
+  }
+}
+
 .foto-arbol__imagen {
   position: absolute;
   inset: 0;

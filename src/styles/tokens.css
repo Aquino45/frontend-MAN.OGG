@@ -106,6 +106,8 @@
   --hoja-asa-zona: 1.75rem;
   --hoja-extension: 24px;
   --foto-proporcion: 4 / 5;
+  /* Tope en escritorio, para que el nombre de la especie quede a la vista bajo la foto */
+  --foto-alto-maximo: 40vh;
   --foto-glifo: 5.25rem;
   --foto-glifo-pendiente: 4rem;
   /* Alto de la cabecera cerrada (una sola fila, celular y escritorio): 44 + 2 × 16 = 76 px.
