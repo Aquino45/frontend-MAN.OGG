@@ -178,6 +178,7 @@ export function VistaMapa({
                 onAbrirArbol={abrirArbol}
                 onResaltarArbol={setArbolResaltado}
                 onCambioDeEstado={setEstadoMapaReal}
+                onVerIlustrado={() => cambiarVista('ilustrado')}
               />
             </Suspense>
             {faseMapaReal !== 'contenido' && (

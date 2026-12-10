@@ -124,3 +124,11 @@
 .marcador-arbol .punto-arbol {
   pointer-events: auto;
 }
+
+/* Aviso de que el mapa no cargó: sus dos salidas, una al lado de la otra si entran */
+.error-mapa-real__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-2);
+}

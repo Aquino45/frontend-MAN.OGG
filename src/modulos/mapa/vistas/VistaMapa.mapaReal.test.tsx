@@ -17,12 +17,20 @@ const configsRecibidas = vi.hoisted(() => [] as unknown[])
 
 // MapLibre necesita WebGL, que jsdom no tiene: el mapa real se reemplaza por un testigo.
 vi.mock('../componentes/MapaReal', () => ({
-  default: (props: { base: string; config: unknown; onSeleccionar: (id: number) => void }) => {
+  default: (props: {
+    base: string
+    config: unknown
+    onSeleccionar: (id: number) => void
+    onVerIlustrado?: () => void
+  }) => {
     configsRecibidas.push(props.config)
     return (
       <div data-testid="mapa-real" data-base={props.base}>
         <button type="button" onClick={() => props.onSeleccionar(1)}>
           elegir sector 1
+        </button>
+        <button type="button" onClick={() => props.onVerIlustrado?.()}>
+          salir al ilustrado
         </button>
       </div>
     )
@@ -113,6 +121,21 @@ describe('VistaMapa: calles y satélite', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'elegir sector 1' }))
     expect(await screen.findByRole('region', { name: 'Sector 1' })).toBeInTheDocument()
   })
+
+  it.each(['calles', 'satelite'] as const)(
+    'desde el error de «%s» se sale con un clic a la vista ilustrada, que no depende de teselas',
+    async (base) => {
+      render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
+      await elegirVista(TEXTOS_SATELITE[base])
+      fireEvent.click(await screen.findByRole('button', { name: 'salir al ilustrado' }))
+      expect(screen.queryByTestId('mapa-real')).toBeNull()
+      expect(screen.getByRole('button', { name: TEXTOS_SATELITE.ilustrado })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      expect(await screen.findAllByRole('button', { name: /^Sector 1,/ })).not.toHaveLength(0)
+    },
+  )
 
   it('lee la configuración del entorno una sola vez: el mapa nunca recibe un objeto nuevo', async () => {
     vi.stubEnv('VITE_ESRI_CLAVE', 'clave-del-entorno')

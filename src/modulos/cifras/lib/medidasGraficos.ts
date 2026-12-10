@@ -28,9 +28,6 @@ export const SEPARACION_TROZOS_RAD = 0.012
 // Media dona: viewBox de 160 x 96, trazo grueso
 export const MEDIA_DONA = { ancho: 160, alto: 96, radio: 64, grosor: 20 } as const
 
-// Mini gráficos de los KPIs: viewBox de 112 x 34
-export const MINI = { ancho: 112, alto: 34, base: 32, columna: 16, paso: 22, margen: 4 } as const
-
 // Mapa de calor: tamaño de la etiqueta del sector, en píxeles de pantalla
 export const TEXTO_MAPA_CALOR_PX = 12
 
@@ -44,6 +41,9 @@ export const INTENSIDAD_MINIMA_MAPA = 0.14
 export const BAJADA_NUMEROS_EJE_X_DISPERSION_PX = 18
 export const BAJADA_NUMEROS_EJE_X_HISTOGRAMA_PX = 16
 export const MARGEN_TITULO_EJE_Y_PX = 12
+// Histograma: aire entre barras y cuánto sube el número de cada barra sobre su tope
+export const SEPARACION_BARRAS_PX = 4
+export const SUBIDA_NUMERO_BARRA_PX = 4
 export const MARGEN_TITULO_EJE_X_DISPERSION_PX = 6
 export const MARGEN_TITULO_EJE_X_HISTOGRAMA_PX = 4
 

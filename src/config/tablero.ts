@@ -37,25 +37,60 @@ export const TEXTOS_TABLERO = {
     sectorN: 'Sector {id}',
     especieActiva: 'Especie: {especie}',
     quitarEspecie: 'Quitar',
-    sinResultados: 'Ningún árbol cumple estos filtros.',
+    sinResultados:
+      'Con este filtro no hay árboles. Prueba con otro sector u otros datos, o quita los filtros.',
     limpiar: 'Quitar los filtros',
+  },
+  // Las secciones del tablero, en el orden en que se lee la historia del censo
+  secciones: {
+    vistazo: 'De un vistazo',
+    especies: 'Qué especies hay',
+    tamano: 'De qué tamaño son',
+    estado: 'En qué estado están',
+    co2: 'Cuánto CO₂ guardan',
+    sectores: 'Cómo se reparten por sector',
   },
   kpis: {
     titulo: 'Resumen',
-    arboles: 'Árboles',
-    especies: 'Especies',
+    arboles: 'Árboles censados',
+    especies: 'Especies distintas',
     co2: 'CO₂ almacenado',
-    captura: 'Captura anual',
-    mayorDap: 'Mayor DAP',
-    nativas: 'Nativas',
+    mayorDap: 'Árbol más grueso',
     campo: 'campo',
     ejemplo: 'ejemplo',
     simulado: 'Simulado',
     sinDato: 'Sin dato',
-    especiesDe: '{n} en campo · {m} en ejemplo',
-    nativasDe: '{n} de {total}',
     verCartilla: 'Ver la cartilla de {codigo}',
+    // Lo que acompaña a cada cifra: qué significa o contra qué se compara
+    contextoArboles: 'Con datos de campo: {n} de {total} sectores',
+    contextoEspecies: 'La más común entre los de {origen}: {especie} ({n})',
+    contextoDap: 'DAP medio de los de {origen}: {valor}',
+    contextoCo2: 'Captura anual: {valores}',
+    valorDeOrigen: '{valor} {origen}',
   },
+  // El título de cada gráfico dice lo que se ve en los datos; sin un hallazgo claro, su nombre.
+  // Cada frase dice de qué árboles habla ({origen}: campo o ejemplo): nunca los suma
+  hallazgos: {
+    especies: '{especie} es la especie más común entre los árboles de {origen}: {n} de {total}',
+    nativas: '{n} de {total} árboles de {origen} son nativos ({p} %)',
+    tamano:
+      'Entre los árboles de {origen}, lo más común es medir entre {desde} y {hasta} cm de DAP: {n} de {total}',
+    dispersion:
+      'Entre los árboles de {origen}, el más grueso mide {dap} de DAP y el más alto, {altura}',
+    estado: '«{estado}» es el estado más común entre los árboles de {origen}: {n} de {total}',
+    mapaArboles: '{sector} tiene más árboles de {origen}: {valor}',
+    mapaCo2: '{sector} guarda más CO₂ (datos de {origen}): {valor}',
+    mapaDap: '{sector} tiene el mayor DAP medio (datos de {origen}): {valor}',
+  },
+  // Lectura del valor exacto de una marca, a la vista al pasar el cursor o enfocarla
+  lectura: {
+    ayuda: 'Pasa el cursor o enfoca una marca para ver su valor',
+    rangoDap: 'De {desde} a {hasta} cm de DAP: {campo} de campo y {ejemplo} de ejemplo',
+    estado: '{sector} · {estado}: {n} ({origen})',
+    punto: '{codigo} · {especie} · DAP {dap} · altura {altura}',
+    ejeArboles: 'Árboles',
+  },
+  carga: 'Cargando las cifras del censo',
   mapaCalor: {
     titulo: 'Mapa de calor por sector',
     descripcion: 'Un clic en un sector lo elige como filtro de todo el tablero',
@@ -131,5 +166,10 @@ export const TEXTOS_TABLERO = {
   sinDato: 'Sin dato',
 } as const
 
-// CUÁNTOS BLOQUES TIENE EL ESQUELETO MIENTRAS CARGA EL TABLERO (SOLO LA FORMA, SIN NÚMEROS)
-export const BLOQUES_ESQUELETO_TABLERO = 4
+// EL ESQUELETO MIENTRAS CARGA EL TABLERO TIENE SU FORMA (SIN NÚMEROS): LOS INDICADORES DE ARRIBA Y
+// UNAS TARJETAS DE GRÁFICO
+export const CANTIDAD_INDICADORES_TABLERO = 4
+export const TARJETAS_ESQUELETO_TABLERO = 4
+
+// CUÁNTAS SECCIONES ENTRAN ESCALONADAS AL ABRIR EL TABLERO (LAS DEMÁS ENTRAN CON LA ÚLTIMA)
+export const PASOS_ENTRADA_TABLERO = 5

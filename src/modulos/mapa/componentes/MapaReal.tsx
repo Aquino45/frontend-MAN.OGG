@@ -4,15 +4,11 @@
 // del ilustrado. Se carga aparte (React.lazy) solo al activar una de las dos vistas, porque MapLibre
 // pesa. Los nombres de los sectores son marcadores HTML (el mapa no tiene tipografías de MapLibre).
 // Con movimiento reducido la cámara salta en vez de volar. La espera la dibuja quien lo usa: el
-// mapa solo avisa su estado.
+// mapa solo avisa su estado. Crear el mapa, vigilar su carga y quitarlo es de `useMapaMapLibre`.
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { Map as MapaMapLibre, Marker, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
-// MapLibre busca su worker junto a su propio archivo, y ahí no existe una vez empaquetado: se le da
-// el worker ya empaquetado por Vite.
-import urlTrabajadorMapLibre from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { useEffect, useRef, useState } from 'react'
+import { Marker, type GeoJSONSource, type MapMouseEvent } from 'maplibre-gl'
+import { useEffect, useRef } from 'react'
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
-import { EstadoError } from '@/compartido/EstadoError'
 import { usePideMenosMovimiento } from '@/compartido/usePideMenosMovimiento'
 import { ATRIBUTO_TEMA } from '@/config/constantes'
 import type { ConfigMapaReal } from '@/config/entorno'
@@ -29,20 +25,22 @@ import {
   SATELITE_MARGEN_SECTOR_PX,
   SATELITE_RADIO_PUNTO_PX,
   SATELITE_TOLERANCIA_CLIC_PX,
-  SATELITE_ZOOM_MAXIMO,
   TEXTOS_SATELITE,
   type BaseMapaReal,
   type EstadoMapaReal,
 } from '@/config/satelite'
+import { useMapaMapLibre } from '../hooks/useMapaMapLibre'
 import { arbolMasCercano, type PosicionEnPantalla } from '../lib/arbolCercano'
 import {
   coleccionSectores,
   limitesDeSector,
   limitesDeSectores,
   posicionEtiqueta,
+  type Limites,
 } from '../lib/geojsonSatelite'
 import { puntosDeArboles } from '../lib/puntosDeArboles'
-import { agregarCapas, aplicarColores, coloresActuales, estiloDeLaBase } from './capasMapaReal'
+import { agregarCapas, aplicarColores, coloresActuales } from './capasMapaReal'
+import { ErrorMapaReal } from './ErrorMapaReal'
 import { MarcadoresArboles } from './MarcadoresArboles'
 
 interface PropsMapaReal {
@@ -59,6 +57,8 @@ interface PropsMapaReal {
   onResaltarArbol?: (codigo: string | null) => void
   // Avisa «cargando» cada vez que el mapa se crea, «listo» cuando cargó y «fallo» si no pudo
   onCambioDeEstado?: (estado: EstadoMapaReal) => void
+  // Salida del error: pasar al mapa ilustrado, que no depende de teselas
+  onVerIlustrado?: () => void
 }
 
 const SIN_ARBOLES: readonly ArbolFeature[] = []
@@ -73,6 +73,18 @@ function naceEnUnMarcadorDeArbol(objetivo: EventTarget | null | undefined): bool
   )
 }
 
+// Qué encuadra el mapa: el sector abierto, o todo el campus
+function encuadreDe(
+  sectores: readonly SectorFeature[],
+  sectorSeleccionado: number | null,
+): { limites: Limites; margenPx: number } | null {
+  const delSector =
+    sectorSeleccionado !== null ? limitesDeSector(sectores, sectorSeleccionado) : null
+  const limites = delSector ?? limitesDeSectores(sectores)
+  if (!limites) return null
+  return { limites, margenPx: delSector ? SATELITE_MARGEN_SECTOR_PX : SATELITE_MARGEN_CAMPUS_PX }
+}
+
 export default function MapaReal({
   sectores,
   sectorSeleccionado,
@@ -84,106 +96,81 @@ export default function MapaReal({
   onAbrirArbol,
   onResaltarArbol = SIN_ACCION,
   onCambioDeEstado = SIN_ACCION,
+  onVerIlustrado = SIN_ACCION,
 }: PropsMapaReal) {
-  // El mapa solo se recrea si cambia la dirección o la clave, no porque llegue otro objeto igual
-  // Solo el satélite lleva clave; las calles no la piden
-  const clave = base === 'satelite' ? config.clave : null
-  const urlTeselas = config.urlsTeselas[base]
-  const contenedor = useRef<HTMLDivElement>(null)
-  // El mapa ya cargado (null mientras carga): sobre él van los sectores, los nombres y los árboles
-  const [mapa, setMapa] = useState<MapaMapLibre | null>(null)
-  const [fallo, setFallo] = useState(false)
-  const [intento, setIntento] = useState(0)
   const pideMenosMovimiento = usePideMenosMovimiento()
+  // El mapa solo se recrea si cambia la dirección o la clave, no porque llegue otro objeto igual.
+  // Solo el satélite lleva clave; las calles no la piden. Nace ya encuadrado, así pide solo las
+  // teselas que se van a ver.
+  const { contenedor, mapa, fallo, reintentar } = useMapaMapLibre({
+    urlTeselas: config.urlsTeselas[base],
+    clave: base === 'satelite' ? config.clave : null,
+    encuadreInicial: encuadreDe(sectores, sectorSeleccionado),
+    onCambioDeEstado,
+  })
 
-  // Lo que el mapa consulta al hacer clic vive en refs para no recrearlo cuando cambia.
+  // Lo que el mapa consulta al hacer clic vive en refs para no volver a registrar sus escuchas.
   const alSeleccionar = useRef(onSeleccionar)
   const alAbrirArbol = useRef(onAbrirArbol)
-  const alCambiarDeEstado = useRef(onCambioDeEstado)
   const arbolesActuales = useRef(arboles)
   useEffect(() => {
     alSeleccionar.current = onSeleccionar
     alAbrirArbol.current = onAbrirArbol
-    alCambiarDeEstado.current = onCambioDeEstado
     arbolesActuales.current = arboles
   })
 
+  // Capas de los sectores, con colores de los tokens: si cambia el tema, se vuelven a leer.
   useEffect(() => {
-    const elemento = contenedor.current
-    if (!elemento) return
-    alCambiarDeEstado.current('cargando')
-    let nuevo: MapaMapLibre
-    setWorkerUrl(urlTrabajadorMapLibre)
-    const avisarFallo = () => {
-      setFallo(true)
-      alCambiarDeEstado.current('fallo')
-    }
-    try {
-      nuevo = new MapaMapLibre({
-        container: elemento,
-        style: estiloDeLaBase({ urlTeselas, clave }),
-        attributionControl: false,
-        maxZoom: SATELITE_ZOOM_MAXIMO,
-      })
-    } catch {
-      // Sin WebGL el mapa no se puede crear: se avisa fuera del efecto y se ofrece reintentar.
-      queueMicrotask(avisarFallo)
-      return
-    }
-    let cargado = false
-    nuevo.on('load', () => {
-      cargado = true
-      agregarCapas(nuevo, coloresActuales())
-      setMapa(nuevo)
-      alCambiarDeEstado.current('listo')
+    if (!mapa) return
+    agregarCapas(mapa, coloresActuales())
+    const vigilante = new MutationObserver(() => aplicarColores(mapa, coloresActuales()))
+    vigilante.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: [ATRIBUTO_TEMA],
     })
-    nuevo.on('error', () => {
-      if (!cargado) avisarFallo()
-    })
+    return () => vigilante.disconnect()
+  }, [mapa])
+
+  useEffect(() => {
+    const fuente = mapa?.getSource<GeoJSONSource>(SATELITE_FUENTE_SECTORES)
+    fuente?.setData(coleccionSectores(sectores, sectorSeleccionado))
+  }, [mapa, sectores, sectorSeleccionado])
+
+  // Clic y puntero: un árbol cercano se abre, un sector se selecciona
+  useEffect(() => {
+    if (!mapa) return
     // Un punto chico se acierta también con el dedo: vale el árbol más cercano dentro del alcance
     const arbolCercaDe = (puntero: PosicionEnPantalla) =>
       arbolMasCercano(
         puntero,
         puntosDeArboles(arbolesActuales.current).map(({ arbol, posicion }) => {
-          const enPantalla = nuevo.project([posicion[0], posicion[1]])
+          const enPantalla = mapa.project([posicion[0], posicion[1]])
           return { codigo: arbol.codigo, x: enPantalla.x, y: enPantalla.y }
         }),
         ALCANCE_CLIC_ARBOL_PX,
       )
     const sectorEn = (puntero: PosicionEnPantalla) =>
-      nuevo.queryRenderedFeatures([puntero.x, puntero.y], { layers: [SATELITE_CAPA_RELLENO] })[0]
+      mapa.queryRenderedFeatures([puntero.x, puntero.y], { layers: [SATELITE_CAPA_RELLENO] })[0]
         ?.properties?.id
-    nuevo.on('click', (evento) => {
+    const alHacerClic = (evento: MapMouseEvent) => {
       // Ese clic ya lo atendió el punto del árbol
       if (naceEnUnMarcadorDeArbol(evento.originalEvent?.target)) return
       const codigo = arbolCercaDe(evento.point)
       if (codigo !== null) return alAbrirArbol.current(codigo)
       const sectorId = sectorEn(evento.point)
       if (typeof sectorId === 'number') alSeleccionar.current(sectorId)
-    })
-    nuevo.on('mousemove', (evento) => {
-      const hayAlgo = arbolCercaDe(evento.point) !== null || sectorEn(evento.point) !== undefined
-      nuevo.getCanvas().style.cursor = hayAlgo ? 'pointer' : ''
-    })
-    // Los colores salen de los tokens: si cambia el tema, se vuelven a leer.
-    const vigilante = new MutationObserver(() => {
-      if (cargado) aplicarColores(nuevo, coloresActuales())
-    })
-    vigilante.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: [ATRIBUTO_TEMA],
-    })
-    return () => {
-      vigilante.disconnect()
-      nuevo.remove()
-      setMapa(null)
     }
-  }, [urlTeselas, clave, intento])
-
-  useEffect(() => {
-    const fuente = mapa?.getSource<GeoJSONSource>(SATELITE_FUENTE_SECTORES)
-    fuente?.setData(coleccionSectores(sectores, sectorSeleccionado))
-  }, [mapa, sectores, sectorSeleccionado])
+    const alMoverElPuntero = (evento: MapMouseEvent) => {
+      const hayAlgo = arbolCercaDe(evento.point) !== null || sectorEn(evento.point) !== undefined
+      mapa.getCanvas().style.cursor = hayAlgo ? 'pointer' : ''
+    }
+    mapa.on('click', alHacerClic)
+    mapa.on('mousemove', alMoverElPuntero)
+    return () => {
+      mapa.off('click', alHacerClic)
+      mapa.off('mousemove', alMoverElPuntero)
+    }
+  }, [mapa])
 
   // Nombres de los sectores sobre la foto (decorativos: los botones de abajo ya los nombran)
   useEffect(() => {
@@ -201,15 +188,11 @@ export default function MapaReal({
 
   // Encuadre: todo el campus, o el sector abierto. Con movimiento reducido, la cámara salta.
   useEffect(() => {
-    if (!mapa) return
-    const limites =
-      (sectorSeleccionado !== null ? limitesDeSector(sectores, sectorSeleccionado) : null) ??
-      limitesDeSectores(sectores)
-    if (!limites) return
+    const encuadre = mapa ? encuadreDe(sectores, sectorSeleccionado) : null
+    if (!mapa || !encuadre) return
     // Al abrir un sector el panel le quita ancho al mapa: se vuelve a medir antes de encuadrar
     mapa.resize()
-    const padding =
-      sectorSeleccionado !== null ? SATELITE_MARGEN_SECTOR_PX : SATELITE_MARGEN_CAMPUS_PX
+    const { limites, margenPx: padding } = encuadre
     if (pideMenosMovimiento) {
       const camara = mapa.cameraForBounds(limites, { padding })
       if (camara) mapa.jumpTo(camara)
@@ -220,12 +203,11 @@ export default function MapaReal({
 
   if (fallo) {
     return (
-      <EstadoError
-        mensaje={`${TEXTOS_SATELITE.errorTitulo[base]} ${TEXTOS_SATELITE.errorAyuda}`}
-        onReintentar={() => {
-          setFallo(false)
-          setIntento((anterior) => anterior + 1)
-        }}
+      <ErrorMapaReal
+        base={base}
+        causa={fallo}
+        onReintentar={reintentar}
+        onVerIlustrado={onVerIlustrado}
       />
     )
   }

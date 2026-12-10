@@ -239,8 +239,3 @@
   font-size: var(--texto-xs);
   color: var(--color-texto-suave);
 }
-
-.tablero-kpi__mini {
-  margin-block-start: auto;
-  padding-block-start: var(--espacio-2);
-}
