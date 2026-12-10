@@ -1,18 +1,20 @@
 // Mapa ilustrado: un trazado por sector, con su nombre y glifos decorativos.
 // No pide datos: recibe los sectores y el estado de la interacción por props.
-import { useMemo, useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useMemo, useRef, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
 import {
   MAPA_DURACION_ENTRADA_MS,
   MAPA_RADIO_PUNTO,
   MAPA_TAMANO_GLIFO,
+  SECTOR_VARIABLE_COLOR,
   TEXTOS_MAPA,
 } from '@/config/constantes'
 import { useRecuadroAnimado } from '../hooks/useRecuadroAnimado'
-import { hayDestacados } from '../lib/ordenArboles'
+import { variableColorDeSector } from '../lib/colorSector'
 import { proyectarSectores } from '../lib/proyectar'
 import { nombreAccesibleSector } from '../lib/textosSector'
 import { GlifoArbol, type FormaGlifo } from './GlifoArbol'
+import { sectoresParaLeyenda } from '../lib/leyendaSectores'
 import { LeyendaMapa } from './LeyendaMapa'
 import { PuntosArboles } from './PuntosArboles'
 
@@ -29,6 +31,8 @@ interface PropsMapaSectores {
   // Árboles del sector seleccionado, que se dibujan como puntos al entrar en él
   arboles?: readonly ArbolFeature[]
   arbolResaltado?: string | null
+  // Especie seleccionada en la lista: sus árboles se dibujan como estrella
+  claveEspecie?: string | null
   onResaltarArbol?: (codigo: string | null) => void
   onAbrirArbol?: (codigo: string) => void
 }
@@ -45,6 +49,7 @@ export function MapaSectores({
   onSeleccionar,
   arboles = SIN_ARBOLES,
   arbolResaltado = null,
+  claveEspecie = null,
   onResaltarArbol = SIN_ACCION,
   onAbrirArbol = SIN_ACCION,
 }: PropsMapaSectores) {
@@ -121,7 +126,14 @@ export function MapaSectores({
             proyectado.id === sectorSeleccionado && 'sector--seleccionado',
           ].filter(Boolean)
           return (
-            <g key={proyectado.id} className={clases.join(' ')} data-sector={proyectado.id}>
+            <g
+              key={proyectado.id}
+              className={clases.join(' ')}
+              data-sector={proyectado.id}
+              style={
+                { [SECTOR_VARIABLE_COLOR]: variableColorDeSector(proyectado.id) } as CSSProperties
+              }
+            >
               <path
                 className="sector__forma"
                 d={proyectado.trazado}
@@ -168,14 +180,16 @@ export function MapaSectores({
             proyectarPosicion={proyeccion.proyectarPosicion}
             radio={MAPA_RADIO_PUNTO}
             codigoResaltado={arbolResaltado}
+            claveEspecie={claveEspecie}
             onResaltar={onResaltarArbol}
             onAbrir={onAbrirArbol}
           />
         )}
       </svg>
       <LeyendaMapa
+        sectores={sectoresParaLeyenda(sectores)}
         hayProvisionales={hayProvisionales}
-        hayDestacados={sectorSeleccionado !== null && hayDestacados(arboles)}
+        hayEspecieResaltada={sectorSeleccionado !== null && claveEspecie !== null}
       />
     </figure>
   )

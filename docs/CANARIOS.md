@@ -38,3 +38,8 @@ rocas metamórficas (completas). Desde FE-026, las palabras nuevas son personaje
 | 04/12/2026 | FE-025 | skarn | ORQ-RISC | — |
 | 09/12/2026 | FE-026 | Papyrus | ORQ-RISC | — |
 | 09/12/2026 | FE-027 | Toriel | ORQ-RISC | — |
+| 04/12/2026 | FE-022 | leptita | ORQ-RISC | — |
+| 09/12/2026 | FE-033 | Alphys | ORQ-RISC | — |
+| 10/12/2026 | FE-028 | Seam | ORQ-RISC | — |
+| 10/12/2026 | FE-029 | Onionsan | ORQ-RISC | — |
+| 10/12/2026 | FE-030 | Woshua | ORQ-RISC | — |

@@ -1,0 +1,31 @@
+/* Un color por sector del mapa: paleta categórica de 8, por tema. Con follaje.tokens.css, es otro de los ÚNICOS
+   lugares con colores sueltos. El sector toma el de su id (módulo 8, ver modulos/mapa/lib/colorSector.ts).
+   Cada color se ve a 3:1 o más sobre el fondo y la superficie de su tema, los 8 se separan entre sí y el
+   nombre del sector se lee sobre el relleno a 4.5:1 o más (lo comprueba sectores.contraste.test.ts). Los tonos
+   varían en matiz y en claridad (ámbar, celeste, verde, rosa, violeta, coral, lima, rojo-rosa) para que
+   también se distingan con daltonismo. */
+:root {
+  --sector-color-0: #ffb000;
+  --sector-color-1: #5fc8ff;
+  --sector-color-2: #3ddc97;
+  --sector-color-3: #e58bd0;
+  --sector-color-4: #b6a0ff;
+  --sector-color-5: #ff7a59;
+  --sector-color-6: #d4e157;
+  --sector-color-7: #ff6b8a;
+  /* Relleno semitransparente del sector, en reposo y activo (porcentaje del color sobre el fondo) */
+  --sector-relleno-reposo: 25%;
+  --sector-relleno-activo: 30%;
+}
+
+/* En claro, los mismos 8 tonos más oscuros para verse sobre el fondo claro */
+:root[data-tema='claro'] {
+  --sector-color-0: #b36200;
+  --sector-color-1: #0067b8;
+  --sector-color-2: #007a4d;
+  --sector-color-3: #a3267f;
+  --sector-color-4: #5b3fc4;
+  --sector-color-5: #c2410c;
+  --sector-color-6: #6b7a00;
+  --sector-color-7: #b3123f;
+}

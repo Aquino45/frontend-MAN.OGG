@@ -7,8 +7,8 @@ import { LogoUpeu } from '@/compartido/marca/LogoUpeu'
 import { useEnlaceConTransicion } from '@/compartido/useEnlaceConTransicion'
 import { InterruptorTema } from '@/modulos/tema'
 
-// Cabecera única del sitio: el logo lleva a Inicio (con la co-marca de la UPeU desde 32rem), los
-// enlaces de navegación y el tema.
+// Cabecera única del sitio: el logo de la UPeU (desde 32rem), un separador y el logo del censo, que
+// lleva a Inicio; luego los enlaces de navegación y el tema.
 // En pantallas angostas los enlaces salen tras el botón «Menú» y empujan el contenido.
 // No es un h1: cada página pone el suyo.
 export function Cabecera() {
@@ -27,6 +27,10 @@ export function Cabecera() {
   return (
     <header className="armazon-cabecera" onKeyDown={alPulsarTecla}>
       <div className="armazon-cabecera__identidad logo-marca">
+        <span className="logo-marca__upeu">
+          <LogoUpeu />
+        </span>
+        <span className="logo-marca__separador" aria-hidden="true" />
         <Link
           className="armazon-cabecera__marca"
           to={RUTAS.inicio}
@@ -35,10 +39,6 @@ export function Cabecera() {
         >
           <LogoNuestro />
         </Link>
-        <span className="logo-marca__separador" aria-hidden="true" />
-        <span className="logo-marca__upeu">
-          <LogoUpeu />
-        </span>
       </div>
       <div className="armazon-cabecera__acciones">
         <button

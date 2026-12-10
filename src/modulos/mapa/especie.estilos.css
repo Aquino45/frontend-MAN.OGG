@@ -1,0 +1,81 @@
+/* Resaltado por especie en la vista del sector: los árboles de la especie elegida salen como estrella más grande,
+   con borde oscuro (se separa de la foto satélite), y el selector y la lista dicen cuál está elegida con
+   forma, texto y borde, no solo con color. Sin destello ni animación. */
+.punto-arbol--especie {
+  fill: var(--punto-destacado);
+  fill-opacity: 1;
+  stroke: var(--punto-destacado-borde);
+}
+
+.punto-arbol--especie path {
+  vector-effect: non-scaling-stroke;
+}
+
+/* Resaltada o con foco, la estrella crece y su borde se refuerza; el relleno no cambia. */
+.punto-arbol--especie.punto-arbol--resaltado,
+.punto-arbol--especie:focus-visible {
+  fill: var(--punto-destacado);
+  stroke: var(--punto-destacado-borde);
+  stroke-width: var(--punto-grosor-resaltado);
+  transform: scale(var(--punto-destacado-escala));
+}
+
+/* La tarjeta de especie elegida: borde grueso, ✓ y texto (no solo color) */
+.tarjeta-especie--elegida {
+  border-width: var(--mapa-grosor-foco);
+  border-color: var(--color-acento);
+  background: var(--color-pista);
+}
+
+.tarjeta-especie--elegida .tarjeta-especie__nombre {
+  font-weight: 700;
+}
+
+.tarjeta-especie:focus-visible {
+  outline: var(--mapa-grosor-borde) solid var(--mapa-borde-foco);
+  outline-offset: 2px;
+}
+
+/* Marca de la tarjeta elegida y estrella de la leyenda */
+.tarjeta-especie__seleccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-2);
+  font-size: var(--texto-cartilla-menor);
+  color: var(--color-texto-suave);
+}
+
+.tarjeta-especie__estrella,
+.leyenda-mapa__estrella {
+  flex: none;
+  inline-size: var(--leyenda-ancho-estrella);
+  block-size: var(--leyenda-ancho-estrella);
+  fill: var(--punto-destacado);
+  stroke: var(--punto-destacado-borde);
+  stroke-width: var(--punto-grosor-borde);
+  stroke-linejoin: round;
+}
+
+.tarjeta-especie__marca {
+  font-weight: 700;
+}
+
+.tarjeta-especie__etiqueta {
+  font-weight: 600;
+}
+
+.leyenda-mapa-grupo {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-1) var(--espacio-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punto-arbol--especie.punto-arbol--resaltado,
+  .punto-arbol--especie:focus-visible {
+    transform: none;
+  }
+}

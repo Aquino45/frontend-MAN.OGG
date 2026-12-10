@@ -30,7 +30,8 @@ censo-arboreo-frontend/
 │   │   ├── entorno.ts         ← ÚNICO lugar que lee import.meta.env
 │   │   └── constantes.ts      ← constantes de negocio (MAYÚSCULAS)
 │   ├── styles/
-│   │   ├── tokens.css         ← colores de la interfaz (tema oscuro y claro); con follaje.tokens.css, los ÚNICOS lugares con colores
+│   │   ├── tokens.css         ← colores de la interfaz (tema oscuro y claro); con follaje.tokens.css y sectores.tokens.css, los ÚNICOS lugares con colores
+│   │   ├── sectores.tokens.css ← paleta categórica de 8 colores, uno por sector del mapa (oscuro y claro) y el porcentaje de relleno; con tokens.css y follaje.tokens.css, los ÚNICOS lugares con colores
 │   │   ├── follaje.tokens.css ← follaje y corteza del árbol de la portada y de los sprites por especie, con el contorno por tema
 │   │   ├── escala.tokens.css  ← escala tipográfica, espaciado base 4, radios y la sombra única
 │   │   ├── movimiento.tokens.css ← duraciones y curvas (con movimiento reducido todo queda en 0)
@@ -46,13 +47,13 @@ censo-arboreo-frontend/
 │   ├── lib/                   ← funciones puras que usan 2 módulos o más (formatear unidades, elegirVariante)
 │   ├── test/                  ← setup.ts de Vitest
 │   └── modulos/               ← una carpeta por funcionalidad
-│       ├── mapa/              ← mapa ilustrado, hover y selección de sector; y el mapa real (`componentes/MapaReal`, en su propio chunk con MapLibre): calles (OpenStreetMap, sin clave) y satélite (Esri, con `VITE_ESRI_CLAVE`), con los mismos sectores, límites (continuo o punteado), puntos y estrellas que el ilustrado
+│       ├── mapa/              ← mapa ilustrado, hover y selección de sector; y el mapa real (`componentes/MapaReal`, en su propio chunk con MapLibre): calles (OpenStreetMap, sin clave) y satélite (Esri, con `VITE_ESRI_CLAVE`), con los mismos sectores, límites (continuo o punteado), puntos y estrellas que el ilustrado; el panel del sector lista una tarjeta por especie (`ListaEspecies`, `TarjetaEspecie`: sprite, nombres y «N ejemplares», sin códigos; `lib/especiesDeSector`, de más a menos ejemplares) y elegirla resalta con estrella todos los árboles de la especie y abre su cartilla con un árbol representativo (`lib/arbolRepresentativo`: el primero con foto o, si no, el primero por código; su código solo va en la URL); elegir de nuevo la resaltada la quita (estado en `VistaMapa`, fuera de la URL; clave en `compartido/especiesPorZona.ts`); cada sector lleva su color (`lib/colorSector.ts`: sale del id, módulo 8) y la leyenda lista cada sector con él
 │       │   ├── componentes/   ← MapaSectores, PanelSector…
 │       │   ├── hooks/         ← useArbolesDeSector
 │       │   ├── vistas/        ← VistaMapa
 │       │   └── index.ts       ← API pública del módulo
 │       ├── tema/              ← modo claro/oscuro: useTema + InterruptorTema
-│       ├── cartilla/          ← cartilla del árbol: componentes/ (incluye las cápsulas «?» y «Sobre este árbol»), hooks/ (useArbol), lib/, vistas/, index.ts
+│       ├── cartilla/          ← cartilla de la especie del árbol: componentes/ (CartillaEspecie, alturas, CO₂, textos provisionales), hooks/ (useArbol, useEspecie), lib/ (estadísticas y datos de la especie), vistas/, index.ts
 │       ├── entrada/           ← animación de entrada al mapa, con variantes; `hooks/contextoEntrada.ts` dice a quien está debajo si la entrada sigue en curso (lo usa el árbol de Inicio)
 │       ├── armazon/           ← cabecera, navegación, pie y página «no encontrada»: lo común a todas las rutas
 │       ├── inicio/            ← página de Inicio: portada estilo banner (foto del campus a todo ancho, degradado azul, contador de árboles de la API) y el árbol animado `ArbolAnimado` (hoy sin montar, a la espera del easter egg; dibujo en `lib/dibujoArbol.ts` y `lib/piezasArbol.ts`, guion en `lib/guionArbol.ts`, animación con la API de animaciones del navegador), cifras del censo, mapa compacto de sectores y especies principales por zona (`lib/especiesPorZona.ts`, `BloqueEspeciesPorZona`; por especie y zona, sin enlaces a árboles)

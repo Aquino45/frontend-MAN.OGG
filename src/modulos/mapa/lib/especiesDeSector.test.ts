@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest'
+import {
+  arbolDePrueba,
+  arbolesDeVariasEspecies,
+  ESPECIE_HUARANGO,
+  ESPECIE_MOLLE,
+} from './arbolesDePrueba'
+import { especiesDelSector, nombreDeEspecie } from './especiesDeSector'
+
+describe('especiesDelSector', () => {
+  it('agrupa por especie con su conteo y deja fuera los árboles sin nombre', () => {
+    const especies = especiesDelSector(arbolesDeVariasEspecies())
+    expect(especies.map((especie) => [especie.clave, especie.cantidad])).toEqual([
+      [ESPECIE_MOLLE.clave, 3],
+      [ESPECIE_HUARANGO.clave, 2],
+    ])
+  })
+
+  it('cuenta también los árboles sin ubicación (la lista los muestra)', () => {
+    const molle = especiesDelSector(arbolesDeVariasEspecies()).find(
+      (especie) => especie.clave === ESPECIE_MOLLE.clave,
+    )
+    expect(molle?.cantidad).toBe(3)
+  })
+
+  it('ordena por cantidad y, si empatan, por nombre', () => {
+    const arboles = [
+      arbolDePrueba('A', 'Zeta', 'Zeta zeta'),
+      arbolDePrueba('B', 'Alfa', 'Alfa alfa'),
+      arbolDePrueba('C', 'Mayor', 'Mayor mayor'),
+      arbolDePrueba('D', 'Mayor', 'Mayor mayor'),
+    ]
+    expect(especiesDelSector(arboles).map((especie) => especie.nombreComun)).toEqual([
+      'Mayor',
+      'Alfa',
+      'Zeta',
+    ])
+  })
+
+  it('no distingue mayúsculas ni espacios de más: es la misma especie', () => {
+    const arboles = [
+      arbolDePrueba('A', 'Molle', 'Schinus molle'),
+      arbolDePrueba('B', 'Molle', '  schinus MOLLE '),
+    ]
+    expect(especiesDelSector(arboles)).toHaveLength(1)
+  })
+
+  it('sin nombre científico agrupa por el común', () => {
+    const arboles = [arbolDePrueba('A', 'Molle', null), arbolDePrueba('B', 'molle', null)]
+    const [especie] = especiesDelSector(arboles)
+    expect(especie.cantidad).toBe(2)
+    expect(especie.nombreCientifico).toBeNull()
+  })
+
+  it('sin árboles no hay especies', () => {
+    expect(especiesDelSector([])).toEqual([])
+  })
+})
+
+describe('especiesDelSector: árbol representativo', () => {
+  it('cada especie trae el código del árbol que abre su cartilla', () => {
+    const arboles = [
+      arbolDePrueba('Z-9', 'Molle', 'Schinus molle'),
+      arbolDePrueba('Z-1', 'Molle', 'Schinus molle'),
+      arbolDePrueba('Y-1', 'Huarango', 'Prosopis pallida'),
+    ]
+    const porClave = Object.fromEntries(
+      especiesDelSector(arboles).map((especie) => [especie.clave, especie.codigoRepresentativo]),
+    )
+    expect(porClave).toEqual({ 'schinus molle': 'Z-1', 'prosopis pallida': 'Y-1' })
+  })
+})
+
+describe('nombreDeEspecie', () => {
+  it('prefiere el nombre común y, sin él, el científico', () => {
+    expect(nombreDeEspecie({ nombreComun: 'Molle', nombreCientifico: 'Schinus molle' })).toBe(
+      'Molle',
+    )
+    expect(nombreDeEspecie({ nombreComun: null, nombreCientifico: 'Schinus molle' })).toBe(
+      'Schinus molle',
+    )
+  })
+})

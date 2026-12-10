@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
+import { TEXTOS_CARTILLA, TEXTOS_ESPECIE, TEXTOS_MAPA } from '@/config/constantes'
 import type { ConfigMapaReal } from '@/config/entorno'
 import { TEXTOS_SATELITE } from '@/config/satelite'
 import { sectoresMock } from '@/mocks'
@@ -20,12 +21,13 @@ vi.mock('../componentes/MapaReal', () => ({
   default: (props: {
     base: string
     config: unknown
+    claveEspecie?: string | null
     onSeleccionar: (id: number) => void
     onVerIlustrado?: () => void
   }) => {
     configsRecibidas.push(props.config)
     return (
-      <div data-testid="mapa-real" data-base={props.base}>
+      <div data-testid="mapa-real" data-base={props.base} data-especie={props.claveEspecie ?? ''}>
         <button type="button" onClick={() => props.onSeleccionar(1)}>
           elegir sector 1
         </button>
@@ -56,12 +58,16 @@ async function elegirVista(nombre: string) {
 
 describe('VistaMapa: calles y satélite', () => {
   beforeEach(() => {
+    // El panel del sector pide sus árboles: con mocks y sin depender de un .env local
+    vi.stubEnv('VITE_API_URL', 'http://api.prueba.invalid/v1')
+    vi.stubEnv('VITE_USAR_MOCKS', 'true')
     obtenerSectoresFalso.mockResolvedValue(sectoresMock)
   })
 
   afterEach(() => {
     obtenerSectoresFalso.mockReset()
     invalidarCacheCampus()
+    vi.unstubAllEnvs()
   })
 
   it('sin clave de Esri hay calles pero no satélite, y no hay errores', async () => {
@@ -97,6 +103,41 @@ describe('VistaMapa: calles y satélite', () => {
       fireEvent.click(screen.getByRole('button', { name: TEXTOS_SATELITE.ilustrado }))
       expect(screen.queryByTestId('mapa-real')).toBeNull()
       expect(await screen.findAllByRole('button', { name: /^Sector 1,/ })).not.toHaveLength(0)
+    },
+  )
+
+  it.each(['calles', 'satelite'] as const)(
+    'en «%s» la leyenda lista los 5 sectores con su color',
+    async (base) => {
+      render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
+      await elegirVista(TEXTOS_SATELITE[base])
+      await screen.findByTestId('mapa-real')
+      const lista = screen.getByRole('group', { name: TEXTOS_MAPA.leyendaSectores })
+      expect(lista.querySelectorAll('.leyenda-sectores__item')).toHaveLength(
+        sectoresMock.features.length,
+      )
+    },
+  )
+
+  it.each(['calles', 'satelite'] as const)(
+    'en «%s» la especie elegida llega al mapa y la leyenda explica la estrella',
+    async (base) => {
+      render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
+      await elegirVista(TEXTOS_SATELITE[base])
+      const mapa = await screen.findByTestId('mapa-real')
+      expect(mapa).toHaveAttribute('data-especie', '')
+      expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).toBeNull()
+
+      fireEvent.click(screen.getByRole('button', { name: 'elegir sector 1' }))
+      fireEvent.click(await screen.findByRole('button', { name: /^Huarango/ }))
+      expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-especie', 'prosopis pallida')
+      expect(screen.getByText(TEXTOS_ESPECIE.leyenda)).toBeInTheDocument()
+
+      // Con la cartilla abierta vuelve a la lista y, al elegir de nuevo la misma, se quita
+      fireEvent.click(await screen.findByRole('button', { name: TEXTOS_CARTILLA.volverALista }))
+      fireEvent.click(await screen.findByRole('button', { name: /^Huarango/ }))
+      expect(screen.getByTestId('mapa-real')).toHaveAttribute('data-especie', '')
+      expect(screen.queryByText(TEXTOS_ESPECIE.leyenda)).toBeNull()
     },
   )
 

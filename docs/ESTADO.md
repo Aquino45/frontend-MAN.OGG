@@ -1,6 +1,6 @@
 # ESTADO — frontend-MAN.OGG
 
-Actualizado: 12/10/2026 (ticket FE-011, en revisión).
+Actualizado: 10/12/2026 (FE-022, FE-028, FE-029, FE-030 y FE-033, en revisión).
 Actualizado: 12/10/2026 (ticket FE-016, en revisión).
 Actualizado: 28/11/2026 (ticket FE-018, en revisión).
 Actualizado: 28/11/2026 (tickets FE-020 y FE-021, mergeados en #38).
@@ -9,6 +9,8 @@ Actualizado: 09/12/2026 (ticket FE-026, mergeado en #40).
 Actualizado: 09/12/2026 (ticket FE-027, en revisión).
 
 ## Dónde estamos
+- FE-033 — el panel del sector lista especies: salen los botones de especie y la lista de árboles con código; ahora hay una tarjeta por especie (sprite, nombre común, científico y «N ejemplares», de más a menos) con `aria-pressed`. Elegirla resalta con estrella todos sus árboles (Ilustrado, Calles y Satélite) y abre la cartilla con un árbol representativo (el primero con foto o, si no, el primero por código; su código solo va en la URL); elegir otra mueve el resaltado y volver a elegir la misma lo quita. Resumen en `docs/tickets/FE-033.md`.
+- FE-022 (en curso) — logos: primera parte hecha, la UPeU va primero en la cabecera, luego el separador y el logo del censo; falta reemplazar los archivos cuando llegue la ruta real. Resumen en `docs/tickets/FE-022.md`.
 - **Mapa real (RF-10):** junto al mapa ilustrado, las vistas «Calles» (teselas de OpenStreetMap, sin clave) y «Satélite» (Esri World Imagery, solo con `VITE_ESRI_CLAVE`), con los mismos sectores y árboles: límite continuo si el sector es real y punteado si es provisional, nombre de cada sector, y los árboles con el mismo punto del mapa ilustrado (`PuntoArbol`, montado en marcadores HTML de MapLibre): cascada al entrar al sector, hover y resaltado sincronizados con la lista, foco y apertura con clic, Enter o espacio, y estrella en los destacados. Sin clave no hay satélite ni errores. Una tesela que falla se vuelve a pedir; si el mapa no puede cargar, un aviso dice por qué y deja reintentar o pasar al ilustrado. Va en su propio chunk (`MapaReal`, MapLibre 6.11.2) y solo se descarga al activar una de las dos vistas; con «reducir movimiento» la cámara salta. Atribución visible: «© OpenStreetMap» en las dos vistas y la de Esri en el satélite.
 - **Marca:** logo «Vivero» redibujado (copas redondas y completas, tres baldosas que no se pisan, favicon de 16 y 32 px) y de vuelta en la cabecera con la co-marca UPeU de 32 px y su resguardo (solo desde 32rem); entrada corta del logo al abrir el sitio y hover de 2 px, apagados con «reducir movimiento». El horizonte de copa lleva el color de la sección de arriba y se ve igual en todos los cortes.
 - **Portada (FE-026):** banner a todo ancho con la foto del campus y un degradado azul a la izquierda; título, frase y botones sobre el degradado y un «Contador de árboles» arriba a la derecha con el total de la API. El árbol pixelado ya no está en la portada (el componente sigue en el repo, sin montar).
@@ -29,6 +31,9 @@ Actualizado: 09/12/2026 (ticket FE-027, en revisión).
 - Hito M0 (disciplina) en curso.
 
 ## Último ticket
+- FE-029 — resaltado por especie en la vista del sector: sale la estrella fija y la etiqueta «Destacado» del mapa y la lista del sector; un selector «Especies del sector» (con conteo) resalta con estrella todos los árboles de la especie elegida, en el mapa ilustrado, Calles y Satélite. `destacado` sigue en el contrato y en la cartilla. Resumen en `docs/tickets/FE-029.md`.
+- FE-030 — cartilla por especie: la cartilla muestra solo la especie del árbol (nombres, ejemplares, foto, altura promedio/mínima/máxima y CO₂ total calculados de la API); abrir un árbol resalta su especie. Historia y datos curiosos son texto provisional «Pendiente de redactar» hasta que el back traiga los campos (borrador BE-032 en el back). Resumen en `docs/tickets/FE-030.md`.
+- FE-028 — un color por sector en el mapa: paleta de 8 colores en `src/styles/sectores.tokens.css`, el color sale del id del sector, relleno semitransparente y borde del mismo color en el mapa ilustrado, Calles y Satélite, y una leyenda con el nombre y color de cada sector. Resumen en `docs/tickets/FE-028.md`.
 - FE-027 — sin datos de ejemplo: contrato 0.7.0 (el campo `demo` sale de `Arbol` y `ArbolResumen`), el contador de Inicio muestra solo el total de la API, y desaparecen el sello, las etiquetas, el filtro de origen, la separación campo/ejemplo en Cifras, la nota del pie y los mocks demo (el mock completo es ahora un árbol ordinario). Resumen en `docs/tickets/FE-027.md`.
 - FE-026 — portada estilo banner: foto `src/assets/fondo-upeu.jpeg`, degradado azul, contador de árboles desde la API y sin el árbol pixelado (mergeado en #40). Resumen en `docs/tickets/FE-026.md`.
 - FE-021 — tablero de Cifras que se entiende de un vistazo (mergeado en #38; Issue #36): 6 secciones en orden (de un vistazo, especies, tamaño, estado, CO₂ y reparto por sector), 4 indicadores con contexto, títulos que dicen el hallazgo calculado de los datos, valor exacto al pasar o enfocar, resaltado cruzado del sector y la especie elegidos, esqueleto con la forma del tablero y la tabla de cada gráfico. Auditoría y resumen en `docs/tickets/FE-021.md`.

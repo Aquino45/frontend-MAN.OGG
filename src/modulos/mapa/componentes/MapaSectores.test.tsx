@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { SectorFeature } from '@/api/cliente'
 import { TEXTOS_MAPA } from '@/config/constantes'
 import { sectoresMock } from '@/mocks'
+import { variableColorDeSector } from '../lib/colorSector'
 import { MapaSectores } from './MapaSectores'
 
 const SECTORES = sectoresMock.features
@@ -37,6 +38,24 @@ function MapaConEstado({
 const grupoDe = (forma: HTMLElement) => forma.closest('g.sector') as Element
 const gruposAtenuados = (contenedor: HTMLElement) =>
   contenedor.querySelectorAll('.mapa-sectores__svg--con-activo .sector:not(.sector--activo)')
+
+describe('MapaSectores: color por sector', () => {
+  it('cada sector lleva su color, que sale de su id', () => {
+    const { container } = render(<MapaConEstado />)
+    for (const sector of SECTORES) {
+      const grupo = container.querySelector<SVGGElement>(`g.sector[data-sector="${sector.id}"]`)
+      expect(grupo?.style.getPropertyValue('--color-sector')).toBe(variableColorDeSector(sector.id))
+    }
+  })
+
+  it('los 5 sectores tienen 5 colores distintos', () => {
+    const { container } = render(<MapaConEstado />)
+    const colores = [...container.querySelectorAll<SVGGElement>('g.sector')].map((grupo) =>
+      grupo.style.getPropertyValue('--color-sector'),
+    )
+    expect(new Set(colores).size).toBe(SECTORES.length)
+  })
+})
 
 describe('MapaSectores', () => {
   it('dibuja un sector por cada dato, con su nombre accesible', () => {

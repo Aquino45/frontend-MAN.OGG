@@ -3,10 +3,11 @@
 // los sectores, y mientras carga el mapa de calles o el satelital, se ve el esqueleto del mapa.
 import '../estilos.css'
 import '../hoja.estilos.css'
-import '../destacados.estilos.css'
+import '../especie.estilos.css'
 import '../satelite.estilos.css'
 import '../esqueleto.estilos.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { claveDeEspecie } from '@/compartido/especiesPorZona'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { EstadoError } from '@/compartido/EstadoError'
 import { VistaCartilla } from '@/modulos/cartilla'
@@ -30,8 +31,11 @@ import { ControlVistaMapa } from '../componentes/ControlVistaMapa'
 import { EsqueletoMapa } from '../componentes/EsqueletoMapa'
 import { EsqueletoVistaMapa } from '../componentes/EsqueletoVistaMapa'
 import type { FormaGlifo } from '../componentes/GlifoArbol'
+import { LeyendaMapa } from '../componentes/LeyendaMapa'
+import { sectoresParaLeyenda } from '../lib/leyendaSectores'
 import { MapaSectores } from '../componentes/MapaSectores'
 import { PanelSector } from '../componentes/PanelSector'
+import type { EspecieDelSector } from '../lib/especiesDeSector'
 import { useArbolesDeSector } from '../hooks/useArbolesDeSector'
 import { useCargaSinParpadeo } from '../hooks/useCargaSinParpadeo'
 import { useRetornoDeFoco } from '../hooks/useRetornoDeFoco'
@@ -70,6 +74,12 @@ export function VistaMapa({
   const recordarOrigen = useRetornoDeFoco(seleccion.arbolCodigo)
   const [sectorResaltado, setSectorResaltado] = useState<number | null>(null)
   const [arbolResaltado, setArbolResaltado] = useState<string | null>(null)
+  // Especie elegida en el selector del panel, ligada al sector en que se eligió: al cambiar de sector (o
+  // cerrarlo) se olvida. Vive aquí y no en la URL.
+  const [especieElegida, setEspecieElegida] = useState<{
+    sectorId: number
+    clave: string
+  } | null>(null)
   const [fraseCarga] = useState(() => FRASES_CARGA[elegirVariante(PESOS_FRASES_CARGA, aleatorio())])
   const sectoresListos = sectores.estado === 'listo' ? sectores.sectores : null
   const cantidadSectores = sectoresListos?.length ?? 0
@@ -96,6 +106,21 @@ export function VistaMapa({
 
   const sectorAbierto = sectoresListos?.find((sector) => sector.id === seleccion.sectorId)
   const arboles = useArbolesDeSector(sectorAbierto?.id ?? null)
+  // Si el sector abierto cambia o se cierra, la especie elegida se olvida (también al volver al mismo sector)
+  if (especieElegida !== null && especieElegida.sectorId !== sectorAbierto?.id) {
+    setEspecieElegida(null)
+  }
+  // Con un árbol abierto se resalta su especie (la de la cartilla), también si se llegó por un enlace;
+  // sin árbol abierto, la que se eligió en el selector.
+  const arbolAbierto =
+    seleccion.arbolCodigo !== null && arboles.estado === 'listo'
+      ? arboles.arboles.find((arbol) => arbol.properties.codigo === seleccion.arbolCodigo)
+      : undefined
+  const claveEspecie =
+    (arbolAbierto ? claveDeEspecie(arbolAbierto.properties) : null) ??
+    (especieElegida !== null && especieElegida.sectorId === sectorAbierto?.id
+      ? especieElegida.clave
+      : null)
   const { arbolCodigo, cerrarArbol, cerrarSector } = seleccion
   // Bajar la hoja del celular cierra un nivel, como Esc: con la cartilla abierta vuelve a la lista.
   const { refHoja, propsAsa } = useHojaArrastrable({
@@ -145,9 +170,33 @@ export function VistaMapa({
     )
   }
 
+  // Abrir un árbol deja resaltada su especie, y sigue así al volver a la lista
   const abrirArbol = (codigo: string) => {
     recordarOrigen(codigo)
+    const clave =
+      arboles.estado === 'listo'
+        ? claveDeEspecie(
+            arboles.arboles.find((arbol) => arbol.properties.codigo === codigo)?.properties ?? {
+              nombre_comun: null,
+              nombre_cientifico: null,
+            },
+          )
+        : null
+    if (clave !== null && sectorAbierto) setEspecieElegida({ sectorId: sectorAbierto.id, clave })
     seleccion.seleccionarArbol(codigo)
+  }
+
+  // Una tarjeta de especie: si ya estaba resaltada se quita y no se abre nada; si no, se resalta y se
+  // abre la cartilla con su árbol representativo (su código solo va en la URL).
+  const elegirEspecie = (especie: EspecieDelSector) => {
+    if (!sectorAbierto) return
+    if (especie.clave === claveEspecie) {
+      setEspecieElegida(null)
+      return
+    }
+    recordarOrigen(especie.codigoRepresentativo)
+    setEspecieElegida({ sectorId: sectorAbierto.id, clave: especie.clave })
+    seleccion.seleccionarArbol(especie.codigoRepresentativo)
   }
 
   const alSeleccionarSector = (sectorId: number) => {
@@ -165,31 +214,39 @@ export function VistaMapa({
       <div className="vista-mapa__mapa">
         <ControlVistaMapa vista={vista} vistas={vistasDisponibles} onCambiarVista={cambiarVista} />
         {vista !== 'ilustrado' ? (
-          <div className="vista-mapa__mapa-real">
-            <Suspense fallback={null}>
-              <MapaReal
-                sectores={sectores.sectores}
-                sectorSeleccionado={sectorAbierto?.id ?? null}
-                arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
-                arbolResaltado={arbolResaltado}
-                config={configMapaReal}
-                base={vista}
-                onSeleccionar={alSeleccionarSector}
-                onAbrirArbol={abrirArbol}
-                onResaltarArbol={setArbolResaltado}
-                onCambioDeEstado={setEstadoMapaReal}
-                onVerIlustrado={() => cambiarVista('ilustrado')}
-              />
-            </Suspense>
-            {faseMapaReal !== 'contenido' && (
-              <EsqueletoMapa
-                className="vista-mapa__cubierta esqueleto-capa"
-                etiqueta={TEXTOS_SATELITE.cargando[vista]}
-                silueta={silueta}
-                fase={faseMapaReal}
-              />
-            )}
-          </div>
+          <>
+            <div className="vista-mapa__mapa-real">
+              <Suspense fallback={null}>
+                <MapaReal
+                  sectores={sectores.sectores}
+                  sectorSeleccionado={sectorAbierto?.id ?? null}
+                  arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
+                  arbolResaltado={arbolResaltado}
+                  claveEspecie={claveEspecie}
+                  config={configMapaReal}
+                  base={vista}
+                  onSeleccionar={alSeleccionarSector}
+                  onAbrirArbol={abrirArbol}
+                  onResaltarArbol={setArbolResaltado}
+                  onCambioDeEstado={setEstadoMapaReal}
+                  onVerIlustrado={() => cambiarVista('ilustrado')}
+                />
+              </Suspense>
+              {faseMapaReal !== 'contenido' && (
+                <EsqueletoMapa
+                  className="vista-mapa__cubierta esqueleto-capa"
+                  etiqueta={TEXTOS_SATELITE.cargando[vista]}
+                  silueta={silueta}
+                  fase={faseMapaReal}
+                />
+              )}
+            </div>
+            <LeyendaMapa
+              sectores={sectoresParaLeyenda(sectores.sectores)}
+              hayProvisionales={sectores.sectores.some((sector) => sector.properties.provisional)}
+              hayEspecieResaltada={sectorAbierto !== undefined && claveEspecie !== null}
+            />
+          </>
         ) : (
           <MapaSectores
             sectores={sectores.sectores}
@@ -200,6 +257,7 @@ export function VistaMapa({
             onSeleccionar={alSeleccionarSector}
             arboles={arboles.estado === 'listo' ? arboles.arboles : undefined}
             arbolResaltado={arbolResaltado}
+            claveEspecie={claveEspecie}
             onResaltarArbol={setArbolResaltado}
             onAbrirArbol={abrirArbol}
           />
@@ -219,18 +277,13 @@ export function VistaMapa({
               sector={sectorAbierto.properties}
               arboles={arboles}
               fraseCarga={fraseCarga}
-              codigoResaltado={arbolResaltado}
-              onResaltar={setArbolResaltado}
-              onAbrir={abrirArbol}
+              claveEspecie={claveEspecie}
+              onElegirEspecie={elegirEspecie}
               onVolver={cerrarSector}
               onReintentar={arboles.reintentar}
             />
           ) : (
-            <VistaCartilla
-              codigo={arbolCodigo}
-              nombreSector={sectorAbierto.properties.nombre}
-              onVolver={cerrarArbol}
-            />
+            <VistaCartilla codigo={arbolCodigo} onVolver={cerrarArbol} />
           )}
         </aside>
       )}

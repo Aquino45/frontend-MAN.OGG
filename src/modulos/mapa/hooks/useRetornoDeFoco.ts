@@ -1,10 +1,10 @@
-// Al cerrar la cartilla, devuelve el foco al punto o a la fila desde donde se abrió.
+// Al cerrar la cartilla, devuelve el foco al punto o a la tarjeta de especie desde donde se abrió.
 import { useCallback, useEffect, useRef } from 'react'
 
-const CLASE_FILA = 'mapa-fila'
+const CLASE_TARJETA = 'tarjeta-especie'
 const CLASE_PUNTO = 'punto-arbol'
 
-// Los puntos del mapa son elementos SVG y las filas de la lista, HTML: los dos se pueden enfocar.
+// Los puntos del mapa son elementos SVG y las tarjetas de la lista, HTML: los dos se pueden enfocar.
 type Enfocable = Element & HTMLOrSVGElement
 
 interface Origen {
@@ -18,10 +18,15 @@ function esEnfocable(elemento: Element | null): elemento is Enfocable {
 
 function buscarDestino({ codigo, elemento }: Origen): Enfocable | null {
   if (elemento?.isConnected) return elemento
-  // El panel se vuelve a dibujar al cerrar la cartilla: se busca el mismo elemento por su código.
-  const clase = elemento?.classList.contains(CLASE_PUNTO) ? CLASE_PUNTO : CLASE_FILA
-  const codigoEscapado = codigo.replace(/["\\]/g, '\\$&')
-  const destino = document.querySelector(`.${clase}[data-codigo="${codigoEscapado}"]`)
+  // El panel se vuelve a dibujar al cerrar la cartilla: se busca el mismo elemento. La tarjeta se
+  // reconoce por su especie y el punto por el código del árbol.
+  const escapar = (texto: string) => texto.replace(/["\\]/g, '\\$&')
+  const especie = elemento instanceof HTMLElement ? elemento.dataset.especie : undefined
+  const selector =
+    especie !== undefined && elemento?.classList.contains(CLASE_TARJETA)
+      ? `.${CLASE_TARJETA}[data-especie="${escapar(especie)}"]`
+      : `.${CLASE_PUNTO}[data-codigo="${escapar(codigo)}"]`
+  const destino = document.querySelector(selector)
   return esEnfocable(destino) ? destino : null
 }
 

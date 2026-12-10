@@ -39,19 +39,47 @@ describe('Cabecera', () => {
     )
   })
 
-  it('la UPeU mide 32 px de alto, va alineada con su área de resguardo y sale desde 32rem', () => {
+  it('la UPeU mide 32 px de alto y sale desde 32rem', () => {
     expect(escalaTokens).toMatch(/--upeu-alto:\s*2rem/)
     expect(marcaCss).toMatch(/\.logo-upeu__imagen\s*\{[^}]*block-size:\s*var\(--upeu-alto\)/)
     expect(marcaCss).toMatch(
       /\.co-marca__resguardo\s*\{[^}]*padding:\s*calc\(var\(--upeu-alto\) \/ 2\)/,
     )
-    // En la cabecera el resguardo es horizontal: arriba y abajo ya sobra aire y no crece de 76 px
-    expect(marcaCss).toMatch(
-      /\.logo-marca__upeu\s*\{[^}]*padding-inline:\s*calc\(var\(--upeu-alto\) \/ 2\)/,
-    )
-    // Debajo de 32rem no entra: va solo el wordmark
+    // Debajo de 32rem no entra junto a «Menú» y el tema: va solo el logo del censo
     expect(marcaCss).toMatch(
       /@media \(width < 32rem\)\s*\{[^}]*\.logo-marca__separador,\s*\.logo-marca__upeu\s*\{\s*display:\s*none/,
+    )
+  })
+
+  it('el logo de la UPeU va primero, luego el separador y luego el logo del censo', () => {
+    const { container } = verCabecera(RUTAS.inicio)
+    const identidad = container.querySelector('.armazon-cabecera__identidad') as HTMLElement
+    const hijos = [...identidad.children].map((hijo) => hijo.className)
+    expect(hijos).toEqual(['logo-marca__upeu', 'logo-marca__separador', 'armazon-cabecera__marca'])
+    // El orden visual es el del documento (nada lo reordena con CSS) y el lector lo lee igual
+    expect(marcaCss).not.toMatch(/\.logo-marca[^{]*\{[^}]*\border:/)
+    expect(identidad.querySelector('.logo-marca__upeu img')).not.toBeNull()
+    expect(identidad.querySelector('.logo-marca__separador')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    )
+  })
+
+  it('el espaciado es simétrico: el mismo aire a cada lado del separador, de media altura de la UPeU', () => {
+    expect(marcaCss).toMatch(/\.logo-marca\s*\{[^}]*gap:\s*calc\(var\(--upeu-alto\) \/ 2\)/)
+    // La UPeU ya no lleva relleno propio: el aire entre los dos logos sale solo del gap
+    expect(marcaCss).not.toMatch(/\.logo-marca__upeu\s*\{[^}]*padding/)
+    // El separador usa un token que cambia con el tema, así se ve en oscuro y en claro
+    expect(marcaCss).toMatch(
+      /\.logo-marca__separador,\s*\.co-marca__separador\s*\{[^}]*var\(--color-texto-tenue\)/,
+    )
+  })
+
+  it('en escritorio y en móvil la UPeU cambia de versión con el tema: azul sobre claro, blanca sobre oscuro', () => {
+    expect(marcaCss).toMatch(
+      /:root\[data-tema='claro'\] \.logo-upeu__imagen--claro\s*\{\s*display:\s*block/,
+    )
+    expect(marcaCss).toMatch(
+      /:root\[data-tema='claro'\] \.logo-upeu__imagen--oscuro\s*\{\s*display:\s*none/,
     )
   })
 

@@ -4,6 +4,7 @@
 import type { FeatureCollection, Polygon } from 'geojson'
 import type { SectorFeature } from '@/api/cliente'
 import { SATELITE_PARAMETRO_CLAVE } from '@/config/satelite'
+import { indiceColorDeSector } from './colorSector'
 import { puntoEtiqueta } from './proyectar'
 
 // [[oeste, sur], [este, norte]]
@@ -44,6 +45,8 @@ export interface PropiedadesSectorMapa {
   nombre: string
   provisional: boolean
   activo: boolean
+  // Posición de su color en la paleta de los sectores (sale del id)
+  indiceColor: number
 }
 
 export function coleccionSectores(
@@ -61,6 +64,7 @@ export function coleccionSectores(
         nombre: sector.properties.nombre,
         provisional: sector.properties.provisional,
         activo: sector.id === sectorActivo,
+        indiceColor: indiceColorDeSector(sector.id),
       },
     })),
   }
