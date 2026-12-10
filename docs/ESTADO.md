@@ -24,6 +24,7 @@ Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 
 ## Dónde estamos
+- **Equipo de Colaboradores (FE-047):** la docente es «M.Sc.»; Desarrollo lleva las etiquetas «Deb 1»/«Deb 2» (campo `etiqueta` de los datos); «Levantamiento de campo» muestra 5 grupos como tarjetas (`subgrupos` en `config/colaboradores.ts`).
 - **Colaboradores (FE-046):** vuelve la cuadrícula de niveles (la pirámide de FE-045 se revirtió); el nivel «Escuela» se llama «Escuela Profesional»; el equipo trae los nombres reales (asesoría, desarrollo y 19 de apoyo de campo) sin marcas «Provisional».
 - **Total por sector desde /conteos (FE-044):** el mapa de sectores de Inicio escribe en cada polígono «N árboles» (vivos + muertos de `/conteos`) y, si hay muertos, «(N muertos)» en una segunda línea más pequeña; el nombre accesible de cada sector (Inicio y `/mapa`) dice lo mismo. Mientras `/conteos` carga o si falla, cada sector muestra solo su nombre. `total_arboles` de `/sectores` ya no se usa en esos textos.
 - **Portada sin insignia (FE-043):** se quitó la insignia «Especies registradas» (el óvalo con el número) de la portada de Inicio, con su componente, estilos, textos, tokens y la prop que la alimentaba. «El censo hoy» sigue mostrando el número de especies y la lista de especies por zona no cambió.

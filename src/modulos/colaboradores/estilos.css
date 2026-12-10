@@ -189,24 +189,58 @@
   overflow-wrap: anywhere;
 }
 
+.persona__etiqueta {
+  font-family: var(--fuente-etiqueta);
+  font-size: var(--texto-xs);
+  font-weight: var(--etiqueta-peso);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  color: var(--color-texto-suave);
+}
+
 .persona__cargo {
   color: var(--color-texto-suave);
   overflow-wrap: anywhere;
+}
+
+/* Subgrupos del levantamiento de campo: una tarjeta por grupo; una columna a 360 px */
+.equipo-grupos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espacio-3);
+}
+
+.equipo-grupo {
+  min-inline-size: 0;
+  padding: var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  background: var(--color-tarjeta);
+  border-radius: var(--radio-tarjeta);
+}
+
+.equipo-grupo__titulo {
+  margin: 0;
+  font-family: var(--fuente-etiqueta);
+  font-size: var(--texto-xs);
+  font-weight: var(--etiqueta-peso);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  color: var(--color-texto-suave);
 }
 
 .equipo-lista {
   margin: 0;
   padding: 0;
   list-style: none;
-  /* Una columna a 360 px y dos en pantallas anchas; se lee de arriba abajo, en orden */
-  columns: 2 14rem;
-  column-gap: var(--espacio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
 }
 
 .equipo-lista__persona {
   min-inline-size: 0;
-  padding-block: var(--espacio-1);
-  break-inside: avoid;
   overflow-wrap: anywhere;
 }
 
