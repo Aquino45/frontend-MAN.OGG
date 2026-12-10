@@ -76,11 +76,20 @@ export const TEXTOS_BLOQUES_CIFRAS = {
   tablaConDesplazamiento: 'Tabla (se desplaza hacia los lados en pantallas angostas)',
   sinDato: 'Sin dato',
   verTabla: 'Ver datos en tabla',
+  // Botón de los gráficos largos por especie
+  recorte: {
+    verTodas: 'Ver las {n} especies',
+    verMenos: 'Ver solo las {n} primeras',
+    alternativa: 'Se ven {visibles} de {n}.',
+  },
   leyenda: 'Leyenda',
   // Texto alternativo de los gráficos de barras y de alturas
   alternativa: 'Gráfico «{titulo}» con {n} filas. El valor más alto es {mayor}.',
   alternativaSinDatos: 'Gráfico «{titulo}» sin datos.',
 } as const
+
+// CUÁNTAS ESPECIES SE VEN EN CADA GRÁFICO ANTES DE EXPANDIR
+export const ESPECIES_VISIBLES_CIFRAS = 10
 
 // LO QUE TARDA EL NÚMERO DE CADA TARJETA EN CONTAR DE 0 A SU VALOR (ms)
 export const DURACION_CONTEO_CIFRAS_MS = 800

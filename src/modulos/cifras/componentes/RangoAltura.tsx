@@ -13,8 +13,14 @@ export interface FilaRango {
   icono?: ReactNode
 }
 
-export function RangoAltura({ filas }: { filas: readonly FilaRango[] }) {
-  const tope = Math.max(0, ...filas.map(({ maximo }) => maximo ?? 0))
+interface PropsRangoAltura {
+  filas: readonly FilaRango[]
+  // Las filas que fijan la escala, si no son solo las que se dibujan
+  escala?: readonly FilaRango[]
+}
+
+export function RangoAltura({ filas, escala = filas }: PropsRangoAltura) {
+  const tope = Math.max(0, ...escala.map(({ maximo }) => maximo ?? 0))
   return (
     <ul className="cifras-grafico">
       {filas.map(({ clave, etiqueta, minimo, promedio, maximo, texto, icono }) => (

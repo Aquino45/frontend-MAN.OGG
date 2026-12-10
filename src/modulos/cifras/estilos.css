@@ -31,12 +31,16 @@
 /* ---------- Bloques ---------- */
 .cifras__bloques {
   display: grid;
+  /* Expandir un gráfico no estira al de al lado */
+  align-items: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
   gap: var(--espacio-4);
 }
 
 .cifras-bloque {
   min-inline-size: 0;
+  /* Al expandir, el navegador no reajusta el desplazamiento por su cuenta */
+  overflow-anchor: none;
   padding: var(--espacio-4) var(--espacio-3);
   display: flex;
   flex-direction: column;
@@ -206,4 +210,18 @@
   gap: var(--espacio-3);
   border-radius: var(--radio-tarjeta);
   background: var(--color-tarjeta);
+}
+
+/* ---------- Botón «Ver las N especies» ---------- */
+.cifras-recorte {
+  align-self: flex-start;
+  min-block-size: 2.75rem;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--grosor-borde-ui) solid var(--boton-secundario-borde);
+  border-radius: var(--radio-control);
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }

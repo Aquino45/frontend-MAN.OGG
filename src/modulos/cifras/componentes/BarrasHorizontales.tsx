@@ -12,8 +12,14 @@ export interface FilaBarras {
   icono?: ReactNode
 }
 
-export function BarrasHorizontales({ filas }: { filas: readonly FilaBarras[] }) {
-  const maximo = Math.max(0, ...filas.map(({ valor }) => valor))
+interface PropsBarrasHorizontales {
+  filas: readonly FilaBarras[]
+  // Las filas que fijan la escala, si no son solo las que se dibujan
+  escala?: readonly FilaBarras[]
+}
+
+export function BarrasHorizontales({ filas, escala = filas }: PropsBarrasHorizontales) {
+  const maximo = Math.max(0, ...escala.map(({ valor }) => valor))
   return (
     <ul className="cifras-grafico">
       {filas.map(({ clave, etiqueta, valor, texto, icono }) => (

@@ -13,6 +13,9 @@ interface PropsMarcoGrafico extends PropsTablaDatos {
   nota?: ReactNode
   // El dibujo
   children: ReactNode
+  // Id del dibujo, para el botón que lo controla, y ese botón (fuera de la imagen)
+  idDibujo?: string
+  pie?: ReactNode
 }
 
 export function MarcoGrafico({
@@ -21,6 +24,8 @@ export function MarcoGrafico({
   leyenda,
   nota,
   children,
+  idDibujo,
+  pie,
   ...tabla
 }: PropsMarcoGrafico) {
   const idTitulo = useId()
@@ -41,9 +46,10 @@ export function MarcoGrafico({
       ) : (
         <>
           {leyenda}
-          <div role="img" aria-label={alternativa}>
+          <div id={idDibujo} role="img" aria-label={alternativa}>
             {children}
           </div>
+          {pie}
           {nota && <p className="cifras-nota">{nota}</p>}
           <details className="cifras-detalle">
             <summary className="cifras-detalle__resumen">{TEXTOS_BLOQUES_CIFRAS.verTabla}</summary>
