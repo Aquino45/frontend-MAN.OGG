@@ -1,7 +1,6 @@
 // Estado de los árboles por sector: una barra al 100 % por sector, con los colores de estado de
-// los tokens. Los tramos de ejemplo llevan borde punteado (campo y ejemplo no se mezclan). Cada
-// tramo se puede enfocar y dice su sector, su estado y su número: el color nunca va solo. Al
-// filtrar, los tramos cambian de tamaño en su sitio (no se vuelven a montar).
+// los tokens. Cada tramo se puede enfocar y dice su sector, su estado y su número: el color nunca
+// va solo. Al filtrar, los tramos cambian de tamaño en su sitio (no se vuelven a montar).
 import { ESTILO_ESTADO_GENERAL, ESTILO_ESTADO_OTRO } from '@/config/constantes'
 import { TEXTOS_TABLERO } from '@/config/tablero'
 import { useLecturaDeMarca } from '../hooks/useLecturaDeMarca'
@@ -72,19 +71,14 @@ export function EstadoPorSector({ filas, sectorElegido }: PropsEstadoPorSector) 
                       .replace('{sector}', fila.etiqueta)
                       .replace('{estado}', segmento.estado)
                       .replace('{n}', entero.format(segmento.cantidad))
-                      .replace(
-                        '{origen}',
-                        segmento.ejemplo ? TEXTOS_TABLERO.kpis.ejemplo : TEXTOS_TABLERO.kpis.campo,
-                      )
                     return (
                       <span
-                        key={`${segmento.estado}|${segmento.ejemplo}`}
+                        key={segmento.estado}
                         className="tablero-estados__segmento"
                         role="img"
                         tabIndex={0}
                         aria-label={valor}
                         data-estilo={segmento.estilo}
-                        data-ejemplo={segmento.ejemplo ? 'si' : undefined}
                         style={{ flexGrow: segmento.cantidad }}
                         {...marca(valor)}
                       >
@@ -112,15 +106,6 @@ export function EstadoPorSector({ filas, sectorElegido }: PropsEstadoPorSector) 
             {estado}
           </span>
         ))}
-        <span className="tablero-apoyo__item">
-          <i
-            className="tablero-apoyo__muestra tablero-estados__segmento"
-            data-ejemplo="si"
-            data-estilo="vacio"
-            aria-hidden="true"
-          />
-          {textos.ejemplo}
-        </span>
       </p>
     </TarjetaGrafico>
   )

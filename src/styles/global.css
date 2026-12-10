@@ -195,19 +195,6 @@ body {
 /* ---------- Piezas compartidas ---------- */
 
 /* ---------- Panel del sector y cartilla ---------- */
-.sello-demo {
-  display: inline-block;
-  padding: var(--espacio-1) var(--espacio-2);
-  border: var(--grosor-borde-ui) dashed currentColor;
-  font-family: var(--fuente-etiqueta);
-  font-weight: var(--etiqueta-peso);
-  text-transform: uppercase;
-  letter-spacing: var(--etiqueta-espaciado);
-  font-size: var(--texto-cartilla-etiqueta);
-  border-radius: var(--radio-chip);
-  color: var(--color-texto);
-}
-
 .sin-dato {
   color: var(--color-texto-tenue);
   font-style: italic;

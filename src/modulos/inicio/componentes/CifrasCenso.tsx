@@ -14,13 +14,12 @@ interface PropsCifrasCenso {
 
 // Orden en que se muestran las cifras y el texto de cada una
 const CIFRAS_EN_ORDEN = [
-  'arbolesDeCampo',
+  'totalArboles',
   'sectores',
   'especiesIdentificadas',
-  'arbolesDeEjemplo',
 ] as const satisfies readonly (keyof Cifras)[]
 
-// «El censo hoy»: 4 cifras que salen de la API, con esqueleto mientras cargan y error con reintento.
+// «El censo hoy»: 3 cifras que salen de la API, con esqueleto mientras cargan y error con reintento.
 export function CifrasCenso({ estado, cifras, onReintentar }: PropsCifrasCenso) {
   const idTitulo = useId()
   const [anclarAparicion, claseAparicion] = useAparicion('alEntrar')

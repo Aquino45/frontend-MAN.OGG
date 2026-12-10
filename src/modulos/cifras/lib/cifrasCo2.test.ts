@@ -36,7 +36,6 @@ function arbol(sectorId: number, cambios: Partial<ArbolResumen> = {}): ArbolFeat
       nombre_cientifico: null,
       estado_general: null,
       foto_miniatura_url: null,
-      demo: false,
       destacado: false,
       motivo_destacado: null,
       co2_almacenado_kg: null,
@@ -54,24 +53,24 @@ describe('calcularCifrasCo2: sumas por sector', () => {
   const arboles = [
     arbol(1, { co2_almacenado_kg: 100, co2_captura_anual_kg: 10 }),
     arbol(1, { co2_almacenado_kg: 50, co2_captura_anual_kg: 5 }),
-    arbol(2, { co2_almacenado_kg: 400, co2_captura_anual_kg: 40, demo: true }),
+    arbol(2, { co2_almacenado_kg: 400, co2_captura_anual_kg: 40 }),
     arbol(2, { co2_almacenado_kg: 25, co2_captura_anual_kg: 2 }),
   ]
   const cifras = calcularCifrasCo2(SECTORES, arboles, MAXIMO_ESPECIES, CANTIDAD_TOP_ARBOLES_CO2)
 
-  it('suma el almacenado por sector con campo y ejemplo separados', () => {
+  it('suma el almacenado por sector', () => {
     expect(cifras.almacenadoPorSector.map((fila) => [fila.etiqueta, fila.valor])).toEqual([
-      ['Sector 1', { campo: 150, ejemplo: 0 }],
-      ['Sector 2', { campo: 25, ejemplo: 400 }],
-      ['Sector 3', { campo: 0, ejemplo: 0 }],
+      ['Sector 1', 150],
+      ['Sector 2', 425],
+      ['Sector 3', 0],
     ])
   })
 
-  it('suma la captura anual por sector con campo y ejemplo separados', () => {
+  it('suma la captura anual por sector', () => {
     expect(cifras.capturaPorSector.map((fila) => [fila.etiqueta, fila.valor])).toEqual([
-      ['Sector 1', { campo: 15, ejemplo: 0 }],
-      ['Sector 2', { campo: 2, ejemplo: 40 }],
-      ['Sector 3', { campo: 0, ejemplo: 0 }],
+      ['Sector 1', 15],
+      ['Sector 2', 42],
+      ['Sector 3', 0],
     ])
   })
 })
@@ -87,8 +86,8 @@ describe('calcularCifrasCo2: árboles sin dato', () => {
   it('los null no suman y se cuentan aparte por magnitud', () => {
     expect(cifras.sinDatoAlmacenado).toBe(2)
     expect(cifras.sinDatoCaptura).toBe(2)
-    expect(cifras.almacenadoPorSector[0].valor).toEqual({ campo: 100, ejemplo: 0 })
-    expect(cifras.capturaPorSector[1].valor).toEqual({ campo: 3, ejemplo: 0 })
+    expect(cifras.almacenadoPorSector[0].valor).toBe(100)
+    expect(cifras.capturaPorSector[1].valor).toBe(3)
   })
 
   it('un árbol sin almacenado no entra al ranking', () => {
@@ -106,21 +105,21 @@ describe('calcularCifrasCo2: árboles sin dato', () => {
 describe('calcularCifrasCo2: especies', () => {
   const arboles = [
     arbol(1, { nombre_cientifico: 'Alfa', co2_almacenado_kg: 500 }),
-    arbol(1, { nombre_cientifico: 'Alfa', co2_almacenado_kg: 100, demo: true }),
+    arbol(1, { nombre_cientifico: 'Alfa', co2_almacenado_kg: 100 }),
     arbol(1, { nombre_cientifico: 'Beta', co2_almacenado_kg: 300 }),
     arbol(1, { nombre_cientifico: 'Gamma', co2_almacenado_kg: 50 }),
-    arbol(1, { nombre_cientifico: 'Delta', co2_almacenado_kg: 20, demo: true }),
+    arbol(1, { nombre_cientifico: 'Delta', co2_almacenado_kg: 20 }),
     arbol(1, { nombre_cientifico: null, co2_almacenado_kg: 10 }),
     arbol(1, { nombre_cientifico: 'Epsilon', co2_almacenado_kg: null }),
   ]
   const cifras = calcularCifrasCo2(SECTORES, arboles, MAXIMO_ESPECIES, CANTIDAD_TOP_ARBOLES_CO2)
 
-  it('deja las N con más CO₂, agrupa el resto en «Otras» y no mezcla campo con ejemplo', () => {
+  it('deja las N con más CO₂, agrupa el resto en «Otras»', () => {
     expect(cifras.almacenadoPorEspecie.map((fila) => [fila.etiqueta, fila.valor])).toEqual([
-      ['Alfa', { campo: 500, ejemplo: 100 }],
-      ['Beta', { campo: 300, ejemplo: 0 }],
-      [TEXTOS_CIFRAS.otras, { campo: 50, ejemplo: 20 }],
-      [TEXTOS_CIFRAS.sinEspecie, { campo: 10, ejemplo: 0 }],
+      ['Alfa', 600],
+      ['Beta', 300],
+      [TEXTOS_CIFRAS.otras, 70],
+      [TEXTOS_CIFRAS.sinEspecie, 10],
     ])
   })
 
@@ -134,18 +133,15 @@ describe('calcularCifrasCo2: top de árboles', () => {
     arbol(indice % 2 === 0 ? 1 : 2, {
       co2_almacenado_kg: (indice + 1) * 10,
       nombre_cientifico: `Especie ${indice}`,
-      demo: indice === CANTIDAD_TOP_ARBOLES_CO2 + 2,
     }),
   )
   const cifras = calcularCifrasCo2(SECTORES, arboles, MAXIMO_ESPECIES, CANTIDAD_TOP_ARBOLES_CO2)
 
-  it('trae solo los N con más CO₂, de mayor a menor, mezclando campo y ejemplo', () => {
+  it('trae solo los N con más CO₂, de mayor a menor', () => {
     expect(cifras.top).toHaveLength(CANTIDAD_TOP_ARBOLES_CO2)
     const valores = cifras.top.map((fila) => fila.co2_almacenado_kg)
     expect(valores).toEqual([...valores].sort((a, b) => b - a))
     expect(cifras.top[0].co2_almacenado_kg).toBe((CANTIDAD_TOP_ARBOLES_CO2 + 3) * 10)
-    expect(cifras.top[0].demo).toBe(true)
-    expect(cifras.top[1].demo).toBe(false)
   })
 
   it('cada fila trae código, especie, sector y el enlace a su cartilla', () => {

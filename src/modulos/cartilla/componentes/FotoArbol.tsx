@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import type { Arbol } from '@/api/cliente'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
-import { SelloDemo } from '@/compartido/SelloDemo'
 import { TEXTOS_CARTILLA } from '@/config/constantes'
 import { CapsulaAyuda } from './CapsulaAyuda'
 import { ChipEstado } from './ChipEstado'
@@ -52,11 +51,6 @@ export function FotoArbol({ arbol }: PropsFotoArbol) {
             />
             <span className="foto-arbol__pendiente-texto">{TEXTOS_CARTILLA.fotoPendiente}</span>
           </div>
-        )}
-        {arbol.demo && (
-          <span className="foto-arbol__sello">
-            <SelloDemo />
-          </span>
         )}
       </div>
       <div className="foto-arbol__estado">

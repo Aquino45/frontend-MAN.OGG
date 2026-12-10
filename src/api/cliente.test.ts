@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { arbolDemoMock, arbolRealMock, arbolesSector1Mock, sectoresMock } from '@/mocks'
+import { arbolRealMock, arbolesSector1Mock, sectoresMock } from '@/mocks'
 import {
   ErrorApi,
   ErrorNoEncontrado,
@@ -29,7 +29,7 @@ describe('obtenerSectores', () => {
     vi.unstubAllEnvs()
   })
 
-  it('con mocks devuelve el ejemplo del contrato sin llamar a la red', async () => {
+  it('con mocks devuelve el mock sin llamar a la red', async () => {
     const fetchFalso = simularFetch(200, {})
     await expect(obtenerSectores({ entorno: CON_MOCKS })).resolves.toEqual(sectoresMock)
     expect(fetchFalso).not.toHaveBeenCalled()
@@ -59,7 +59,7 @@ describe('obtenerSectores', () => {
     await expect(promesa).rejects.toMatchObject({ estado: 503 })
   })
 
-  it('el mock tiene los 5 sectores del ejemplo', () => {
+  it('el mock tiene los 5 sectores', () => {
     expect(sectoresMock.features.map((sector) => sector.properties.nombre)).toHaveLength(5)
   })
 })
@@ -67,21 +67,15 @@ describe('obtenerSectores', () => {
 describe('obtenerArbolesDeSector', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('con mocks devuelve la colección de cada sector del campus y vacía en un sector sin mock', async () => {
+  it('con mocks devuelve la colección del sector 1 y vacía en los sectores sin mock', async () => {
     const fetchFalso = simularFetch(200, {})
     await expect(obtenerArbolesDeSector(1, { entorno: CON_MOCKS })).resolves.toEqual(
       arbolesSector1Mock,
     )
-    // Los sectores 2 a 5 traen árboles de ejemplo con la forma del contrato 0.6.0
+    // Los sectores 2 a 5 no tienen árboles en el mock
     for (const sector of [2, 3, 4, 5]) {
       const coleccion = await obtenerArbolesDeSector(sector, { entorno: CON_MOCKS })
-      expect(coleccion.features.length).toBeGreaterThan(0)
-      for (const { properties } of coleccion.features) {
-        expect(properties.demo).toBe(true)
-        expect(properties).toHaveProperty('dap_cm')
-        expect(properties).toHaveProperty('altura_total_m')
-        expect(properties).toHaveProperty('origen')
-      }
+      expect(coleccion.features).toEqual([])
     }
     const vacia = await obtenerArbolesDeSector(99, { entorno: CON_MOCKS })
     expect(vacia.features).toEqual([])
@@ -111,12 +105,11 @@ describe('obtenerArbolesDeSector', () => {
 describe('obtenerArbol', () => {
   afterEach(() => vi.unstubAllGlobals())
 
-  it('con mocks devuelve la cartilla real y la demo', async () => {
+  it('con mocks devuelve la cartilla del árbol', async () => {
     await expect(obtenerArbol('S01-A001', { entorno: CON_MOCKS })).resolves.toEqual(arbolRealMock)
-    await expect(obtenerArbol('S01-A012', { entorno: CON_MOCKS })).resolves.toEqual(arbolDemoMock)
   })
 
-  it('con mocks, un código sin cartilla de ejemplo lanza ErrorNoEncontrado', async () => {
+  it('con mocks, un código sin cartilla lanza ErrorNoEncontrado', async () => {
     await expect(obtenerArbol('S01-A002', { entorno: CON_MOCKS })).rejects.toBeInstanceOf(
       ErrorNoEncontrado,
     )

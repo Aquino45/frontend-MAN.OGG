@@ -71,8 +71,7 @@
   --punto-borde: var(--upeu-azul);
   --punto-resaltado: var(--upeu-ambar);
   --punto-grosor-borde: 1.5;
-  --punto-grosor-demo: 2;
-  --punto-trazo-demo: 3 2;
+  --punto-grosor-resaltado: 2;
   --punto-escala-resaltado: 1.45;
   /* Estrella de los árboles destacados: relleno amarillo con borde azul (azul sobre amarillo 9.24:1).
      Valen igual en los 2 temas. */
@@ -201,15 +200,10 @@
   --franja-contraste-boton-texto: var(--blanco);
 
   /* Mapa compacto de Inicio, sobre la franja de contraste.
-     Oscuro: etiqueta blanca sobre el relleno de campo (celeste hondo) 6.3:1;
-     etiqueta azul sobre el relleno de ejemplo (superficie clara) 10.85:1; nota tenue 6.02:1. */
-  --mapa-inicio-relleno-campo: var(--celeste-hondo);
-  --mapa-inicio-borde-campo: var(--upeu-azul);
-  --mapa-inicio-relleno-ejemplo: var(--superficie-clara);
-  --mapa-inicio-borde-ejemplo: var(--celeste-hondo);
-  --mapa-inicio-etiqueta: var(--upeu-azul);
-  --mapa-inicio-etiqueta-campo: var(--blanco);
-  --mapa-inicio-nota: var(--azul-tenue);
+     Etiqueta blanca sobre el relleno (celeste hondo) 6.3:1, en los dos temas. */
+  --mapa-inicio-relleno: var(--celeste-hondo);
+  --mapa-inicio-borde: var(--upeu-azul);
+  --mapa-inicio-etiqueta: var(--blanco);
 
   /* Franja de cifras. Oscuro: blanco sobre la tarjeta 10.67:1, tenue 7.57:1. Separador decorativo. */
   --franja-cifras-fondo: var(--superficie-tarjeta);
@@ -236,8 +230,7 @@
 }
 
 /* Tema claro: lo que cambia de los tokens de arriba.
-   Franja invertida: blanco sobre azul 12.61:1. Mapa compacto: etiqueta blanca sobre ejemplo 10.67:1 y
-   sobre campo 6.3:1. Cifras: azul sobre la superficie clara 10.85:1, tenue 6.02:1. */
+   Franja invertida: blanco sobre azul 12.61:1. Cifras: azul sobre la superficie clara 10.85:1, tenue 6.02:1. */
 :root[data-tema='claro'] {
   --franja-contraste-fondo: var(--upeu-azul);
   --franja-contraste-texto: var(--blanco);
@@ -245,11 +238,7 @@
   --franja-contraste-boton-fondo: var(--blanco);
   --franja-contraste-boton-texto: var(--upeu-azul);
 
-  --mapa-inicio-borde-campo: var(--blanco);
-  --mapa-inicio-relleno-ejemplo: var(--superficie-tarjeta);
-  --mapa-inicio-borde-ejemplo: var(--texto-tenue);
-  --mapa-inicio-etiqueta: var(--blanco);
-  --mapa-inicio-nota: var(--texto-tenue);
+  --mapa-inicio-borde: var(--blanco);
 
   --franja-cifras-fondo: var(--superficie-clara);
   --cifras-separador: var(--celeste-hondo);
@@ -287,10 +276,8 @@
   /* Esqueleto de los estados compartidos: el color del texto de su bloque al 14 % */
   --esqueleto-mezcla: 14%;
   --estado-alto-minimo: 12rem;
-  /* Gráficos de barras de las cifras. Campo y ejemplo se distinguen por relleno liso o rayado
-     (no solo por color); las dos marcas siguen al tema y llevan 7:1 o más sobre la tarjeta. */
-  --grafico-campo: var(--color-texto);
-  --grafico-ejemplo: var(--color-texto);
+  /* Gráficos de barras de las cifras: la marca sigue al tema y lleva 7:1 o más sobre la tarjeta. */
+  --grafico-relleno: var(--color-texto);
   --grafico-pista: var(--color-pista);
   --grafico-barra-alto: 0.75rem;
   --grafico-trama-ancho: 4px;

@@ -7,12 +7,10 @@ export const ORIGEN_NATIVO = 'Nativa'
 // PARÁMETROS DE LA URL DE CIFRAS: LOS FILTROS SE GUARDAN AQUÍ (SIN ELLOS, «TODOS»)
 export const PARAMETROS_TABLERO = {
   sector: 'sector',
-  datos: 'datos',
   especie: 'especie',
   metrica: 'metrica',
 } as const
 
-export const DATOS_TABLERO = { todos: 'todos', campo: 'campo', ejemplo: 'ejemplo' } as const
 export const METRICAS_MAPA_CALOR = { arboles: 'arboles', co2: 'co2', dap: 'dap' } as const
 
 // CUÁNTAS ESPECIES MUESTRA LA DONA ANTES DE JUNTAR EL RESTO EN «OTRAS»
@@ -25,15 +23,11 @@ export const ANCHO_RANGO_DAP_CM = 50
 export const FILAS_TABLA_DISPERSION = 10
 
 export const TEXTOS_TABLERO = {
-  intro:
-    'Todo sale de la API. Los árboles de campo y los de ejemplo se cuentan por separado, y el CO₂ está marcado como simulado.',
+  intro: 'Todo sale de la API, y el CO₂ está marcado como simulado.',
   filtros: {
     grupo: 'Filtros del tablero',
     sector: 'Sector',
-    datos: 'Datos',
     todos: 'Todos',
-    campo: 'Campo',
-    ejemplo: 'Ejemplo',
     sectorN: 'Sector {id}',
     especieActiva: 'Especie: {especie}',
     quitarEspecie: 'Quitar',
@@ -56,37 +50,31 @@ export const TEXTOS_TABLERO = {
     especies: 'Especies distintas',
     co2: 'CO₂ almacenado',
     mayorDap: 'Árbol más grueso',
-    campo: 'campo',
-    ejemplo: 'ejemplo',
     simulado: 'Simulado',
     sinDato: 'Sin dato',
     verCartilla: 'Ver la cartilla de {codigo}',
     // Lo que acompaña a cada cifra: qué significa o contra qué se compara
-    contextoArboles: 'Con datos de campo: {n} de {total} sectores',
-    contextoEspecies: 'La más común entre los de {origen}: {especie} ({n})',
-    contextoDap: 'DAP medio de los de {origen}: {valor}',
-    contextoCo2: 'Captura anual: {valores}',
-    valorDeOrigen: '{valor} {origen}',
+    contextoArboles: 'Con datos: {n} de {total} sectores',
+    contextoEspecies: 'La más común: {especie} ({n})',
+    contextoDap: 'DAP medio: {valor}',
+    contextoCo2: 'Captura anual: {valor}',
   },
   // El título de cada gráfico dice lo que se ve en los datos; sin un hallazgo claro, su nombre.
-  // Cada frase dice de qué árboles habla ({origen}: campo o ejemplo): nunca los suma
   hallazgos: {
-    especies: '{especie} es la especie más común entre los árboles de {origen}: {n} de {total}',
-    nativas: '{n} de {total} árboles de {origen} son nativos ({p} %)',
-    tamano:
-      'Entre los árboles de {origen}, lo más común es medir entre {desde} y {hasta} cm de DAP: {n} de {total}',
-    dispersion:
-      'Entre los árboles de {origen}, el más grueso mide {dap} de DAP y el más alto, {altura}',
-    estado: '«{estado}» es el estado más común entre los árboles de {origen}: {n} de {total}',
-    mapaArboles: '{sector} tiene más árboles de {origen}: {valor}',
-    mapaCo2: '{sector} guarda más CO₂ (datos de {origen}): {valor}',
-    mapaDap: '{sector} tiene el mayor DAP medio (datos de {origen}): {valor}',
+    especies: '{especie} es la especie más común: {n} de {total}',
+    nativas: '{n} de {total} árboles son nativos ({p} %)',
+    tamano: 'Lo más común es medir entre {desde} y {hasta} cm de DAP: {n} de {total}',
+    dispersion: 'El más grueso mide {dap} de DAP y el más alto, {altura}',
+    estado: '«{estado}» es el estado más común: {n} de {total}',
+    mapaArboles: '{sector} tiene más árboles: {valor}',
+    mapaCo2: '{sector} guarda más CO₂: {valor}',
+    mapaDap: '{sector} tiene el mayor DAP medio: {valor}',
   },
   // Lectura del valor exacto de una marca, a la vista al pasar el cursor o enfocarla
   lectura: {
     ayuda: 'Pasa el cursor o enfoca una marca para ver su valor',
-    rangoDap: 'De {desde} a {hasta} cm de DAP: {campo} de campo y {ejemplo} de ejemplo',
-    estado: '{sector} · {estado}: {n} ({origen})',
+    rangoDap: 'De {desde} a {hasta} cm de DAP: {n}',
+    estado: '{sector} · {estado}: {n}',
     punto: '{codigo} · {especie} · DAP {dap} · altura {altura}',
     ejeArboles: 'Árboles',
   },
@@ -110,8 +98,6 @@ export const TEXTOS_TABLERO = {
     total: 'árboles',
     columnaEspecie: 'Especie',
     columnaArboles: 'Árboles',
-    columnaCampo: 'Campo',
-    columnaEjemplo: 'Ejemplo',
     otras: 'Otras',
     sinNombre: 'Sin especie identificada',
   },
@@ -120,7 +106,6 @@ export const TEXTOS_TABLERO = {
     descripcion: 'Árboles por estado general, al 100 % de cada sector',
     columnaSector: 'Sector',
     sinDato: 'Sin dato',
-    ejemplo: 'Borde punteado: datos de ejemplo',
     etiquetaBarra: '{sector}: {estado}, {n}',
   },
   nativas: {
@@ -129,8 +114,8 @@ export const TEXTOS_TABLERO = {
     nativas: 'Nativas',
     exoticas: 'Exóticas',
     sinDato: 'Sin dato',
-    columnaGrupo: 'Datos',
-    etiquetaMedia: '{p} % nativas, {grupo}',
+    columnaGrupo: 'Árboles',
+    etiquetaMedia: '{p} % nativas',
   },
   dispersion: {
     titulo: 'DAP y altura',
@@ -139,8 +124,6 @@ export const TEXTOS_TABLERO = {
     ejeX: 'DAP (cm)',
     ejeY: 'Altura (m)',
     tamano: 'Tamaño: CO₂ almacenado',
-    campo: 'Campo',
-    ejemplo: 'Ejemplo (borde punteado)',
     sinMedidas: '{n} árboles sin DAP o sin altura no aparecen',
     sinMedidasUno: '1 árbol sin DAP o sin altura no aparece',
     etiquetaPunto: '{codigo}, {especie}, DAP {dap} cm, altura {altura} m. Abrir la cartilla',
@@ -149,15 +132,13 @@ export const TEXTOS_TABLERO = {
     columnaDap: 'DAP (cm)',
     columnaAltura: 'Altura (m)',
     columnaCo2: 'CO₂ (simulado)',
-    columnaDatos: 'Datos',
   },
   histograma: {
     titulo: 'Distribución del DAP',
-    descripcion: 'Árboles por rango de diámetro, de campo y de ejemplo por separado',
+    descripcion: 'Árboles por rango de diámetro',
     ejeX: 'DAP (cm)',
     columnaRango: 'Rango de DAP (cm)',
-    campo: 'Campo',
-    ejemplo: 'Ejemplo (borde punteado)',
+    columnaArboles: 'Árboles',
     rango: '{desde} a {hasta}',
     sinDap: '{n} árboles sin DAP no aparecen',
     sinDapUno: '1 árbol sin DAP no aparece',

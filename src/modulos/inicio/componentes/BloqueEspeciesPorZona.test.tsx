@@ -5,7 +5,6 @@ import {
   ID_TITULO_ESPECIES,
   PARAMETROS_URL,
   RUTAS,
-  TEXTOS_CARTILLA,
   TEXTOS_ESTADOS,
   TEXTOS_INICIO,
 } from '@/config/constantes'
@@ -16,23 +15,20 @@ const ZONAS: ZonaConEspecies[] = [
   {
     sectorId: 1,
     nombreSector: 'Sector 1',
-    deCampo: [
+    especies: [
       {
         clave: 'schinus molle',
         nombreComun: 'Molle',
         nombreCientifico: 'Schinus molle',
         cantidad: 4,
       },
-    ],
-    deEjemplo: [
       { clave: 'ficus', nombreComun: 'Ficus', nombreCientifico: 'Ficus benjamina', cantidad: 1 },
     ],
   },
   {
     sectorId: 2,
     nombreSector: 'Sector 2',
-    deCampo: [],
-    deEjemplo: [{ clave: 'tara', nombreComun: 'Tara', nombreCientifico: null, cantidad: 2 }],
+    especies: [{ clave: 'tara', nombreComun: 'Tara', nombreCientifico: null, cantidad: 2 }],
   },
 ]
 
@@ -72,25 +68,13 @@ describe('BloqueEspeciesPorZona', () => {
     expect(within(tarjetas[0]).getByText(`1 ${TEXTOS_INICIO.especies.ejemplar}`)).toBeVisible()
   })
 
-  it('los de ejemplo van en su propio grupo, siempre con «Dato de ejemplo»; los de campo no', () => {
+  it('todas las especies de una zona van en una sola lista, sin grupos ni sellos', () => {
     verBloque()
     const tarjeta = screen.getAllByRole('listitem', { name: /^Sector \d/ })[0]
-    const campo = within(tarjeta).getByRole('group', { name: TEXTOS_INICIO.especies.deCampo })
-    const ejemplo = within(tarjeta).getByRole('group', { name: TEXTOS_INICIO.especies.deEjemplo })
-    expect(within(campo).getByText('Molle')).toBeInTheDocument()
-    expect(within(campo).queryByText('Ficus')).not.toBeInTheDocument()
-    expect(within(campo).queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
-    expect(within(ejemplo).getByText('Ficus')).toBeInTheDocument()
-    expect(within(ejemplo).getByText(TEXTOS_CARTILLA.selloDemo)).toBeInTheDocument()
-  })
-
-  it('una zona solo con ejemplos no inventa el grupo de campo', () => {
-    verBloque()
-    const tarjeta = screen.getAllByRole('listitem', { name: /^Sector \d/ })[1]
-    expect(
-      within(tarjeta).queryByRole('group', { name: TEXTOS_INICIO.especies.deCampo }),
-    ).not.toBeInTheDocument()
-    expect(within(tarjeta).getByText('Tara')).toBeInTheDocument()
+    expect(within(tarjeta).queryByRole('group')).not.toBeInTheDocument()
+    expect(within(tarjeta).getByText('Molle')).toBeInTheDocument()
+    expect(within(tarjeta).getByText('Ficus')).toBeInTheDocument()
+    expect(tarjeta.textContent).not.toMatch(/ejemplo/i)
   })
 
   it('el único enlace de cada zona va al mapa de su sector, nunca a un árbol', () => {

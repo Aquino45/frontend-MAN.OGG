@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
-import { SelloDemo } from '@/compartido/SelloDemo'
 import { useEnlaceConTransicion } from '@/compartido/useEnlaceConTransicion'
 import { useVisibleUnaVez } from '@/compartido/useVisibleUnaVez'
 import {
@@ -21,39 +20,26 @@ interface PropsBloqueEspeciesPorZona {
   onReintentar: () => void
 }
 
-interface PropsGrupo {
-  titulo: string
-  especies: readonly EspeciePrincipal[]
-  conSello?: boolean
-}
-
-function GrupoDeEspecies({ titulo, especies, conSello = false }: PropsGrupo) {
-  if (especies.length === 0) return null
+function ListaDeEspecies({ especies }: { especies: readonly EspeciePrincipal[] }) {
   return (
-    <div className="zona-tarjeta__grupo" role="group" aria-label={titulo}>
-      <p className="zona-tarjeta__grupo-titulo" aria-hidden="true">
-        {titulo}
-        {conSello && <SelloDemo />}
-      </p>
-      <ul className="zona-tarjeta__especies" role="list">
-        {especies.map((especie) => (
-          <li key={especie.clave} className="zona-especie">
-            <span className="zona-especie__nombre">
-              {especie.nombreComun ?? especie.nombreCientifico}
-            </span>
-            {especie.nombreComun && especie.nombreCientifico && (
-              <span className="zona-especie__cientifico">{especie.nombreCientifico}</span>
-            )}
-            <span className="zona-especie__cantidad">
-              {especie.cantidad}{' '}
-              {especie.cantidad === 1
-                ? TEXTOS_INICIO.especies.ejemplar
-                : TEXTOS_INICIO.especies.ejemplares}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul className="zona-tarjeta__especies" role="list">
+      {especies.map((especie) => (
+        <li key={especie.clave} className="zona-especie">
+          <span className="zona-especie__nombre">
+            {especie.nombreComun ?? especie.nombreCientifico}
+          </span>
+          {especie.nombreComun && especie.nombreCientifico && (
+            <span className="zona-especie__cientifico">{especie.nombreCientifico}</span>
+          )}
+          <span className="zona-especie__cantidad">
+            {especie.cantidad}{' '}
+            {especie.cantidad === 1
+              ? TEXTOS_INICIO.especies.ejemplar
+              : TEXTOS_INICIO.especies.ejemplares}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -63,12 +49,7 @@ function TarjetaDeZona({ zona }: { zona: ZonaConEspecies }) {
   return (
     <div className="zona-tarjeta">
       <h3 className="zona-tarjeta__nombre">{zona.nombreSector}</h3>
-      <GrupoDeEspecies titulo={TEXTOS_INICIO.especies.deCampo} especies={zona.deCampo} />
-      <GrupoDeEspecies
-        titulo={TEXTOS_INICIO.especies.deEjemplo}
-        especies={zona.deEjemplo}
-        conSello
-      />
+      <ListaDeEspecies especies={zona.especies} />
       <Link
         className="boton boton--secundario zona-tarjeta__enlace"
         to={`${RUTAS.mapa}?${consulta.toString()}`}

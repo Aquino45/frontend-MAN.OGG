@@ -1,5 +1,5 @@
-/* Bloque «Especies principales por zona» de Inicio: una tarjeta plana por sector, con sus especies
-   de campo y de ejemplo en grupos separados. Una columna a 360 px y una grilla en pantallas anchas. */
+/* Bloque «Especies principales por zona» de Inicio: una tarjeta plana por sector, con sus especies.
+   Una columna a 360 px y una grilla en pantallas anchas. */
 
 .inicio-especies__contenido {
   max-inline-size: var(--inicio-ancho-maximo);
@@ -57,30 +57,6 @@
   font-size: var(--texto-xl);
   line-height: var(--interlinea-titulo);
   overflow-wrap: anywhere;
-}
-
-.zona-tarjeta__grupo {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-inline-size: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
-}
-
-.zona-tarjeta__grupo-titulo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-2);
-  padding: 0;
-  font-family: var(--fuente-etiqueta);
-  font-weight: var(--etiqueta-peso);
-  font-size: var(--texto-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--etiqueta-espaciado);
-  color: var(--color-texto-tenue);
 }
 
 .zona-tarjeta__especies {

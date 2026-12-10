@@ -83,8 +83,6 @@
 }
 
 .foto-arbol__pendiente {
-  /* Deja sitio al sello de ejemplo, arriba a la izquierda, para que no roce el árbol */
-  padding-block-start: var(--espacio-5);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -98,14 +96,6 @@
 .foto-arbol__pendiente-texto {
   font-weight: 600;
   font-size: var(--texto-cartilla-dato);
-}
-
-.foto-arbol__sello {
-  position: absolute;
-  inset-block-start: var(--espacio-2);
-  inset-inline-start: var(--espacio-2);
-  min-inline-size: 0;
-  max-inline-size: calc(100% - 2 * var(--espacio-2));
 }
 
 /* El chip de estado va en su propia fila bajo la foto: nunca tapa el texto ni el árbol. */

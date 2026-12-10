@@ -8,7 +8,7 @@ import { BloqueEspeciesPorZona } from '../componentes/BloqueEspeciesPorZona'
 import { CifrasCenso } from '../componentes/CifrasCenso'
 import { FranjaSectores } from '../componentes/FranjaSectores'
 import { Portada } from '../componentes/Portada'
-import { calcularCifras, conteoPorSector } from '../lib/cifras'
+import { calcularCifras } from '../lib/cifras'
 import { especiesPorZona } from '@/compartido/especiesPorZona'
 
 // Página de Inicio: portada, cifras del censo, mapa de sectores y especies principales por zona.
@@ -23,10 +23,6 @@ export function VistaInicio() {
   const arboles = useArbolesDelCampus(idsDeSectores)
   const arbolesListos = arboles.estado === 'listo' ? arboles.arboles : null
 
-  const conteos = useMemo(
-    () => (arbolesListos ? conteoPorSector(arbolesListos) : null),
-    [arbolesListos],
-  )
   const cifras = useMemo(
     () => (sectoresListos && arbolesListos ? calcularCifras(sectoresListos, arbolesListos) : null),
     [sectoresListos, arbolesListos],
@@ -53,9 +49,7 @@ export function VistaInicio() {
     <div className="inicio">
       <Portada
         cantidadSectores={sectoresListos ? sectoresListos.length : null}
-        arboles={
-          cifras ? { deCampo: cifras.arbolesDeCampo, deEjemplo: cifras.arbolesDeEjemplo } : null
-        }
+        totalArboles={cifras ? cifras.totalArboles : null}
       />
       <HorizontePixel desde="var(--banner-base)" fondo="var(--franja-cifras-fondo)" />
       <CifrasCenso estado={estadoCampus} cifras={cifras} onReintentar={reintentarCampus} />
@@ -63,7 +57,6 @@ export function VistaInicio() {
       <FranjaSectores
         estado={sectores.estado}
         sectores={sectoresListos ?? []}
-        conteos={conteos}
         onReintentar={sectores.reintentar}
       />
       <HorizontePixel desde="var(--franja-contraste-fondo)" fondo="var(--color-fondo)" />

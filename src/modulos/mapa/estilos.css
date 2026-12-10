@@ -32,14 +32,6 @@
     fill var(--duracion-hover) var(--curva-hover);
 }
 
-/* Los puntos de ejemplo se distinguen por el trazo punteado, no solo por el color. */
-.punto-arbol--demo {
-  fill-opacity: 0.35;
-  stroke: var(--punto-relleno);
-  stroke-width: var(--punto-grosor-demo);
-  stroke-dasharray: var(--punto-trazo-demo);
-}
-
 .punto-arbol--resaltado,
 .punto-arbol:focus-visible {
   fill: var(--punto-resaltado);

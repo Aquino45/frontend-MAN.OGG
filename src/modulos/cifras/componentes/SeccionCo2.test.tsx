@@ -8,16 +8,15 @@ import { SeccionCo2 } from './SeccionCo2'
 const TEXTOS = TEXTOS_CIFRAS.co2
 
 const CIFRAS: CifrasCo2 = {
-  almacenadoPorSector: [{ clave: '1', etiqueta: 'Sector 1', valor: { campo: 100, ejemplo: 0 } }],
-  capturaPorSector: [{ clave: '1', etiqueta: 'Sector 1', valor: { campo: 10, ejemplo: 0 } }],
-  almacenadoPorEspecie: [{ clave: 'A', etiqueta: 'Alfa', valor: { campo: 100, ejemplo: 0 } }],
+  almacenadoPorSector: [{ clave: '1', etiqueta: 'Sector 1', valor: 100 }],
+  capturaPorSector: [{ clave: '1', etiqueta: 'Sector 1', valor: 10 }],
+  almacenadoPorEspecie: [{ clave: 'A', etiqueta: 'Alfa', valor: 100 }],
   top: [
     {
       codigo: 'S01-A001',
       especie: 'Alfa',
       sector: 'Sector 1',
       co2_almacenado_kg: 100,
-      demo: false,
       enlace: '/mapa?sector=1&arbol=S01-A001',
     },
   ],

@@ -6,7 +6,7 @@ export type Capsula = Arbol['capsulas'][number]
 
 // Campos del contrato (clave `campo` de la cápsula) que la cartilla muestra con su botón «?».
 // Copa norte-sur y este-oeste comparten un botón (en la etiqueta «Copa»); `tipo_individuo` no se
-// muestra en la cartilla y `demo` va en la nota de «Sobre este árbol».
+// muestra en la cartilla.
 export const CAMPOS_AYUDA_VISIBLES = [
   'codigo',
   'identificacion',

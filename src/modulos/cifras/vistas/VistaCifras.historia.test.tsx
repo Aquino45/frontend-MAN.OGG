@@ -37,54 +37,49 @@ describe('VistaCifras: la historia en orden', () => {
   })
 
   it('arriba hay cuatro indicadores con su contexto y sin mini gráficos', async () => {
-    ver('/cifras?datos=campo')
+    ver('/cifras?sector=1')
     await esperarTablero()
     const vistazo = seccion(TEXTOS_TABLERO.secciones.vistazo)
     expect(within(vistazo).getAllByRole('group')).toHaveLength(4)
-    expect(kpi(TEXTOS_TABLERO.kpis.arboles)).toHaveTextContent(
-      'Con datos de campo: 1 de 5 sectores',
-    )
-    expect(kpi(TEXTOS_TABLERO.kpis.especies)).toHaveTextContent(
-      'La más común entre los de campo: Palma real (2)',
-    )
-    // Campo: DAP de 392 y 75 cm; captura de 40 y 10 kg al año
-    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent(
-      'DAP medio de los de campo: 233.5 cm',
-    )
-    expect(kpi(TEXTOS_TABLERO.kpis.co2)).toHaveTextContent('Captura anual: 50.0 kg/año campo')
+    expect(kpi(TEXTOS_TABLERO.kpis.arboles)).toHaveTextContent('Con datos: 2 de 5 sectores')
+    expect(kpi(TEXTOS_TABLERO.kpis.especies)).toHaveTextContent('La más común: Palma real (2)')
+    // Sector 1: DAP de 392 y 75 cm; captura de 40 y 10 kg al año
+    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent('DAP medio: 233.5 cm')
+    expect(kpi(TEXTOS_TABLERO.kpis.co2)).toHaveTextContent('Captura anual: 50.0 kg/año')
     expect(document.querySelector('.mini-grafico')).toBeNull()
   })
 
   it('el título de cada gráfico dice el hallazgo, y su nombre sigue nombrando la región', async () => {
     ver()
     await esperarTablero()
-    expect(tituloDe(TEXTOS_TABLERO.especies.titulo)).toHaveTextContent(
-      'Palma real es la especie más común entre los árboles de campo: 2 de 3',
-    )
     expect(tituloDe(TEXTOS_TABLERO.nativas.titulo)).toHaveTextContent(
-      '2 de 3 árboles de campo son nativos (67 %)',
+      '3 de 5 árboles son nativos (60 %)',
     )
-    // El árbol de mayor DAP de todos es de ejemplo (422 cm): el título habla solo de los de campo
     expect(tituloDe(TEXTOS_TABLERO.dispersion.titulo)).toHaveTextContent(
-      'Entre los árboles de campo, el más grueso mide 392 cm de DAP y el más alto, 12.0 m',
+      'El más grueso mide 422 cm de DAP y el más alto, 12.0 m',
+    )
+    expect(tituloDe(TEXTOS_TABLERO.estado.titulo)).toHaveTextContent(
+      '«Bueno» es el estado más común: 2 de 5',
     )
     expect(tituloDe(TEXTOS_TABLERO.mapaCalor.titulo)).toHaveTextContent(
-      'Sector 1 tiene más árboles de campo: 3',
+      'Sector 1 tiene más árboles: 3',
     )
   })
 
   it('el hallazgo sigue a los filtros, y sin uno claro el título vuelve al nombre del gráfico', async () => {
     ver()
     await esperarTablero()
-    // En el estado hay un empate entre los árboles de campo: no se afirma nada
-    expect(tituloDe(TEXTOS_TABLERO.estado.titulo)).toHaveTextContent(TEXTOS_TABLERO.estado.titulo)
-    // Con solo los de ejemplo, las dos especies empatan y el título vuelve al nombre del gráfico
-    fireEvent.click(boton(TEXTOS_TABLERO.filtros.datos, TEXTOS_TABLERO.filtros.ejemplo))
+    // Con todos los árboles, Molle y Palma real empatan (2 y 2): el título vuelve al nombre
     expect(tituloDe(TEXTOS_TABLERO.especies.titulo)).toHaveTextContent(
       TEXTOS_TABLERO.especies.titulo,
     )
+    // Al filtrar por Sector 1, Palma real gana (2 de 3) y el título muestra el hallazgo
+    fireEvent.click(boton(TEXTOS_TABLERO.filtros.sector, 'Sector 1'))
+    expect(tituloDe(TEXTOS_TABLERO.especies.titulo)).toHaveTextContent(
+      'Palma real es la especie más común: 2 de 3',
+    )
     expect(tituloDe(TEXTOS_TABLERO.nativas.titulo)).toHaveTextContent(
-      '1 de 2 árboles de ejemplo son nativos (50 %)',
+      '2 de 3 árboles son nativos (67 %)',
     )
   })
 })
@@ -139,7 +134,7 @@ describe('VistaCifras: el valor exacto de cada marca', () => {
     ver()
     await esperarTablero()
     const histograma = TEXTOS_TABLERO.histograma.titulo
-    const valor = 'De 50 a 100 cm de DAP: 1 de campo y 0 de ejemplo'
+    const valor = 'De 50 a 100 cm de DAP: 1'
     const barra = within(tarjeta(histograma)).getByRole('img', { name: valor })
     expect(barra).toHaveAttribute('tabindex', '0')
     expect(lecturaDe(histograma)).toHaveTextContent(TEXTOS_TABLERO.lectura.ayuda)
@@ -177,9 +172,9 @@ describe('VistaCifras: el valor exacto de cada marca', () => {
     ver()
     await esperarTablero()
     const estado = TEXTOS_TABLERO.estado.titulo
-    const tramo = within(tarjeta(estado)).getByRole('img', { name: 'Sector 2 · Malo: 1 (ejemplo)' })
+    const tramo = within(tarjeta(estado)).getByRole('img', { name: 'Sector 2 · Malo: 1' })
     fireEvent.focus(tramo)
-    expect(lecturaDe(estado)).toHaveTextContent('Sector 2 · Malo: 1 (ejemplo)')
+    expect(lecturaDe(estado)).toHaveTextContent('Sector 2 · Malo: 1')
   })
 
   it('en la dispersión, enfocar un punto muestra sus medidas a la vista', async () => {
@@ -227,7 +222,7 @@ describe('VistaCifras: movimiento con intención', () => {
     const estado = seccion(TEXTOS_TABLERO.secciones.estado)
     const tramo = estado.querySelector('.tablero-estados__segmento')
     expect(tramo).not.toBeNull()
-    fireEvent.click(boton(TEXTOS_TABLERO.filtros.datos, TEXTOS_TABLERO.filtros.campo))
+    fireEvent.click(boton(TEXTOS_TABLERO.filtros.sector, 'Sector 1'))
     expect(seccion(TEXTOS_TABLERO.secciones.estado)).toBe(estado)
     expect(estado.querySelector('.tablero-estados__segmento')).toBe(tramo)
   })

@@ -1,7 +1,6 @@
 // Especies de cada zona (sector), con las principales primero: salen de los árboles que trae la API.
 // Lo usan Inicio (con tope) y la página de Especies (sin tope).
 // Función pura: no pide datos. La información es por especie y zona: no lleva códigos de árbol.
-// Los de campo y los de ejemplo van en grupos separados, cada uno con su propio tope.
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
 import { REGION_INTERFAZ } from '@/config/constantes'
 
@@ -16,8 +15,7 @@ export interface EspeciePrincipal {
 export interface ZonaConEspecies {
   sectorId: number
   nombreSector: string
-  deCampo: EspeciePrincipal[]
-  deEjemplo: EspeciePrincipal[]
+  especies: EspeciePrincipal[]
 }
 
 const limpio = (texto: string | null | undefined) => texto?.trim() || null
@@ -63,15 +61,8 @@ export function especiesPorZona(
       return {
         sectorId: sector.properties.id,
         nombreSector: sector.properties.nombre,
-        deCampo: principales(
-          deLaZona.filter((propiedades) => !propiedades.demo),
-          maximo,
-        ),
-        deEjemplo: principales(
-          deLaZona.filter((propiedades) => propiedades.demo),
-          maximo,
-        ),
+        especies: principales(deLaZona, maximo),
       }
     })
-    .filter((zona) => zona.deCampo.length > 0 || zona.deEjemplo.length > 0)
+    .filter((zona) => zona.especies.length > 0)
 }

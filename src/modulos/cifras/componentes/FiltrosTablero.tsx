@@ -1,8 +1,8 @@
-// Filtros del tablero: el sector (los de la API), si se miran los datos de campo, los de ejemplo o
-// todos, y la especie elegida en la dona (con su botón para quitarla). Son botones con
+// Filtros del tablero: el sector (los de la API) y la especie elegida en la dona (con su botón para
+// quitarla). Son botones con
 // `aria-pressed`: se usan con el teclado y no animan nada.
-import { DATOS_TABLERO, TEXTOS_TABLERO } from '@/config/tablero'
-import { hayFiltros, type DatosFiltro, type FiltrosTablero } from '../lib/filtrosTablero'
+import { TEXTOS_TABLERO } from '@/config/tablero'
+import { hayFiltros, type FiltrosTablero } from '../lib/filtrosTablero'
 
 export interface OpcionSector {
   id: number
@@ -14,12 +14,6 @@ interface PropsFiltrosTablero {
   filtros: FiltrosTablero
   onCambiar: (cambios: Partial<FiltrosTablero>) => void
 }
-
-const OPCIONES_DATOS: readonly { valor: DatosFiltro; texto: string }[] = [
-  { valor: DATOS_TABLERO.campo, texto: TEXTOS_TABLERO.filtros.campo },
-  { valor: DATOS_TABLERO.ejemplo, texto: TEXTOS_TABLERO.filtros.ejemplo },
-  { valor: DATOS_TABLERO.todos, texto: TEXTOS_TABLERO.filtros.todos },
-]
 
 export function FiltrosTablero({ sectores, filtros, onCambiar }: PropsFiltrosTablero) {
   const textos = TEXTOS_TABLERO.filtros
@@ -50,23 +44,6 @@ export function FiltrosTablero({ sectores, filtros, onCambiar }: PropsFiltrosTab
           ))}
         </div>
       </div>
-      <div className="tablero-filtros__grupo" role="group" aria-label={textos.datos}>
-        <span className="tablero-filtros__etiqueta" aria-hidden="true">
-          {textos.datos}
-        </span>
-        <div className="tablero-segmento">
-          {OPCIONES_DATOS.map(({ valor, texto }) => (
-            <button
-              key={valor}
-              type="button"
-              aria-pressed={filtros.datos === valor}
-              onClick={() => onCambiar({ datos: valor })}
-            >
-              {texto}
-            </button>
-          ))}
-        </div>
-      </div>
       {filtros.especie !== null && (
         <p className="tablero-filtros__especie">
           <span>{textos.especieActiva.replace('{especie}', filtros.especie)}</span>
@@ -83,7 +60,7 @@ export function FiltrosTablero({ sectores, filtros, onCambiar }: PropsFiltrosTab
         <button
           type="button"
           className="tablero-enlace"
-          onClick={() => onCambiar({ sector: null, datos: DATOS_TABLERO.todos, especie: null })}
+          onClick={() => onCambiar({ sector: null, especie: null })}
         >
           {textos.limpiar}
         </button>

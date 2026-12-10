@@ -1,7 +1,7 @@
 /* Tablero de Cifras: filtros, tarjetas de resumen, tarjetas de gráfico y tablas accesibles.
    Los gráficos (SVG) están en graficos.estilos.css. Todo el color sale de tokens. Al filtrar, lo
    que cambia entra con un fundido de --duracion-filtro (entre 200 y 300 ms); «reducir movimiento»
-   y el teclado lo apagan (ver base.estilos.css). Campo = relleno liso; ejemplo = borde punteado. */
+   y el teclado lo apagan (ver base.estilos.css). */
 
 /* Paleta de series (especies): los tokens --serie-0 a --serie-4, que siguen al tema.
    El color nunca va solo: cada serie se nombra en su leyenda. */

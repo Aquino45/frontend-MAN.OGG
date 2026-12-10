@@ -1,5 +1,5 @@
 // Árboles y sectores armados a mano para los tests del tablero: solo la forma del contrato, con
-// ejemplos mínimos. Los números de cada test van escritos en el propio test.
+// valores mínimos. Los números de cada test van escritos en el propio test.
 import type { ArbolFeature, ArbolResumen, SectorFeature } from '@/api/cliente'
 
 export function arbolDePrueba(codigo: string, cambios: Partial<ArbolResumen> = {}): ArbolFeature {
@@ -11,7 +11,6 @@ export function arbolDePrueba(codigo: string, cambios: Partial<ArbolResumen> = {
     nombre_cientifico: null,
     estado_general: null,
     foto_miniatura_url: null,
-    demo: false,
     destacado: false,
     motivo_destacado: null,
     co2_almacenado_kg: null,

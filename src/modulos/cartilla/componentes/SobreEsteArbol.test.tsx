@@ -1,8 +1,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { Arbol } from '@/api/cliente'
-import { TEXTOS_CARTILLA, TEXTOS_SOBRE_ARBOL } from '@/config/constantes'
-import { arbolDemoMock, arbolRealMock } from '@/mocks'
+import { TEXTOS_SOBRE_ARBOL } from '@/config/constantes'
+import { arbolCompletoMock, arbolRealMock } from '@/mocks'
 import { ProveedorCapsulas } from './ProveedorCapsulas'
 import { SobreEsteArbol } from './SobreEsteArbol'
 
@@ -10,7 +10,6 @@ const SIN_NADA: Arbol = {
   ...arbolRealMock,
   destacado: false,
   motivo_destacado: null,
-  demo: false,
   capsulas: [],
   ficha_especie: null,
 }
@@ -38,20 +37,14 @@ describe('SobreEsteArbol', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('el ejemplo de campo de la API (sin ayudas del estado ni ficha) no dibuja la sección', () => {
+  it('el árbol de la API (sin ayudas del estado ni ficha) no dibuja la sección', () => {
     const { container } = ver({ ...arbolRealMock, destacado: false, motivo_destacado: null })
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('un árbol de ejemplo sin nada más que la nota demo tampoco dibuja la sección', () => {
-    const { container } = ver({ ...SIN_NADA, demo: true })
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it('con las cápsulas del ejemplo explica su estado, en el orden del contrato', () => {
+  it('con las cápsulas del árbol completo explica su estado, en el orden del contrato', () => {
     ver({
-      ...arbolDemoMock,
-      demo: false,
+      ...arbolCompletoMock,
       destacado: false,
       motivo_destacado: null,
       ficha_especie: null,
@@ -61,7 +54,8 @@ describe('SobreEsteArbol', () => {
       TEXTOS_SOBRE_ARBOL.titulo,
     )
     const esperadas = ['estado_general', 'estado_copa', 'tronco_danos', 'raices_base'].map(
-      (campo) => arbolDemoMock.capsulas.find((capsula) => capsula.campo === campo)?.en_este_arbol,
+      (campo) =>
+        arbolCompletoMock.capsulas.find((capsula) => capsula.campo === campo)?.en_este_arbol,
     )
     const items = within(seccion).getAllByRole('listitem')
     expect(items.map((item) => item.textContent)).toEqual(
@@ -70,8 +64,8 @@ describe('SobreEsteArbol', () => {
   })
 
   it('no incluye la explicación de otros datos (por ejemplo origen)', () => {
-    ver({ ...arbolDemoMock, ficha_especie: null })
-    const origen = arbolDemoMock.capsulas.find((capsula) => capsula.campo === 'origen')
+    ver({ ...arbolCompletoMock, ficha_especie: null })
+    const origen = arbolCompletoMock.capsulas.find((capsula) => capsula.campo === 'origen')
     expect(screen.queryByText(origen?.en_este_arbol ?? '###')).not.toBeInTheDocument()
   })
 
@@ -114,16 +108,5 @@ describe('SobreEsteArbol', () => {
       ficha_especie: soloFuente,
     })
     expect(conMotivo.container.querySelector('.sobre-arbol__fuente')).toBeNull()
-  })
-
-  it('si es de ejemplo, la nota «Dato de ejemplo» va al inicio de la sección', () => {
-    const { container } = ver({ ...arbolDemoMock })
-    const seccion = container.querySelector('.sobre-arbol') as HTMLElement
-    expect(seccion.firstElementChild).toHaveTextContent(TEXTOS_CARTILLA.selloDemo)
-  })
-
-  it('uno de campo no lleva la nota demo', () => {
-    ver({ ...arbolDemoMock, demo: false })
-    expect(screen.queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
   })
 })

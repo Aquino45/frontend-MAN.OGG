@@ -1,6 +1,5 @@
 /* Sección «CO₂ del campus» de Cifras: reusa las clases de los bloques de barras y de las tablas.
-   Campo = relleno liso; ejemplo = rayado (no solo por color). La entrada de las barras es corta y
-   se apaga con «reducir movimiento». */
+   La entrada de las barras es corta y se apaga con «reducir movimiento». */
 
 .cifras-co2 {
   min-inline-size: 0;
@@ -9,7 +8,7 @@
   gap: var(--espacio-3);
 }
 
-/* Aviso de estimaciones simuladas: borde punteado, como el sello de ejemplo */
+/* Aviso de estimaciones simuladas: borde punteado */
 .cifras-co2__simulado {
   margin: 0;
   max-inline-size: var(--medida-cuerpo);
@@ -91,15 +90,13 @@
   }
 }
 
-.cifras-co2 .cifras-grafico__campo,
-.cifras-co2 .cifras-grafico__ejemplo {
+.cifras-co2 .cifras-grafico__relleno {
   transform-origin: left center;
   animation: cifras-co2-crecer var(--cifras-co2-entrada-duracion) var(--curva-movimiento) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cifras-co2 .cifras-grafico__campo,
-  .cifras-co2 .cifras-grafico__ejemplo {
+  .cifras-co2 .cifras-grafico__relleno {
     animation: none;
   }
 }

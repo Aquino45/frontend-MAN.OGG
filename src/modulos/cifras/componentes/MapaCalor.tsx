@@ -112,14 +112,12 @@ export function MapaCalor({
         cabecera: [
           textos.columnaSector,
           METRICAS.find(({ valor }) => valor === metrica)?.texto ?? '',
-          TEXTOS_TABLERO.especies.columnaCampo,
-          TEXTOS_TABLERO.especies.columnaEjemplo,
+          TEXTOS_TABLERO.especies.columnaArboles,
         ],
         filas: datos.map((sector) => [
           sector.nombre,
           textoDeValor(sector.valor, metrica),
-          String(sector.arbolesCampo),
-          String(sector.arbolesEjemplo),
+          String(sector.arboles),
         ]),
       }}
     >

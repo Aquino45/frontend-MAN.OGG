@@ -23,7 +23,7 @@ const PARES_COMUNES: [string, string, number][] = [
   ['--franja-contraste-tenue', '--franja-contraste-fondo', 4.5],
   ['--franja-contraste-boton-texto', '--franja-contraste-boton-fondo', 4.5],
   ['--mapa-etiqueta-resaltada', '--mapa-relleno-resaltado', 4.5],
-  ['--mapa-inicio-etiqueta-campo', '--mapa-inicio-relleno-campo', 4.5],
+  ['--mapa-inicio-etiqueta', '--mapa-inicio-relleno', 4.5],
   ['--estado-bueno-texto', '--estado-bueno-fondo', 4.5],
   ['--estado-regular-texto', '--estado-regular-fondo', 4.5],
   ['--estado-malo-texto', '--estado-malo-fondo', 4.5],
@@ -43,26 +43,6 @@ describe.each([
 ])('contraste WCAG de la paleta institucional (tema %s)', (_, tokens) => {
   it.each(PARES_COMUNES)('%s sobre %s ≥ %s:1', (texto, fondo, minimo) => {
     expect(contraste(tokens, texto, fondo)).toBeGreaterThanOrEqual(minimo)
-  })
-})
-
-describe('mapa de Inicio por tema', () => {
-  it('oscuro: nota y etiqueta sobre el relleno de ejemplo ≥ 4.5:1', () => {
-    expect(
-      contraste(OSCURO, '--mapa-inicio-etiqueta', '--mapa-inicio-relleno-ejemplo'),
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      contraste(OSCURO, '--mapa-inicio-nota', '--mapa-inicio-relleno-ejemplo'),
-    ).toBeGreaterThanOrEqual(4.5)
-  })
-
-  it('claro: nota y etiqueta sobre el relleno de ejemplo ≥ 4.5:1', () => {
-    expect(
-      contraste(CLARO, '--mapa-inicio-etiqueta', '--mapa-inicio-relleno-ejemplo'),
-    ).toBeGreaterThanOrEqual(4.5)
-    expect(
-      contraste(CLARO, '--mapa-inicio-nota', '--mapa-inicio-relleno-ejemplo'),
-    ).toBeGreaterThanOrEqual(4.5)
   })
 })
 

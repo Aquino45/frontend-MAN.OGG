@@ -1,7 +1,6 @@
-// Histograma del DAP: árboles por rango de diámetro, de campo abajo y de ejemplo (borde punteado)
-// encima. Los rangos no cambian al filtrar; las barras crecen o se achican desde la base. Cada
-// rango escribe su número, se puede enfocar y dice su valor exacto; el más común va resaltado y
-// los demás en un tono neutro.
+// Histograma del DAP: árboles por rango de diámetro. Los rangos no cambian al filtrar; las barras
+// crecen o se achican desde la base. Cada rango escribe su número, se puede enfocar y dice su
+// valor exacto; el más común va resaltado y los demás en un tono neutro.
 import { TEXTOS_TABLERO } from '@/config/tablero'
 import { useAnchoMedido } from '../hooks/useAnchoMedido'
 import { useLecturaDeMarca } from '../hooks/useLecturaDeMarca'
@@ -31,7 +30,7 @@ export function Histograma({ histograma }: { histograma: HistogramaDap }) {
   const alto = ALTO_HISTOGRAMA_PX
   const { rangos } = histograma
   const masComun = rangoMasComun(rangos)
-  const maximo = Math.max(0, ...rangos.map((rango) => rango.campo + rango.ejemplo))
+  const maximo = Math.max(0, ...rangos.map((rango) => rango.cantidad))
   const eje = marcasRedondas(maximo, MARCAS_EJE_Y, true)
   const base = alto - MARGEN_EJES.abajo
   const altoUtil = base - MARGEN_EJES.arriba
@@ -51,13 +50,12 @@ export function Histograma({ histograma }: { histograma: HistogramaDap }) {
       descripcion={textos.descripcion}
       tabla={{
         grafico: textos.titulo,
-        cabecera: [textos.columnaRango, textos.campo, textos.ejemplo],
+        cabecera: [textos.columnaRango, textos.columnaArboles],
         filas: rangos.map((rango) => [
           textos.rango
             .replace('{desde}', entero.format(rango.desdeCm))
             .replace('{hasta}', entero.format(rango.hastaCm)),
-          entero.format(rango.campo),
-          entero.format(rango.ejemplo),
+          entero.format(rango.cantidad),
         ]),
       }}
     >
@@ -106,14 +104,12 @@ export function Histograma({ histograma }: { histograma: HistogramaDap }) {
           {rangos.map((rango, indice) => {
             const x = MARGEN_EJES.izquierda + indice * paso + SEPARACION_BARRAS_PX / 2
             const ancha = Math.max(1, paso - SEPARACION_BARRAS_PX)
-            const total = rango.campo + rango.ejemplo
-            const fraccionCampo = eje.tope > 0 ? rango.campo / eje.tope : 0
-            const fraccionEjemplo = eje.tope > 0 ? rango.ejemplo / eje.tope : 0
+            const total = rango.cantidad
+            const fraccion = eje.tope > 0 ? total / eje.tope : 0
             const valor = TEXTOS_TABLERO.lectura.rangoDap
               .replace('{desde}', entero.format(rango.desdeCm))
               .replace('{hasta}', entero.format(rango.hastaCm))
-              .replace('{campo}', entero.format(rango.campo))
-              .replace('{ejemplo}', entero.format(rango.ejemplo))
+              .replace('{n}', entero.format(total))
             return (
               <g
                 key={rango.desdeCm}
@@ -138,17 +134,7 @@ export function Histograma({ histograma }: { histograma: HistogramaDap }) {
                   y={MARGEN_EJES.arriba}
                   width={ancha}
                   height={altoUtil}
-                  style={{ transform: `scaleY(${fraccionCampo})` }}
-                />
-                <rect
-                  className="tablero-barra tablero-barra--ejemplo"
-                  x={x}
-                  y={MARGEN_EJES.arriba}
-                  width={ancha}
-                  height={altoUtil}
-                  style={{
-                    transform: `translateY(${-fraccionCampo * altoUtil}px) scaleY(${fraccionEjemplo})`,
-                  }}
+                  style={{ transform: `scaleY(${fraccion})` }}
                 />
                 {total > 0 && (
                   <text
@@ -172,16 +158,6 @@ export function Histograma({ histograma }: { histograma: HistogramaDap }) {
         </svg>
       </div>
       <LecturaDeMarca lectura={lectura} />
-      <ul className="tablero-apoyo">
-        <li className="tablero-apoyo__item">
-          <i className="tablero-barra-muestra" aria-hidden="true" />
-          {TEXTOS_TABLERO.filtros.campo}
-        </li>
-        <li className="tablero-apoyo__item">
-          <i className="tablero-barra-muestra" data-ejemplo="si" aria-hidden="true" />
-          {textos.ejemplo}
-        </li>
-      </ul>
       {sinDapTexto && <p className="tablero-nota">{sinDapTexto}</p>}
     </TarjetaGrafico>
   )

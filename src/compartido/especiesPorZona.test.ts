@@ -7,7 +7,6 @@ function arbol(
   sectorId: number,
   nombreComun: string | null,
   nombreCientifico: string | null,
-  demo = false,
 ): ArbolFeature {
   return {
     type: 'Feature',
@@ -21,11 +20,10 @@ function arbol(
       nombre_cientifico: nombreCientifico,
       estado_general: null,
       foto_miniatura_url: null,
-      demo,
       destacado: false,
       motivo_destacado: null,
     },
-  } as ArbolFeature
+  } as unknown as ArbolFeature
 }
 
 function sector(id: number): SectorFeature {
@@ -52,7 +50,7 @@ describe('especiesPorZona', () => {
       sectores,
       3,
     )
-    expect(zona.deCampo.map((especie) => [especie.nombreCientifico, especie.cantidad])).toEqual([
+    expect(zona.especies.map((especie) => [especie.nombreCientifico, especie.cantidad])).toEqual([
       ['Roystonea regia', 3],
       ['Schinus molle', 2],
     ])
@@ -70,8 +68,8 @@ describe('especiesPorZona', () => {
       sectores,
       3,
     )
-    expect(zona.deCampo).toHaveLength(3)
-    expect(zona.deCampo.map((especie) => especie.nombreCientifico)).toEqual([
+    expect(zona.especies).toHaveLength(3)
+    expect(zona.especies.map((especie) => especie.nombreCientifico)).toEqual([
       'Eucalyptus globulus',
       'Ficus benjamina',
       'Neltuma pallida',
@@ -88,24 +86,7 @@ describe('especiesPorZona', () => {
       ],
       sectores,
     )
-    expect(zona.deCampo).toHaveLength(4)
-  })
-
-  it('separa los de campo de los de ejemplo, cada grupo con su propio tope', () => {
-    const [zona] = especiesPorZona(
-      [
-        arbol('A1', 1, 'Molle', 'Schinus molle'),
-        arbol('A2', 1, 'Molle', 'Schinus molle', true),
-        arbol('A3', 1, 'Molle', 'Schinus molle', true),
-        arbol('A4', 1, 'Ficus', 'Ficus benjamina', true),
-      ],
-      sectores,
-      1,
-    )
-    expect(zona.deCampo.map((especie) => especie.cantidad)).toEqual([1])
-    expect(zona.deEjemplo.map((especie) => [especie.nombreCientifico, especie.cantidad])).toEqual([
-      ['Schinus molle', 2],
-    ])
+    expect(zona.especies).toHaveLength(4)
   })
 
   it('une mayúsculas y espacios, y usa el nombre común si falta el científico', () => {
@@ -119,8 +100,8 @@ describe('especiesPorZona', () => {
       sectores,
       3,
     )
-    expect(zona.deCampo.map((especie) => especie.cantidad)).toEqual([2, 2])
-    expect(zona.deCampo.find((especie) => especie.nombreCientifico === null)?.nombreComun).toBe(
+    expect(zona.especies.map((especie) => especie.cantidad)).toEqual([2, 2])
+    expect(zona.especies.find((especie) => especie.nombreCientifico === null)?.nombreComun).toBe(
       'Tara',
     )
   })

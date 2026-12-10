@@ -1,22 +1,22 @@
 import { TEXTOS_INICIO } from '@/config/constantes'
 
-// Leyenda del mapa de Inicio: relleno lleno = datos de campo; punteado = ejemplo y provisional.
+// Leyenda del mapa de Inicio: límite continuo = definido; punteado = provisional.
 export function LeyendaInicio() {
   return (
     <ul className="inicio-leyenda">
       <li className="inicio-leyenda__item">
         <span
-          className="inicio-leyenda__muestra inicio-leyenda__muestra--campo"
+          className="inicio-leyenda__muestra inicio-leyenda__muestra--definido"
           aria-hidden="true"
         />
-        {TEXTOS_INICIO.leyendaCampo}
+        {TEXTOS_INICIO.leyendaDefinido}
       </li>
       <li className="inicio-leyenda__item">
         <span
-          className="inicio-leyenda__muestra inicio-leyenda__muestra--ejemplo"
+          className="inicio-leyenda__muestra inicio-leyenda__muestra--provisional"
           aria-hidden="true"
         />
-        {TEXTOS_INICIO.leyendaEjemplo}
+        {TEXTOS_INICIO.leyendaProvisional}
       </li>
     </ul>
   )

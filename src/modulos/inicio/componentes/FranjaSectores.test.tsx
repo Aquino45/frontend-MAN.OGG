@@ -12,7 +12,6 @@ function verFranja(propiedades: Partial<Parameters<typeof FranjaSectores>[0]> = 
       <FranjaSectores
         estado="listo"
         sectores={sectoresMock.features}
-        conteos={null}
         onReintentar={onReintentar}
         {...propiedades}
       />
@@ -33,8 +32,8 @@ describe('FranjaSectores', () => {
       'href',
       RUTAS.mapa,
     )
-    expect(within(franja).getByText(TEXTOS_INICIO.leyendaCampo)).toBeInTheDocument()
-    expect(within(franja).getByText(TEXTOS_INICIO.leyendaEjemplo)).toBeInTheDocument()
+    expect(within(franja).getByText(TEXTOS_INICIO.leyendaDefinido)).toBeInTheDocument()
+    expect(within(franja).getByText(TEXTOS_INICIO.leyendaProvisional)).toBeInTheDocument()
     expect(within(franja).getAllByRole('link', { name: /^Sector \d/ })).toHaveLength(
       sectoresMock.features.length,
     )

@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components -- auxiliar de pruebas, no es un módulo de la app */
-// Lo que comparten los tests de la vista de Cifras: los árboles de ejemplo, el montaje y las ayudas.
+// Lo que comparten los tests de la vista de Cifras: los árboles de prueba, el montaje y las ayudas.
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, vi } from 'vitest'
@@ -18,7 +18,7 @@ import { VistaCifras } from './VistaCifras'
 export const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 export const obtenerArbolesFalso = vi.mocked(obtenerArbolesDeSector)
 
-// Como en los datos reales: el mayor DAP de todos es de un árbol de ejemplo y el de campo es otro
+// El mayor DAP de todos es de un árbol del sector 2 y el del sector 1 es otro
 const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
   1: [
     arbolDePrueba('S01-A001', {
@@ -46,8 +46,7 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
     arbolDePrueba('S01-A003', { nombre_cientifico: 'Roystonea regia', origen: 'Nativa' }),
   ],
   2: [
-    arbolDePrueba('S02-D001', {
-      demo: true,
+    arbolDePrueba('S02-A001', {
       nombre_comun: 'Molle',
       nombre_cientifico: 'Schinus molle',
       estado_general: 'Bueno',
@@ -58,8 +57,7 @@ const ARBOLES_POR_SECTOR: Record<number, ArbolFeature[]> = {
       co2_captura_anual_kg: 300,
       co2_simulado: true,
     }),
-    arbolDePrueba('S02-D002', {
-      demo: true,
+    arbolDePrueba('S02-A002', {
       nombre_comun: 'Huarango',
       nombre_cientifico: 'Prosopis pallida',
       estado_general: 'Malo',

@@ -12,8 +12,7 @@ import { PuntosArboles } from './PuntosArboles'
 
 const ARBOLES = arbolesSector1Mock.features
 const RADIO = 6
-const NOMBRE_DESTACADO =
-  'S01-A012, Huarango. Destacado: Dato de ejemplo: ejemplar de mayor copa del sector'
+const NOMBRE_DESTACADO = 'S01-A012, Huarango. Destacado: Copa más amplia del sector'
 
 function dibujar(
   arboles: readonly ArbolFeature[] = ARBOLES,
@@ -52,14 +51,6 @@ describe('PuntosArboles', () => {
   it('un árbol sin ubicación no se dibuja', () => {
     dibujar([{ ...ARBOLES[0], geometry: null }, ARBOLES[1]])
     expect(screen.getAllByRole('button')).toHaveLength(1)
-  })
-
-  it('los puntos de ejemplo se distinguen por una clase de trazo propia', () => {
-    dibujar()
-    expect(screen.getByRole('button', { name: NOMBRE_DESTACADO })).toHaveClass('punto-arbol--demo')
-    expect(screen.getByRole('button', { name: 'S01-A001, Molle' })).not.toHaveClass(
-      'punto-arbol--demo',
-    )
   })
 
   it('se abre con click, Enter y Espacio, y no con otras teclas', () => {
@@ -134,10 +125,10 @@ describe('PuntosArboles', () => {
     expect(alResaltar).toHaveBeenLastCalledWith(null)
   })
 
-  it('la estrella de ejemplo y la resaltada llevan sus clases', () => {
+  it('la estrella resaltada lleva sus clases', () => {
     dibujar(ARBOLES, {}, 'S01-A012')
     expect(screen.getByRole('button', { name: NOMBRE_DESTACADO })).toHaveClass(
-      'punto-arbol--demo',
+      'punto-arbol--destacado',
       'punto-arbol--resaltado',
     )
   })

@@ -98,7 +98,6 @@ describe('PanelSector', () => {
     expect(screen.getByText('Molle')).toBeInTheDocument()
     expect(screen.getByText('Prosopis pallida')).toBeInTheDocument()
     expect(screen.getByText('Regular')).toBeInTheDocument()
-    expect(screen.getAllByText('Dato de ejemplo')).toHaveLength(1)
   })
 
   it('un árbol sin nombre dice «Sin dato» y uno sin ubicación dice «Sin ubicación»', () => {

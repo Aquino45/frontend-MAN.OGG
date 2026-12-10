@@ -1,6 +1,6 @@
 import { renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { arbolDemoMock } from '@/mocks'
+import { arbolCompletoMock } from '@/mocks'
 import { useArbol } from './useArbol'
 
 describe('useArbol', () => {
@@ -13,12 +13,12 @@ describe('useArbol', () => {
     vi.unstubAllGlobals()
   })
 
-  it('carga la cartilla de ejemplo', async () => {
+  it('carga la cartilla del mock', async () => {
     const { result } = renderHook(() => useArbol('S01-A012'))
     expect(result.current.estado).toBe('cargando')
     await waitFor(() => expect(result.current.estado).toBe('listo'))
     if (result.current.estado !== 'listo') throw new Error('no cargó')
-    expect(result.current.arbol).toEqual(arbolDemoMock)
+    expect(result.current.arbol).toEqual(arbolCompletoMock)
   })
 
   it('un código sin cartilla da «noEncontrado», distinto de un error', async () => {
@@ -31,7 +31,7 @@ describe('useArbol', () => {
     const fetchFalso = vi
       .fn()
       .mockResolvedValueOnce(new Response('{}', { status: 503 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(arbolDemoMock), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(arbolCompletoMock), { status: 200 }))
     vi.stubGlobal('fetch', fetchFalso)
     const { result } = renderHook(() => useArbol('S01-A012'))
     await waitFor(() => expect(result.current.estado).toBe('error'))

@@ -18,7 +18,7 @@ Pantallas, cartilla del árbol, filtros y dashboard. Componentes pequeños y reu
 ## Reglas
 - Cero hardcoding: config en `.env`, constantes en el módulo único, colores en tokens, datos desde la API.
 - Nombres iguales al contrato, con la unidad incluida.
-- Nunca inventes datos del censo; los de prueba llevan `demo: true`.
+- Nunca inventes datos del censo; los de prueba van solo en fixtures de pruebas y mocks, nunca presentados como datos del censo.
 - Tests primero. Nunca push, merge ni force-push.
 
 ## Informe (≤10 líneas)

@@ -36,11 +36,10 @@ export function PuntoArbol({
   onResaltar,
   onAbrir,
 }: PropsPuntoArbol) {
-  const { codigo, demo, destacado } = arbol
+  const { codigo, destacado } = arbol
   const clases = [
     'punto-arbol',
     destacado && 'punto-arbol--destacado',
-    demo && 'punto-arbol--demo',
     resaltado && 'punto-arbol--resaltado',
   ].filter(Boolean)
   const propsComunes = {

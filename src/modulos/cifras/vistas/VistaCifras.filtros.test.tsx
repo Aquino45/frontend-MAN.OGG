@@ -17,23 +17,17 @@ describe('VistaCifras: los filtros viven en la URL', () => {
     within(screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.sector })).getByRole('button', {
       name: nombre,
     })
-  const botonDeDatos = (nombre: string) =>
-    within(screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.datos })).getByRole('button', {
-      name: nombre,
-    })
 
   it('lee los filtros de la URL al abrir', async () => {
-    ver('/cifras?sector=2&datos=ejemplo')
+    ver('/cifras?sector=2')
     await esperarTablero()
     expect(botonDeSector('Sector 2')).toHaveAttribute('aria-pressed', 'true')
-    expect(botonDeDatos(TEXTOS_TABLERO.filtros.ejemplo)).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('un sector o un valor que no existen se ignoran', async () => {
     ver('/cifras?sector=99&datos=raro')
     await esperarTablero()
     expect(botonDeSector(TEXTOS_TABLERO.filtros.todos)).toHaveAttribute('aria-pressed', 'true')
-    expect(botonDeDatos(TEXTOS_TABLERO.filtros.todos)).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('elegir un sector lo escribe en la URL y mueve todo el tablero', async () => {
@@ -41,24 +35,19 @@ describe('VistaCifras: los filtros viven en la URL', () => {
     await esperarTablero()
     fireEvent.click(botonDeSector('Sector 2'))
     expect(busqueda().get('sector')).toBe('2')
-    // Solo quedan los árboles de ejemplo del sector 2: la cifra de campo ya no sale
-    const origenes = [
-      ...kpi(TEXTOS_TABLERO.kpis.arboles).querySelectorAll('.tablero-kpi__linea'),
-    ].map((linea) => linea.getAttribute('data-origen'))
-    expect(origenes).toEqual(['ejemplo'])
-    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent('S02-D001')
+    // Solo quedan los árboles del sector 2
+    expect(kpi(TEXTOS_TABLERO.kpis.arboles)).toHaveTextContent('2')
+    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).toHaveTextContent('S02-A001')
     expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).not.toHaveTextContent('S01-A001')
     fireEvent.click(botonDeSector(TEXTOS_TABLERO.filtros.todos))
     expect(busqueda().has('sector')).toBe(false)
   })
 
-  it('elegir «Campo» deja solo lo de campo, en todos los gráficos', async () => {
+  it('elegir una especie apaga en la dispersión los árboles que no la tienen', async () => {
     ver()
     await esperarTablero()
-    fireEvent.click(botonDeDatos(TEXTOS_TABLERO.filtros.campo))
-    expect(busqueda().get('datos')).toBe('campo')
-    expect(kpi(TEXTOS_TABLERO.kpis.arboles)).not.toHaveTextContent(TEXTOS_TABLERO.kpis.ejemplo)
-    expect(kpi(TEXTOS_TABLERO.kpis.mayorDap)).not.toHaveTextContent('S02-D001')
+    const dona = tarjeta(TEXTOS_TABLERO.especies.titulo)
+    fireEvent.click(within(dona).getByRole('button', { name: /Schinus molle/ }))
     const apagados = tarjeta(TEXTOS_TABLERO.dispersion.titulo).querySelectorAll(
       'a.tablero-punto[data-apagado="si"]',
     )
@@ -118,7 +107,7 @@ describe('VistaCifras: los filtros viven en la URL', () => {
   })
 
   it('si ningún árbol cumple los filtros lo dice y deja quitarlos', async () => {
-    ver('/cifras?sector=1&datos=ejemplo')
+    ver('/cifras?sector=1&especie=Prosopis%20pallida')
     expect(await screen.findByText(TEXTOS_TABLERO.filtros.sinResultados)).toBeInTheDocument()
     expect(
       screen.queryByRole('group', { name: TEXTOS_TABLERO.kpis.arboles }),
@@ -129,7 +118,7 @@ describe('VistaCifras: los filtros viven en la URL', () => {
   })
 
   it('si el clic en el mapa deja la página sin resultados, el foco pasa a «Quitar los filtros»', async () => {
-    ver('/cifras?datos=ejemplo')
+    ver('/cifras?especie=Prosopis%20pallida')
     await esperarTablero()
     const mapa = tarjeta(TEXTOS_TABLERO.mapaCalor.titulo)
     const sector1 = within(mapa).getByRole('button', { name: /^Sector 1 / })
@@ -147,7 +136,7 @@ describe('VistaCifras: los filtros viven en la URL', () => {
   it('los controles de los filtros son botones nativos con aria-pressed', async () => {
     ver()
     await esperarTablero()
-    const grupo = screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.datos })
+    const grupo = screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.sector })
     for (const boton of within(grupo).getAllByRole('button')) {
       expect(boton).toHaveAttribute('aria-pressed')
       expect(boton.tagName).toBe('BUTTON')
@@ -169,13 +158,13 @@ describe('VistaCifras: CO₂', () => {
           .getByRole('list', { name: TEXTOS_CIFRAS.co2.top.descripcion })
           .querySelectorAll('a'),
       ].map((enlace) => enlace.getAttribute('href') ?? '')
-    expect(enlacesDelTop().some((href) => href.includes('S02-D001'))).toBe(true)
+    expect(enlacesDelTop().some((href) => href.includes('S02-A001'))).toBe(true)
     fireEvent.click(
-      within(screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.datos })).getByRole(
+      within(screen.getByRole('group', { name: TEXTOS_TABLERO.filtros.sector })).getByRole(
         'button',
-        { name: TEXTOS_TABLERO.filtros.campo },
+        { name: 'Sector 1' },
       ),
     )
-    expect(enlacesDelTop().some((href) => href.includes('S02-D'))).toBe(false)
+    expect(enlacesDelTop().some((href) => href.includes('S02-A'))).toBe(false)
   })
 })

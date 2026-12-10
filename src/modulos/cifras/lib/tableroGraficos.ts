@@ -1,5 +1,5 @@
 // Datos de los gráficos del tablero de Cifras: estado por sector, dispersión DAP × altura e
-// histograma de DAP. Campo y ejemplo (demo) van siempre por separado. Funciones puras.
+// histograma de DAP. Funciones puras.
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
 import { ESTILO_ESTADO_GENERAL, ESTILO_ESTADO_OTRO } from '@/config/constantes'
 import { TEXTOS_TABLERO } from '@/config/tablero'
@@ -14,7 +14,6 @@ export interface SegmentoEstado {
   estado: string
   // Sufijo del estilo (bueno, regular, malo u otro)
   estilo: string
-  ejemplo: boolean
   cantidad: number
 }
 
@@ -46,21 +45,16 @@ export function estadoPorSector(
     const grupos = new Map<string, SegmentoEstado>()
     for (const { properties } of delSector) {
       const estado = properties.estado_general ?? TEXTOS_TABLERO.estado.sinDato
-      const llave = `${estado}|${properties.demo}`
-      const segmento = grupos.get(llave) ?? {
+      const segmento = grupos.get(estado) ?? {
         estado,
         estilo: estiloDe(properties.estado_general),
-        ejemplo: properties.demo,
         cantidad: 0,
       }
       segmento.cantidad += 1
-      grupos.set(llave, segmento)
+      grupos.set(estado, segmento)
     }
     const segmentos = [...grupos.values()].sort(
-      (a, b) =>
-        lugarDe(a.estado) - lugarDe(b.estado) ||
-        a.estado.localeCompare(b.estado) ||
-        Number(a.ejemplo) - Number(b.ejemplo),
+      (a, b) => lugarDe(a.estado) - lugarDe(b.estado) || a.estado.localeCompare(b.estado),
     )
     return { clave, etiqueta, total: delSector.length, segmentos }
   })
@@ -74,7 +68,6 @@ export interface PuntoDispersion {
   dapCm: number
   alturaM: number
   co2Kg: number | null
-  ejemplo: boolean
   enlace: string
   // Posición de su color en la paleta de especies
   serie: number
@@ -117,7 +110,6 @@ export function calcularDispersion(
       dapCm: properties.dap_cm,
       alturaM: properties.altura_total_m,
       co2Kg: properties.co2_almacenado_kg,
-      ejemplo: properties.demo,
       enlace: enlaceDeCartilla(properties),
       serie: Math.min(
         especie === null ? maximoSeries : (orden.get(especie) ?? maximoSeries),
@@ -144,8 +136,7 @@ export function calcularDispersion(
 export interface RangoDap {
   desdeCm: number
   hastaCm: number
-  campo: number
-  ejemplo: number
+  cantidad: number
 }
 
 export interface HistogramaDap {
@@ -165,8 +156,7 @@ export function calcularHistogramaDap(
   const rangos: RangoDap[] = Array.from({ length: cantidad }, (_, indice) => ({
     desdeCm: indice * ancho,
     hastaCm: (indice + 1) * ancho,
-    campo: 0,
-    ejemplo: 0,
+    cantidad: 0,
   }))
   let sinDap = 0
   for (const { properties } of todos) {
@@ -176,8 +166,7 @@ export function calcularHistogramaDap(
       continue
     }
     const rango = rangos[Math.min(cantidad - 1, Math.floor(properties.dap_cm / ancho))]
-    if (properties.demo) rango.ejemplo += 1
-    else rango.campo += 1
+    rango.cantidad += 1
   }
   return { rangos, sinDap }
 }

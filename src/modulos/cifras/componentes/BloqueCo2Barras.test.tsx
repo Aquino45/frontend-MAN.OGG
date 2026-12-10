@@ -7,8 +7,8 @@ import { BloqueCo2Barras } from './BloqueCo2Barras'
 const TEXTOS = TEXTOS_CIFRAS.co2.almacenadoPorSector
 
 const FILAS: FilaCo2[] = [
-  { clave: '1', etiqueta: 'Sector 1', valor: { campo: 150, ejemplo: 0 } },
-  { clave: '2', etiqueta: 'Sector 2', valor: { campo: 25, ejemplo: 25_000 } },
+  { clave: '1', etiqueta: 'Sector 1', valor: 150 },
+  { clave: '2', etiqueta: 'Sector 2', valor: 25_025 },
 ]
 
 function ver(sinDato = 0) {
@@ -31,30 +31,24 @@ describe('BloqueCo2Barras', () => {
     expect(container.querySelector('.cifras-grafico[aria-hidden="true"]')).not.toBeNull()
   })
 
-  it('la tabla accesible trae campo y ejemplo aparte, con kg o t según el umbral', () => {
+  it('la tabla accesible trae el valor de cada fila, con kg o t según el umbral', () => {
     ver()
     const tabla = screen.getByRole('table', { name: TEXTOS.descripcion })
     const filas = [...tabla.querySelectorAll('tbody tr')].map((fila) =>
       [...fila.querySelectorAll('th, td')].map((celda) => celda.textContent),
     )
-    expect(filas[0]).toEqual(['Sector 1', '150 kg CO₂e', '0 kg CO₂e', '150 kg CO₂e'])
-    expect(filas[1]).toEqual(['Sector 2', '25 kg CO₂e', '25.0 t CO₂e', '25.0 t CO₂e'])
+    expect(filas[0]).toEqual(['Sector 1', '150 kg CO₂e'])
+    expect(filas[1]).toEqual(['Sector 2', '25.0 t CO₂e'])
     expect(
       within(tabla)
         .getAllByRole('columnheader')
         .map((celda) => celda.textContent),
-    ).toEqual([
-      TEXTOS.columna,
-      TEXTOS_CIFRAS.co2.campo,
-      TEXTOS_CIFRAS.co2.ejemplo,
-      TEXTOS_CIFRAS.co2.total,
-    ])
+    ).toEqual([TEXTOS.columna, TEXTOS_CIFRAS.co2.valor])
   })
 
-  it('la leyenda y las barras distinguen el ejemplo con trama, no solo con color', () => {
+  it('dibuja una barra por fila', () => {
     const { container } = ver()
-    expect(container.querySelectorAll('.cifras-grafico__ejemplo')).toHaveLength(FILAS.length)
-    expect(container.querySelector('.cifras-leyenda__muestra--ejemplo')).not.toBeNull()
+    expect(container.querySelectorAll('.cifras-grafico__relleno')).toHaveLength(FILAS.length)
   })
 
   it('avisa cuántos árboles quedaron fuera por no tener dato, en singular y plural', () => {

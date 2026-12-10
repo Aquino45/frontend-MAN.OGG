@@ -119,13 +119,13 @@
   border-radius: var(--radio-chip);
 }
 
-.inicio-leyenda__muestra--campo {
-  background: var(--mapa-inicio-relleno-campo);
+.inicio-leyenda__muestra--definido {
+  background: var(--mapa-inicio-relleno);
 }
 
-.inicio-leyenda__muestra--ejemplo {
-  border: var(--grosor-foco-ui) dashed var(--mapa-inicio-borde-ejemplo);
-  background: var(--mapa-inicio-relleno-ejemplo);
+.inicio-leyenda__muestra--provisional {
+  border: var(--grosor-foco-ui) dashed var(--mapa-inicio-borde);
+  background: var(--mapa-inicio-relleno);
 }
 
 /* ---------- Movimiento reducido ---------- */

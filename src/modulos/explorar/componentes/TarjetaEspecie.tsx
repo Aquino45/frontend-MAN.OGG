@@ -1,8 +1,7 @@
-// Una tarjeta de la lista: una especie en un sector, con su origen. No es un enlace y no lleva
+// Una tarjeta de la lista: una especie en un sector. No es un enlace y no lleva
 // códigos de árbol: la información es por especie y sector.
 import { memo } from 'react'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
-import { SelloDemo } from '@/compartido/SelloDemo'
 import { SinDato } from '@/compartido/SinDato'
 import { TEXTOS_EXPLORAR } from '@/config/constantes'
 import type { EspecieDeSector } from '../lib/especiesDeSector'
@@ -25,11 +24,8 @@ function TarjetaEspecieSinMemo({ especie }: PropsTarjetaEspecie) {
         <span className="explorar-especie__nombre">{especie.nombreComun ?? <SinDato />}</span>
         <em className="explorar-especie__cientifico">{especie.nombreCientifico ?? <SinDato />}</em>
         <span className="explorar-especie__sector">{especie.nombreSector}</span>
-        <span className="explorar-especie__marcas">
-          <span className="explorar-especie__cantidad">
-            {especie.cantidad} {unidad}
-          </span>
-          {especie.demo && <SelloDemo />}
+        <span className="explorar-especie__cantidad">
+          {especie.cantidad} {unidad}
         </span>
       </span>
     </article>

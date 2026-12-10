@@ -18,7 +18,7 @@ Front: tipos generados desde el contrato (no escritos a mano), colores solo desd
 - **Arquitectura:** un archivo fuera de su capa o de su módulo, una capa que llama a otra que no le toca, o un import que entra a otro módulo sin pasar por su `index.ts` (tabla y «Fronteras entre módulos» de `docs/ARQUITECTURA.md` § 4), es bloqueante.
 - Tests: existen, cubren lo nuevo y pasan (corre los comandos; no te fíes del informe).
 - **Hardcoding: lo rechazas.** Valores escritos a mano que debían ser `.env`, constantes, tokens o datos de la API son bloqueantes.
-- Datos: nada inventado; `fuente` en lo real y `demo: true` en lo de prueba.
+- Datos: nada inventado; `fuente` en cada árbol y los datos de prueba solo en fixtures de pruebas y mocks.
 
 ## Informe (≤10 líneas)
 - **Veredicto:** `APROBADO` | `CAMBIOS NECESARIOS`.

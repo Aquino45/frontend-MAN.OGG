@@ -1,16 +1,10 @@
 // Cifras del tablero de Cifras: resumen, especies y mapa de calor. Todo se calcula de lo que entrega
-// la API, nunca a mano, y los árboles de campo y los de ejemplo (demo) van SIEMPRE por separado.
-// Funciones puras.
+// la API, nunca a mano. Funciones puras.
 import type { ArbolFeature, SectorFeature } from '@/api/cliente'
 import { METRICAS_MAPA_CALOR, ORIGEN_NATIVO, TEXTOS_TABLERO } from '@/config/tablero'
 import { enlaceDeCartilla } from './cifrasCo2'
 import { listarSectores } from './sectores'
 import type { MetricaMapa } from './filtrosTablero'
-
-export interface Par<Valor> {
-  campo: Valor
-  ejemplo: Valor
-}
 
 export interface MayorDap {
   codigo: string
@@ -28,26 +22,23 @@ export interface ProporcionNativas {
 }
 
 export interface Kpis {
-  arboles: Par<number>
-  // Especies distintas; las de campo y las de ejemplo pueden repetirse, por eso no se suman
-  especies: { total: number; campo: number; ejemplo: number }
-  // kg de CO₂, de campo y de ejemplo por separado
-  co2: Par<number>
-  captura: Par<number>
+  arboles: number
+  // Especies distintas (por nombre científico)
+  especies: number
+  // kg de CO₂
+  co2: number
+  captura: number
   // Verdadero si algún valor de CO₂ viene marcado como simulado por la API
   haySimulado: boolean
-  mayorDap: Par<MayorDap | null>
-  // null si no hay árboles de ese origen
-  nativas: Par<ProporcionNativas | null>
+  mayorDap: MayorDap | null
+  // null si no hay árboles
+  nativas: ProporcionNativas | null
 }
 
 type Propiedades = ArbolFeature['properties']
 
 const nombreCientifico = (propiedades: Propiedades): string | null =>
   propiedades.nombre_cientifico?.trim() || null
-
-const delOrigen = (arboles: readonly ArbolFeature[], ejemplo: boolean) =>
-  arboles.map(({ properties }) => properties).filter((propiedades) => propiedades.demo === ejemplo)
 
 const sumar = (valores: readonly (number | null)[]): number =>
   valores.reduce<number>((suma, valor) => suma + (valor ?? 0), 0)
@@ -85,29 +76,17 @@ function nativasDe(lista: readonly Propiedades[]): ProporcionNativas | null {
 }
 
 export function calcularKpis(arboles: readonly ArbolFeature[]): Kpis {
-  const campo = delOrigen(arboles, false)
-  const ejemplo = delOrigen(arboles, true)
-  const todos = [...campo, ...ejemplo]
+  const lista = arboles.map(({ properties }) => properties)
   return {
-    arboles: { campo: campo.length, ejemplo: ejemplo.length },
-    especies: {
-      total: especiesDistintas(todos),
-      campo: especiesDistintas(campo),
-      ejemplo: especiesDistintas(ejemplo),
-    },
-    co2: {
-      campo: sumar(campo.map((p) => p.co2_almacenado_kg)),
-      ejemplo: sumar(ejemplo.map((p) => p.co2_almacenado_kg)),
-    },
-    captura: {
-      campo: sumar(campo.map((p) => p.co2_captura_anual_kg)),
-      ejemplo: sumar(ejemplo.map((p) => p.co2_captura_anual_kg)),
-    },
-    haySimulado: todos.some(
+    arboles: lista.length,
+    especies: especiesDistintas(lista),
+    co2: sumar(lista.map((p) => p.co2_almacenado_kg)),
+    captura: sumar(lista.map((p) => p.co2_captura_anual_kg)),
+    haySimulado: lista.some(
       (p) => p.co2_simulado && (p.co2_almacenado_kg !== null || p.co2_captura_anual_kg !== null),
     ),
-    mayorDap: { campo: mayorDapDe(campo), ejemplo: mayorDapDe(ejemplo) },
-    nativas: { campo: nativasDe(campo), ejemplo: nativasDe(ejemplo) },
+    mayorDap: mayorDapDe(lista),
+    nativas: nativasDe(lista),
   }
 }
 
@@ -119,8 +98,6 @@ export interface FilaEspecie {
   etiqueta: string
   comun: string | null
   cantidad: number
-  campo: number
-  ejemplo: number
   // Posición de su color en la paleta (la de «Otras» y «Sin especie» es la última)
   serie: number
 }
@@ -136,13 +113,9 @@ export function especiesPorCantidad(arboles: readonly ArbolFeature[]): FilaEspec
       etiqueta: nombre,
       comun: properties.nombre_comun,
       cantidad: 0,
-      campo: 0,
-      ejemplo: 0,
       serie: 0,
     }
     fila.cantidad += 1
-    if (properties.demo) fila.ejemplo += 1
-    else fila.campo += 1
     fila.comun ??= properties.nombre_comun
     grupos.set(nombre, fila)
   }
@@ -173,21 +146,16 @@ export function agruparEspecies(
       etiqueta: TEXTOS_TABLERO.especies.otras,
       comun: null,
       cantidad: resto.reduce((suma, fila) => suma + fila.cantidad, 0),
-      campo: resto.reduce((suma, fila) => suma + fila.campo, 0),
-      ejemplo: resto.reduce((suma, fila) => suma + fila.ejemplo, 0),
       serie: maximo,
     })
   }
   const sinNombre = arboles.filter(({ properties }) => nombreCientifico(properties) === null)
   if (sinNombre.length > 0) {
-    const ejemplo = sinNombre.filter(({ properties }) => properties.demo).length
     filas.push({
       clave: null,
       etiqueta: TEXTOS_TABLERO.especies.sinNombre,
       comun: null,
       cantidad: sinNombre.length,
-      campo: sinNombre.length - ejemplo,
-      ejemplo,
       serie: maximo,
     })
   }
@@ -201,8 +169,7 @@ export interface SectorDelMapa {
   nombre: string
   // Lo que mide el mapa; null si el sector no tiene dato para esa medida
   valor: number | null
-  arbolesCampo: number
-  arbolesEjemplo: number
+  arboles: number
 }
 
 function medida(lista: readonly Propiedades[], metrica: MetricaMapa): number | null {
@@ -231,19 +198,19 @@ export function calcularMapaCalor(
         id: properties.id,
         nombre: nombres.get(String(properties.id)) ?? properties.nombre,
         valor: medida(delSector, metrica),
-        arbolesCampo: delSector.filter((p) => !p.demo).length,
-        arbolesEjemplo: delSector.filter((p) => p.demo).length,
+        arboles: delSector.length,
       }
     })
 }
 
 // ---------- Por sector ----------
 
-export interface ValorDeSector extends Par<number> {
+export interface ValorDeSector {
   sectorId: number
+  valor: number
 }
 
-// Suma, por sector y con campo y ejemplo aparte, una medida de cada árbol (un null no suma). Para
+// Suma, por sector, una medida de cada árbol (un null no suma). Para
 // contar árboles, la medida es 1.
 export function sumarPorSector(
   arboles: readonly ArbolFeature[],
@@ -253,10 +220,10 @@ export function sumarPorSector(
   return [...sectores]
     .sort((a, b) => a.properties.id - b.properties.id)
     .map(({ properties: sector }) => {
-      const valor: ValorDeSector = { sectorId: sector.id, campo: 0, ejemplo: 0 }
+      const valor: ValorDeSector = { sectorId: sector.id, valor: 0 }
       for (const { properties } of arboles) {
         if (properties.sector !== sector.id) continue
-        valor[properties.demo ? 'ejemplo' : 'campo'] += medida(properties) ?? 0
+        valor.valor += medida(properties) ?? 0
       }
       return valor
     })

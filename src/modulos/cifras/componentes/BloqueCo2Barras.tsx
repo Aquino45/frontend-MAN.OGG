@@ -1,15 +1,7 @@
 // Gráfico de barras de CO₂ (por sector o por especie) con su tabla accesible debajo.
-// Campo y ejemplo van siempre en segmentos y columnas separados.
 import { useId } from 'react'
 import { TEXTOS_CIFRAS } from '@/config/constantes'
-import {
-  formatearCo2,
-  textoSinDatoCo2,
-  totalCo2De,
-  type FilaCo2,
-  type TipoCo2,
-} from '../lib/cifrasCo2'
-import { LeyendaCampoEjemplo } from './LeyendaCampoEjemplo'
+import { formatearCo2, textoSinDatoCo2, type FilaCo2, type TipoCo2 } from '../lib/cifrasCo2'
 
 interface PropsBloqueCo2Barras {
   titulo: string
@@ -43,7 +35,7 @@ export function BloqueCo2Barras({
   const idTitulo = useId()
   const textoSinDato = textoSinDatoCo2(sinDato)
   // Las barras se miden contra el renglón con más CO₂
-  const maximo = Math.max(0, ...filas.map(({ valor }) => totalCo2De(valor)))
+  const maximo = Math.max(0, ...filas.map(({ valor }) => valor))
   const textos = TEXTOS_CIFRAS.co2
   // Solo hay algo que resaltar si la fila elegida está entre las que se muestran
   const hayElegida = claveElegida !== null && filas.some(({ clave }) => clave === claveElegida)
@@ -54,25 +46,17 @@ export function BloqueCo2Barras({
       <h3 id={idTitulo} className="cifras-bloque__titulo">
         {titulo}
       </h3>
-      <LeyendaCampoEjemplo />
       <ul className="cifras-grafico cifras-co2__grafico" aria-hidden="true">
         {filas.map(({ clave, etiqueta, valor }) => (
           <li key={clave} className="cifras-grafico__fila" {...marcaDe(clave)}>
             <span className="cifras-grafico__etiqueta">{etiqueta}</span>
             <span className="cifras-grafico__barra">
               <span
-                className="cifras-grafico__campo"
-                style={{ inlineSize: porcentaje(valor.campo, maximo) }}
-              />
-              <span
-                className="cifras-grafico__ejemplo"
-                style={{ inlineSize: porcentaje(valor.ejemplo, maximo) }}
+                className="cifras-grafico__relleno"
+                style={{ inlineSize: porcentaje(valor, maximo) }}
               />
             </span>
-            <span className="cifras-grafico__valores">
-              {formatearCo2(valor.campo, tipo)} {TEXTOS_CIFRAS.unidadCampo} ·{' '}
-              {formatearCo2(valor.ejemplo, tipo)} {TEXTOS_CIFRAS.unidadEjemplo}
-            </span>
+            <span className="cifras-grafico__valores">{formatearCo2(valor, tipo)}</span>
           </li>
         ))}
       </ul>
@@ -89,13 +73,7 @@ export function BloqueCo2Barras({
             <tr>
               <th scope="col">{columna}</th>
               <th scope="col" className="cifras-tabla__numero">
-                {textos.campo}
-              </th>
-              <th scope="col" className="cifras-tabla__numero">
-                {textos.ejemplo}
-              </th>
-              <th scope="col" className="cifras-tabla__numero">
-                {textos.total}
+                {textos.valor}
               </th>
             </tr>
           </thead>
@@ -103,9 +81,7 @@ export function BloqueCo2Barras({
             {filas.map(({ clave, etiqueta, valor }) => (
               <tr key={clave}>
                 <th scope="row">{etiqueta}</th>
-                <td className="cifras-tabla__numero">{formatearCo2(valor.campo, tipo)}</td>
-                <td className="cifras-tabla__numero">{formatearCo2(valor.ejemplo, tipo)}</td>
-                <td className="cifras-tabla__numero">{formatearCo2(totalCo2De(valor), tipo)}</td>
+                <td className="cifras-tabla__numero">{formatearCo2(valor, tipo)}</td>
               </tr>
             ))}
           </tbody>

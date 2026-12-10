@@ -13,14 +13,13 @@ function fila(codigo: string, cambios: Partial<FilaTopCo2> = {}): FilaTopCo2 {
     especie: 'Prosopis pallida',
     sector: 'Sector 1',
     co2_almacenado_kg: 500,
-    demo: false,
     enlace: `${RUTAS.mapa}?${PARAMETROS_URL.sector}=1&${PARAMETROS_URL.arbol}=${codigo}`,
     ...cambios,
   }
 }
 
 const FILAS = [
-  fila('S01-A001', { co2_almacenado_kg: 75_185, demo: true }),
+  fila('S01-A001', { co2_almacenado_kg: 75_185 }),
   fila('S01-A002', { co2_almacenado_kg: 900, especie: null }),
 ]
 
@@ -53,15 +52,6 @@ describe('BloqueTopCo2', () => {
       `${RUTAS.mapa}?${PARAMETROS_URL.sector}=1&${PARAMETROS_URL.arbol}=S01-A001`,
     )
     expect(screen.getAllByRole('link')).toHaveLength(FILAS.length)
-  })
-
-  it('solo las filas de ejemplo llevan el sello existente, sin texto nuevo', () => {
-    ver()
-    const items = within(screen.getByRole('list', { name: TEXTOS.top.descripcion })).getAllByRole(
-      'listitem',
-    )
-    expect(within(items[0]).getByText(TEXTOS_CARTILLA.selloDemo)).toBeVisible()
-    expect(within(items[1]).queryByText(TEXTOS_CARTILLA.selloDemo)).not.toBeInTheDocument()
   })
 
   it('muestra especie, sector y el valor en kg o t; sin especie dice «Sin dato»', () => {

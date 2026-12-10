@@ -1,9 +1,8 @@
 // Página «Cifras del censo»: el tablero. Cuenta el censo en orden: unas cifras de un vistazo, qué
 // especies hay, de qué tamaño son, en qué estado están, cuánto CO₂ guardan y cómo se reparten por
 // sector. Todo sale de los árboles y los sectores que entrega la API y se mueve con los filtros de
-// arriba (sector y datos de campo o de ejemplo, que viven en la URL, y la especie y el sector que se
-// eligen con un clic en la dona y en el mapa). Lo elegido se resalta en todos los gráficos. Campo y
-// ejemplo se cuentan siempre por separado y cada gráfico trae su tabla.
+// arriba (sector, que vive en la URL, y la especie y el sector que se eligen con un clic en la
+// dona y en el mapa). Lo elegido se resalta en todos los gráficos y cada gráfico trae su tabla.
 import '../estilos.css'
 import '../co2.estilos.css'
 import '../tablero.estilos.css'
@@ -105,9 +104,9 @@ export function VistaCifras() {
 
   // Lo que cambia en la dona, el mapa y las medias donas al filtrar (sus valores entran con un fundido)
   const claves = {
-    todo: `${filtros.sector}|${filtros.datos}|${filtros.especie}|${filtros.metrica}`,
-    dona: `${filtros.sector}|${filtros.datos}`,
-    mapa: `${filtros.datos}|${filtros.especie}|${filtros.metrica}`,
+    todo: `${filtros.sector}|${filtros.especie}|${filtros.metrica}`,
+    dona: `${filtros.sector}`,
+    mapa: `${filtros.especie}|${filtros.metrica}`,
   }
   const secciones = TEXTOS_TABLERO.secciones
 

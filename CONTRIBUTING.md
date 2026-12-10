@@ -76,7 +76,7 @@ npm run dev
 6. Reglas fijas:
    - Nunca push a `main`.
    - Nunca subas `.env` ni claves.
-   - **Nunca inventes datos del censo:** los de prueba van marcados `demo: true`.
+   - **Nunca inventes datos del censo:** los de prueba van solo en fixtures de pruebas y mocks, nunca presentados como datos del censo.
    - `/clear` entre tareas distintas y después de 2 correcciones fallidas.
 
 ## 7. Qué puede hacer ya (mientras llegan DOC-001, BE-001 y FE-001)

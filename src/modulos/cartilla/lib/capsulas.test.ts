@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { arbolDemoMock } from '@/mocks'
+import { arbolCompletoMock } from '@/mocks'
 import {
   CAMPOS_AYUDA_VISIBLES,
   explicacionesDelEstado,
@@ -17,8 +17,8 @@ describe('llenarPlantilla', () => {
 
 describe('indexarCapsulas', () => {
   it('indexa por campo, tal como lo manda el contrato', () => {
-    const indice = indexarCapsulas(arbolDemoMock.capsulas)
-    expect(indice.size).toBe(arbolDemoMock.capsulas.length)
+    const indice = indexarCapsulas(arbolCompletoMock.capsulas)
+    expect(indice.size).toBe(arbolCompletoMock.capsulas.length)
     expect(indice.get('dap_cm')?.campo).toBe('dap_cm')
     expect(indice.get('no_existe')).toBeUndefined()
   })
@@ -29,8 +29,8 @@ describe('indexarCapsulas', () => {
 })
 
 describe('CAMPOS_AYUDA_VISIBLES', () => {
-  it('son nombres del contrato que las cápsulas del ejemplo sí traen', () => {
-    const campos = arbolDemoMock.capsulas.map((capsula) => capsula.campo)
+  it('son nombres del contrato que las cápsulas del árbol completo sí traen', () => {
+    const campos = arbolCompletoMock.capsulas.map((capsula) => capsula.campo)
     for (const campo of CAMPOS_AYUDA_VISIBLES) expect(campos).toContain(campo)
   })
 
