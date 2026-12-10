@@ -27,6 +27,7 @@ Actualizado: 10/12/2026 (tickets FE-060, FE-061 y FE-062, en revisión, solo loc
 Actualizado: 10/12/2026 (ticket FE-063, en revisión, solo local).
 
 ## Dónde estamos
+- FE-064 — nuevo subtexto de la portada. Resumen en `docs/tickets/FE-064.md`.
 - FE-063 — portada «Biblioteca de árboles» con subtexto nuevo; cabecera con la UPeU primero (también en el celular, en dos filas) y tabulación en orden visual. Resumen en `docs/tickets/FE-063.md`.
 - FE-062 — en el Top 10 de Cifras compiten solo las especies identificadas; «No identificado» va aparte y atenuado debajo. Resumen en `docs/tickets/FE-062.md`.
 - FE-061 — los gráficos por especie de Cifras son un Top 10 por árboles, altura promedio y CO₂ (solo especies con dato), sin botón; reemplaza a FE-059. Resumen en `docs/tickets/FE-061.md`.
