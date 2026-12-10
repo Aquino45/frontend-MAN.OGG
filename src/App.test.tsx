@@ -6,6 +6,7 @@ import {
   RUTA_ARBOLES_ANTERIOR,
   TEXTOS_ARMAZON,
   TEXTOS_CIFRAS,
+  TEXTOS_COLABORADORES,
   TEXTOS_EXPLORAR,
   TEXTOS_INICIO,
   TEXTOS_TEMA,
@@ -121,6 +122,7 @@ describe('App: rutas', () => {
   it.each([
     [RUTAS.especies, TEXTOS_ARMAZON.especies, TEXTOS_EXPLORAR.titulo],
     [RUTAS.cifras, TEXTOS_ARMAZON.cifras, TEXTOS_CIFRAS.titulo],
+    [RUTAS.colaboradores, TEXTOS_ARMAZON.colaboradores, TEXTOS_COLABORADORES.titulo],
   ])(
     '«%s» muestra su página, un solo h1 y «%s» activo, sin entrada',
     async (url, enlace, titulo) => {
@@ -160,6 +162,17 @@ describe('App: rutas', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: TEXTOS_CIFRAS.titulo }),
     ).toBeInTheDocument()
+  })
+
+  it('«Colaboradores» de la navegación lleva a /colaboradores y su página tiene un solo h1', async () => {
+    abrir('/')
+    const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
+    fireEvent.click(within(navegacion).getByRole('link', { name: TEXTOS_ARMAZON.colaboradores }))
+    expect(window.location.pathname).toBe(RUTAS.colaboradores)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: TEXTOS_COLABORADORES.titulo }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
   })
 
   it.each(['/', '/mapa', '/no-existe'])('la página «%s» tiene exactamente un h1', async (url) => {

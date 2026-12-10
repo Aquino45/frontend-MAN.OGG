@@ -117,7 +117,7 @@ describe('Cabecera', () => {
     expect(screen.getByRole('button', { name: /tema/i })).toBeInTheDocument()
   })
 
-  it('la navegación trae los 4 enlaces: Inicio, Mapa, Especies y Cifras, en ese orden', () => {
+  it('la navegación trae los 5 enlaces: Inicio, Mapa, Especies, Cifras y Colaboradores, en ese orden', () => {
     verCabecera(RUTAS.inicio)
     const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
     const enlaces = within(navegacion).getAllByRole('link')
@@ -126,12 +126,14 @@ describe('Cabecera', () => {
       TEXTOS_ARMAZON.mapa,
       TEXTOS_ARMAZON.especies,
       TEXTOS_ARMAZON.cifras,
+      TEXTOS_ARMAZON.colaboradores,
     ])
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
       RUTAS.inicio,
       RUTAS.mapa,
       RUTAS.especies,
       RUTAS.cifras,
+      RUTAS.colaboradores,
     ])
   })
 
