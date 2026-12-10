@@ -1,8 +1,8 @@
 // EASTER EGG DEL ÁRBOL PIXELADO: al cambiar de página hay una probabilidad muy baja de que salga el
 // árbol centrado sobre fondo oscuro con su música. Se cierra solo a los 10 s; antes, con Escape o al navegar.
 
-// Probabilidad de que salga en cada cambio de página: 7,77 % (0,0777). Es la única perilla.
-export const PROBABILIDAD_EASTER_EGG = 0.0777
+// Probabilidad de que salga en cada cambio de página: 0,777 % (0,00777). Es la única perilla.
+export const PROBABILIDAD_EASTER_EGG = 0.00777
 
 // Cuánto se muestra: exactamente 10 s, sin depender de la duración ni del loop del GIF
 export const EASTER_EGG_DURACION_MS = 10000
