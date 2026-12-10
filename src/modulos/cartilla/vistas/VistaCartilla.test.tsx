@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
-import { TEXTOS_CARTILLA, TEXTOS_ESTADOS } from '@/config/constantes'
+import { TEXTOS_CARTILLA, TEXTOS_CONTEOS, TEXTOS_ESTADOS } from '@/config/constantes'
 import { arbolCompletoMock, arbolesSector1Mock } from '@/mocks'
 import { VistaCartilla } from './VistaCartilla'
 
@@ -25,6 +25,18 @@ describe('VistaCartilla (por especie)', () => {
     const titulo = await screen.findByRole('heading', { name: 'Huarango' })
     await waitFor(() => expect(titulo).toHaveFocus())
     expect(screen.getByText('Prosopis pallida')).toBeInTheDocument()
+  })
+
+  it('los conteos de la especie salen de /conteos (el mock): vivos, sin ubicar y muertos', async () => {
+    render(<VistaCartilla codigo="S01-A012" onVolver={() => {}} />)
+    await screen.findByRole('heading', { name: 'Huarango' })
+    const lineas = await screen.findByRole('list', { name: TEXTOS_CONTEOS.grupo })
+    expect(
+      within(lineas)
+        .getAllByRole('listitem')
+        .map((linea) => linea.textContent),
+    ).toEqual(['2 vivos (de ellos 1 sin ubicar)', '3 muertos'])
+    expect(screen.getByText(/^2 ejemplares/)).toBeInTheDocument()
   })
 
   it('las alturas salen de los árboles de la API, no del código', async () => {

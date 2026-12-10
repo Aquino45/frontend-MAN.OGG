@@ -7,18 +7,29 @@ import { MemoryRouter, useLocation, useNavigate, useNavigationType } from 'react
 import { vi } from 'vitest'
 import {
   obtenerArbolesDeSector,
+  obtenerConteos,
   obtenerSectores,
   type ArbolColeccion,
   type ArbolFeature,
   type ArbolResumen,
 } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
+import { filaDeConteo } from '@/compartido/conteosDePrueba'
 import { RUTAS } from '@/config/constantes'
 import { sectoresMock } from '@/mocks'
 import { VistaExplorar } from './VistaExplorar'
 
 export const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 export const obtenerArbolesFalso = vi.mocked(obtenerArbolesDeSector)
+export const obtenerConteosFalso = vi.mocked(obtenerConteos)
+
+// Las mismas cuatro tarjetas que `ARBOLES_POR_SECTOR`, ahora desde /conteos (la página ya no pide árboles)
+export const FILAS_DE_CONTEOS = [
+  filaDeConteo(1, 'Palma real', 'Roystonea regia', { vivosPublicados: 2 }),
+  filaDeConteo(1, 'Molle', 'Schinus molle', { vivosPublicados: 1, muertos: 4 }),
+  filaDeConteo(2, 'Huarango', 'Prosopis pallida', { vivosPublicados: 1, sinUbicar: 1 }),
+  filaDeConteo(2, 'Álamo', null, { vivosPublicados: 1 }),
+]
 
 export function feature(codigo: string, cambios: Partial<ArbolResumen> = {}): ArbolFeature {
   const propiedades: ArbolResumen = {
@@ -107,9 +118,11 @@ export function prepararApi() {
   invalidarCacheCampus()
   obtenerSectoresFalso.mockResolvedValue(sectoresMock)
   obtenerArbolesFalso.mockImplementation(async (sectorId) => coleccion(sectorId))
+  obtenerConteosFalso.mockResolvedValue({ filas: FILAS_DE_CONTEOS })
 }
 
 export function reiniciarApi() {
   obtenerSectoresFalso.mockReset()
   obtenerArbolesFalso.mockReset()
+  obtenerConteosFalso.mockReset()
 }

@@ -4,11 +4,13 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, vi } from 'vitest'
 import {
   obtenerArbolesDeSector,
+  obtenerConteos,
   obtenerSectores,
   type ArbolColeccion,
   type ArbolFeature,
 } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
+import { filaDeConteo } from '@/compartido/conteosDePrueba'
 import { TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
 import { sectoresMock } from '@/mocks'
 import { arbolDePrueba } from '../lib/fabricasDePrueba'
@@ -16,6 +18,17 @@ import { VistaCifras } from './VistaCifras'
 
 export const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 export const obtenerArbolesFalso = vi.mocked(obtenerArbolesDeSector)
+export const obtenerConteosFalso = vi.mocked(obtenerConteos)
+
+// Los conteos de /conteos (de ellos salen los totales): 7 vivos (1 sin ubicar), 10 muertos y 1 en revisión.
+// Molle 3 vivos, Palma real 2, Huarango 1 y «No identificado» 1 (sin árboles en la lista).
+export const FILAS_DE_CONTEOS = [
+  filaDeConteo(1, 'Molle', 'Schinus molle', { vivosPublicados: 1, sinUbicar: 1, muertos: 2 }),
+  filaDeConteo(1, 'Palma real', 'Roystonea regia', { vivosPublicados: 2 }),
+  filaDeConteo(2, 'Molle', 'Schinus molle', { vivosPublicados: 1, enRevision: 1 }),
+  filaDeConteo(2, 'Huarango', 'Prosopis pallida', { vivosPublicados: 1, muertos: 3 }),
+  filaDeConteo(2, 'No identificado', 'Por verificar', { vivosPublicados: 1, muertos: 5 }),
+]
 
 // Molle: 2 ejemplares (alturas 12 y 9, CO₂ simulado 800 y 30 000 kg). Palma: 2 (una medida, 5,5 m).
 // Huarango: 1 sin medidas ni CO₂. Uno más no tiene nombre.
@@ -74,9 +87,11 @@ export function prepararApi() {
     invalidarCacheCampus()
     obtenerSectoresFalso.mockResolvedValue(sectoresMock)
     obtenerArbolesFalso.mockImplementation(async (sectorId) => coleccion(sectorId))
+    obtenerConteosFalso.mockResolvedValue({ filas: FILAS_DE_CONTEOS })
   })
   afterEach(() => {
     obtenerSectoresFalso.mockReset()
     obtenerArbolesFalso.mockReset()
+    obtenerConteosFalso.mockReset()
   })
 }

@@ -9,6 +9,8 @@ const MOLLE: EspecieDelSector = {
   nombreComun: 'Molle',
   nombreCientifico: 'Schinus molle',
   cantidad: 3,
+  muertos: 0,
+  conteo: { vivos: 3, vivosPublicados: 3, sinUbicar: 0, muertos: 0, enRevision: 0 },
   codigoRepresentativo: 'S03-001',
 }
 
@@ -83,5 +85,37 @@ describe('TarjetaEspecie', () => {
   it('guarda su clave de especie para devolverle el foco', () => {
     const { boton } = ver()
     expect(boton).toHaveAttribute('data-especie', 'schinus molle')
+  })
+
+  it('«N ejemplares» son los vivos y los muertos van aparte, solo si hay', () => {
+    const { boton, unmount } = ver({ ...MOLLE, cantidad: 57, muertos: 45 })
+    expect(within(boton).getByText('57 ejemplares')).toBeInTheDocument()
+    expect(within(boton).getByText('45 muertos')).toBeInTheDocument()
+    unmount()
+    ver({ ...MOLLE, cantidad: 3, muertos: 1 })
+    expect(screen.getByText('1 muerto')).toBeInTheDocument()
+  })
+
+  it('sin muertos no dice nada de muertos', () => {
+    const { boton } = ver()
+    expect(boton).not.toHaveTextContent(/muert/)
+  })
+
+  it('sin árbol publicado no es un botón: tarjeta con sus conteos y el aviso', () => {
+    const { container } = render(
+      <TarjetaEspecie
+        especie={{ ...MOLLE, cantidad: 2, muertos: 1, codigoRepresentativo: null }}
+        elegida={false}
+        onElegir={vi.fn()}
+      />,
+    )
+    expect(screen.queryByRole('button')).toBeNull()
+    const tarjeta = container.querySelector('.tarjeta-especie') as HTMLElement
+    expect(tarjeta).toHaveTextContent('Molle')
+    expect(tarjeta).toHaveTextContent('2 ejemplares')
+    expect(tarjeta).toHaveTextContent('1 muerto')
+    expect(tarjeta).toHaveTextContent(TEXTOS_ESPECIE.sinArbolesEnElMapa)
+    expect(tarjeta).toHaveClass('tarjeta-especie--sin-mapa')
+    expect(tarjeta).not.toHaveAttribute('aria-pressed')
   })
 })

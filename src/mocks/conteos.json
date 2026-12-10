@@ -1,0 +1,54 @@
+{
+  "filas": [
+    {
+      "sector": 1,
+      "nombre_cientifico": "Roystonea regia",
+      "nombre_comun": "Palma real",
+      "vivos_publicados": 1,
+      "sin_ubicar": 0,
+      "vivos": 1,
+      "muertos": 0,
+      "en_revision": 0
+    },
+    {
+      "sector": 1,
+      "nombre_cientifico": "Schinus molle",
+      "nombre_comun": "Molle",
+      "vivos_publicados": 1,
+      "sin_ubicar": 0,
+      "vivos": 1,
+      "muertos": 1,
+      "en_revision": 1
+    },
+    {
+      "sector": 1,
+      "nombre_cientifico": "Prosopis pallida",
+      "nombre_comun": "Huarango",
+      "vivos_publicados": 1,
+      "sin_ubicar": 1,
+      "vivos": 2,
+      "muertos": 3,
+      "en_revision": 0
+    },
+    {
+      "sector": 3,
+      "nombre_cientifico": "Schinus molle",
+      "nombre_comun": "Molle",
+      "vivos_publicados": 0,
+      "sin_ubicar": 2,
+      "vivos": 2,
+      "muertos": 1,
+      "en_revision": 0
+    },
+    {
+      "sector": 3,
+      "nombre_cientifico": "Por verificar",
+      "nombre_comun": "No identificado",
+      "vivos_publicados": 0,
+      "sin_ubicar": 0,
+      "vivos": 0,
+      "muertos": 4,
+      "en_revision": 0
+    }
+  ]
+}

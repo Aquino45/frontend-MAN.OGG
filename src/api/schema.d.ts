@@ -55,6 +55,26 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/conteos': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Cuántos árboles hay por sector y por especie, con los muertos y los que no tienen ubicación
+     * @description Una fila por sector y por especie, contada desde la base cada vez que se pide. Cada árbol cae en una sola categoría, en este orden: **muerto** (tipo «Muerto» o de la hoja `MUERTOS`), **sin ubicar** (vivo sin coordenadas), **vivo publicado** (sale en el mapa) o **en revisión** (vivo con coordenadas que quedó en revisión por otro motivo). Un muerto sin coordenadas cuenta una sola vez, como muerto. Los vivos son los publicados más los sin ubicar (`vivos = vivos_publicados + sin_ubicar`), y `sin_ubicar` dice cuántos de ellos no están en el mapa. Los muertos y los que están en revisión no salen en `/sectores/{sector_id}/arboles`. Un árbol sin especie identificada va con el nombre que trae la planilla (por ejemplo «No identificado»).
+     */
+    get: operations['obtenerConteos']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/arboles/{codigo}': {
     parameters: {
       query?: never
@@ -128,6 +148,26 @@ export interface components {
       /** @constant */
       type: 'FeatureCollection'
       features: components['schemas']['SectorFeature'][]
+    }
+    /** @description Los árboles de una especie en un sector, repartidos en categorías que no se cruzan. */
+    ConteoFila: {
+      sector: number
+      /** @description El de la especie vinculada o */
+      nombre_cientifico: string | null
+      nombre_comun: string | null
+      /** @description Vivos que salen en el mapa. */
+      vivos_publicados: number
+      /** @description Vivos sin coordenadas; no salen en el mapa. Ya están dentro de `vivos`. */
+      sin_ubicar: number
+      /** @description `vivos_publicados` más `sin_ubicar`. */
+      vivos: number
+      /** @description Árboles muertos */
+      muertos: number
+      /** @description Vivos con coordenadas que están en revisión por otro motivo (no cuentan en `vivos`). */
+      en_revision: number
+    }
+    Conteos: {
+      filas: components['schemas']['ConteoFila'][]
     }
     /** @description Lo necesario para listar el árbol, dibujarlo como punto y sacar cifras del conjunto (DAP, altura y origen). La cartilla completa sale de `/arboles/{codigo}`. */
     ArbolResumen: {
@@ -373,6 +413,26 @@ export interface operations {
         }
       }
       404: components['responses']['NoEncontrado']
+    }
+  }
+  obtenerConteos: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los conteos de todos los sectores; vacío si no hay árboles. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['Conteos']
+        }
+      }
     }
   }
   obtenerArbol: {

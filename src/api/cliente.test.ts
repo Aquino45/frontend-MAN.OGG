@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { arbolRealMock, arbolesSector1Mock, sectoresMock } from '@/mocks'
+import { arbolRealMock, arbolesSector1Mock, conteosMock, sectoresMock } from '@/mocks'
 import {
   ErrorApi,
   ErrorNoEncontrado,
   obtenerArbol,
   obtenerArbolesDeSector,
+  obtenerConteos,
   obtenerSectores,
 } from './cliente'
 
@@ -130,5 +131,36 @@ describe('obtenerArbol', () => {
     const promesa = obtenerArbol('S01-A001', { entorno: SIN_MOCKS })
     await expect(promesa).rejects.toMatchObject({ estado: 503 })
     await expect(promesa).rejects.not.toBeInstanceOf(ErrorNoEncontrado)
+  })
+})
+
+describe('obtenerConteos', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('con mocks devuelve los conteos del mock, sin pedir nada', async () => {
+    const fetchFalso = vi.fn()
+    vi.stubGlobal('fetch', fetchFalso)
+    await expect(obtenerConteos({ entorno: CON_MOCKS })).resolves.toEqual(conteosMock)
+    expect(fetchFalso).not.toHaveBeenCalled()
+  })
+
+  it('sin mocks pide /conteos a la API', async () => {
+    const fetchFalso = simularFetch(200, conteosMock)
+    await expect(obtenerConteos({ entorno: SIN_MOCKS })).resolves.toEqual(conteosMock)
+    expect(fetchFalso).toHaveBeenCalledWith(`${URL_PRUEBA}/conteos`, expect.anything())
+  })
+
+  it('un error del servidor es un ErrorApi', async () => {
+    simularFetch(503, { detail: 'no' })
+    await expect(obtenerConteos({ entorno: SIN_MOCKS })).rejects.toBeInstanceOf(ErrorApi)
+  })
+
+  it('el mock tiene la forma del contrato: `vivos` es publicados más sin ubicar', () => {
+    expect(conteosMock.filas.length).toBeGreaterThan(0)
+    for (const fila of conteosMock.filas) {
+      expect(fila.vivos).toBe(fila.vivos_publicados + fila.sin_ubicar)
+    }
   })
 })

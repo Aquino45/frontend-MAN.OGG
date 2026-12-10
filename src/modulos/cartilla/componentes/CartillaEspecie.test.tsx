@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { NOMBRE_CAMPUS, TEXTOS_CARTILLA } from '@/config/constantes'
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { NOMBRE_CAMPUS, TEXTOS_CARTILLA, TEXTOS_CONTEOS, TEXTOS_ESTADOS } from '@/config/constantes'
 import { arbolCompletoMock } from '@/mocks'
 import { arbolesDeVariasEspecies } from '@/compartido/arbolesDePrueba'
 import { datosDeEspecie, type DatosEspecie } from '../lib/datosDeEspecie'
 import { CartillaEspecie } from './CartillaEspecie'
+import type { EstadoConteosDeEspecie } from '../lib/conteosDeEspecie'
 
 const TODOS = arbolesDeVariasEspecies()
 const MOLLE = datosDeEspecie(TODOS, 'T-M1', null) as DatosEspecie
@@ -33,13 +34,16 @@ const SIN_IDENTIFICAR: DatosEspecie = {
   ficha: null,
 }
 
+const CONTEO_MOLLE = { vivos: 57, vivosPublicados: 1, sinUbicar: 56, muertos: 45, enRevision: 2 }
+const CON_CONTEO: EstadoConteosDeEspecie = { estado: 'listo', conteo: CONTEO_MOLLE }
+
 describe('CartillaEspecie: encabezado', () => {
-  it('es la ficha de la especie: nombre común, científico en cursiva y ejemplares', () => {
-    const { container } = render(<CartillaEspecie especie={MOLLE} />)
+  it('es la ficha de la especie: nombre común, científico en cursiva y ejemplares (los vivos de /conteos)', () => {
+    const { container } = render(<CartillaEspecie especie={MOLLE} conteos={CON_CONTEO} />)
     expect(screen.getByRole('article', { name: 'Molle' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Molle' })).toBeInTheDocument()
     expect(container.querySelector('em')).toHaveTextContent('Schinus molle')
-    expect(screen.getByText(new RegExp(`3 ejemplares · ${NOMBRE_CAMPUS}`))).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`57 ejemplares · ${NOMBRE_CAMPUS}`))).toBeInTheDocument()
   })
 
   it('el título recibe el foco por programa (refTitulo) sin ser interactivo', () => {
@@ -51,6 +55,65 @@ describe('CartillaEspecie: encabezado', () => {
     const sinNombre = { ...MOLLE, nombreComun: null, nombreCientifico: null }
     render(<CartillaEspecie especie={sinNombre} />)
     expect(screen.getAllByText(TEXTOS_CARTILLA.sinDato).length).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('CartillaEspecie: conteos de /conteos', () => {
+  it('las líneas de la especie: vivos (de ellos sin ubicar), muertos y en revisión', () => {
+    render(<CartillaEspecie especie={MOLLE} conteos={CON_CONTEO} />)
+    const lineas = screen.getByRole('list', { name: TEXTOS_CONTEOS.grupo })
+    expect(
+      within(lineas)
+        .getAllByRole('listitem')
+        .map((linea) => linea.textContent),
+    ).toEqual(['57 vivos (de ellos 56 sin ubicar)', '45 muertos', '2 en revisión'])
+  })
+
+  it('sin árboles en revisión esa línea no sale; «0 muertos» sí', () => {
+    render(
+      <CartillaEspecie
+        especie={MOLLE}
+        conteos={{ estado: 'listo', conteo: { ...CONTEO_MOLLE, muertos: 0, enRevision: 0 } }}
+      />,
+    )
+    expect(screen.queryByText(/en revisión/)).toBeNull()
+    expect(screen.getByText('0 muertos')).toBeInTheDocument()
+  })
+
+  it('mientras cargan los conteos no hay números de ejemplares ni líneas', () => {
+    render(<CartillaEspecie especie={MOLLE} conteos={{ estado: 'cargando' }} />)
+    expect(screen.queryByRole('list', { name: TEXTOS_CONTEOS.grupo })).toBeNull()
+    expect(screen.queryByText(/ejemplares/)).toBeNull()
+    expect(screen.getByText(NOMBRE_CAMPUS)).toBeInTheDocument()
+  })
+
+  it('si /conteos falla: el error compartido con «Reintentar» solo de los conteos; lo demás sigue', () => {
+    const alReintentar = vi.fn()
+    render(
+      <CartillaEspecie
+        especie={MOLLE}
+        conteos={{ estado: 'error' }}
+        onReintentarConteos={alReintentar}
+      />,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent(TEXTOS_CONTEOS.error)
+    fireEvent.click(screen.getByRole('button', { name: TEXTOS_ESTADOS.reintentar }))
+    expect(alReintentar).toHaveBeenCalledOnce()
+    expect(screen.getByRole('region', { name: TEXTOS_CARTILLA.altura })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: TEXTOS_CONTEOS.grupo })).toBeNull()
+  })
+
+  it('una especie sin filas en /conteos no muestra líneas', () => {
+    render(<CartillaEspecie especie={MOLLE} conteos={{ estado: 'listo', conteo: null }} />)
+    expect(screen.queryByRole('list', { name: TEXTOS_CONTEOS.grupo })).toBeNull()
+  })
+
+  it('los promedios de altura no cambian con los conteos', () => {
+    const { rerender } = render(<CartillaEspecie especie={MOLLE} conteos={CON_CONTEO} />)
+    const bloque = () => screen.getByRole('region', { name: TEXTOS_CARTILLA.altura }).textContent
+    const antes = bloque()
+    rerender(<CartillaEspecie especie={MOLLE} conteos={{ estado: 'cargando' }} />)
+    expect(bloque()).toBe(antes)
   })
 })
 

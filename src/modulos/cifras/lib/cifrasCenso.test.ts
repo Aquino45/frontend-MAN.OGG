@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { claveDeEspecie, contarEspecies } from '@/compartido/especiesPorZona'
+import { filaDeConteo } from '@/compartido/conteosDePrueba'
 import { arbolDePrueba, sectorDePrueba } from './fabricasDePrueba'
 import { calcularCifrasCenso } from './cifrasCenso'
 
@@ -32,11 +33,31 @@ const ARBOLES = [
   arbolDePrueba('S02-A003'),
 ]
 
-describe('calcularCifrasCenso', () => {
-  const cifras = calcularCifrasCenso(SECTORES, ARBOLES)
+// Los conteos del endpoint: Molle (S1: 1 vivo, 1 sin ubicar y 2 muertos; S2: 1 vivo y 1 en revisión), Palma real (S1: 2),
+// Huarango (S2: 1 vivo y 3 muertos) y «No identificado» (S2: 1 vivo y 5 muertos, sin ningún árbol en la lista)
+const FILAS = [
+  filaDeConteo(1, 'Molle', 'Schinus molle', { vivosPublicados: 1, sinUbicar: 1, muertos: 2 }),
+  filaDeConteo(1, 'Palma real', 'Roystonea regia', { vivosPublicados: 2 }),
+  filaDeConteo(2, 'Molle', 'Schinus molle', { vivosPublicados: 1, enRevision: 1 }),
+  filaDeConteo(2, 'Huarango', 'Prosopis pallida', { vivosPublicados: 1, muertos: 3 }),
+  filaDeConteo(2, 'No identificado', 'Por verificar', { vivosPublicados: 1, muertos: 5 }),
+]
 
-  it('el resumen cuenta árboles, sectores y especies como Inicio', () => {
-    expect(cifras.totalArboles).toBe(6)
+describe('calcularCifrasCenso', () => {
+  const cifras = calcularCifrasCenso(SECTORES, ARBOLES, FILAS)
+
+  it('el total de árboles es la suma de los vivos de /conteos, con sus sin ubicar, muertos y en revisión', () => {
+    expect(cifras.totalArboles).toBe(7)
+    expect(cifras.conteo).toEqual({
+      vivos: 7,
+      vivosPublicados: 6,
+      sinUbicar: 1,
+      muertos: 10,
+      enRevision: 1,
+    })
+  })
+
+  it('el resumen cuenta sectores y especies como Inicio (por los árboles de la lista)', () => {
     expect(cifras.sectores).toBe(3)
     expect(cifras.especies).toBe(contarEspecies(ARBOLES))
     expect(cifras.especies).toBe(3)
@@ -47,19 +68,39 @@ describe('calcularCifrasCenso', () => {
     expect(
       cifras.porSector.map(({ clave, arboles, especies }) => [clave, arboles, especies]),
     ).toEqual([
-      ['1', 3, 2],
+      ['1', 4, 2],
       ['2', 3, 2],
       ['3', 0, 0],
     ])
     expect(cifras.porSector[0].etiqueta).toBe('Sector 1')
   })
 
-  it('una fila por especie con sus ejemplares, la más numerosa primero', () => {
+  it('una fila por especie de /conteos con sus vivos, la más numerosa primero', () => {
     expect(cifras.porEspecie.map((fila) => [fila.clave, fila.ejemplares])).toEqual([
+      [claveDeEspecie({ nombre_cientifico: 'Schinus molle', nombre_comun: null }), 3],
       [claveDeEspecie({ nombre_cientifico: 'Roystonea regia', nombre_comun: null }), 2],
-      [claveDeEspecie({ nombre_cientifico: 'Schinus molle', nombre_comun: null }), 2],
-      [claveDeEspecie({ nombre_cientifico: null, nombre_comun: 'Huarango' }), 1],
+      [claveDeEspecie({ nombre_cientifico: 'Prosopis pallida', nombre_comun: null }), 1],
+      [claveDeEspecie({ nombre_cientifico: 'Por verificar', nombre_comun: null }), 1],
     ])
+  })
+
+  it('cada fila trae su conteo: sin ubicar, muertos y en revisión, sumados entre sectores', () => {
+    const molle = cifras.porEspecie.find((fila) => fila.nombreCientifico === 'Schinus molle')
+    expect(molle?.conteo).toEqual({
+      vivos: 3,
+      vivosPublicados: 2,
+      sinUbicar: 1,
+      muertos: 2,
+      enRevision: 1,
+    })
+    const identificado = cifras.porEspecie.find((fila) => fila.nombreComun === 'No identificado')
+    expect(identificado?.conteo.muertos).toBe(5)
+  })
+
+  it('una especie sin árboles en la lista queda sin altura ni CO₂ (sin dato), no con ceros', () => {
+    const sinLista = cifras.porEspecie.find((fila) => fila.nombreComun === 'No identificado')
+    expect(sinLista?.altura.promedio).toBeNull()
+    expect(sinLista?.co2.totalKg).toBeNull()
   })
 
   it('la altura de cada especie es promedio, mínimo y máximo de los árboles medidos', () => {
@@ -69,6 +110,18 @@ describe('calcularCifrasCenso', () => {
     expect(palma?.altura).toEqual({ promedio: 5.5, minimo: 5.5, maximo: 5.5, medidos: 1 })
     const huarango = cifras.porEspecie.find((fila) => fila.nombreComun === 'Huarango')
     expect(huarango?.altura.promedio).toBeNull()
+  })
+
+  it('los promedios de altura y CO₂ no cambian con los conteos: siguen saliendo de la lista de árboles', () => {
+    const sinMuertos = calcularCifrasCenso(
+      SECTORES,
+      ARBOLES,
+      FILAS.map((fila) => ({ ...fila, muertos: 0, sin_ubicar: 0, en_revision: 0 })),
+    )
+    expect(sinMuertos.porEspecie.map((f) => f.altura)).toEqual(
+      cifras.porEspecie.map((f) => f.altura),
+    )
+    expect(sinMuertos.porEspecie.map((f) => f.co2)).toEqual(cifras.porEspecie.map((f) => f.co2))
   })
 
   it('el CO₂ de cada especie es la suma de la API; los árboles sin dato van aparte', () => {
@@ -97,7 +150,7 @@ describe('calcularCifrasCenso', () => {
   })
 
   it('sin datos todo da cero y sin filas', () => {
-    expect(calcularCifrasCenso([], [])).toMatchObject({
+    expect(calcularCifrasCenso([], [], [])).toMatchObject({
       totalArboles: 0,
       especies: 0,
       sectores: 0,
@@ -106,5 +159,11 @@ describe('calcularCifrasCenso', () => {
       porEspecie: [],
       sinDatoCo2: 0,
     })
+  })
+
+  it('sin filas de /conteos no hay filas por especie, aunque haya árboles en la lista', () => {
+    const sinFilas = calcularCifrasCenso(SECTORES, ARBOLES, [])
+    expect(sinFilas.porEspecie).toEqual([])
+    expect(sinFilas.totalArboles).toBe(0)
   })
 })

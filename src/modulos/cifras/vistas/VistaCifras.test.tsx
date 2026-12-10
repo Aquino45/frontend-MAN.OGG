@@ -1,16 +1,24 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ErrorApi } from '@/api/cliente'
-import { TEXTOS_CIFRAS, TEXTOS_ESTADOS } from '@/config/constantes'
+import { TEXTOS_CIFRAS, TEXTOS_CONTEOS, TEXTOS_ESTADOS } from '@/config/constantes'
 import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
 import { sectoresMock } from '@/mocks'
-import { bloque, esperarCifras, obtenerArbolesFalso, obtenerSectoresFalso } from './montajeCifras'
+import {
+  bloque,
+  esperarCifras,
+  FILAS_DE_CONTEOS,
+  obtenerArbolesFalso,
+  obtenerConteosFalso,
+  obtenerSectoresFalso,
+} from './montajeCifras'
 import { prepararApi, ver } from './montajeCifras'
 
 vi.mock('@/api/cliente', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('@/api/cliente')>()),
   obtenerSectores: vi.fn(),
   obtenerArbolesDeSector: vi.fn(),
+  obtenerConteos: vi.fn(),
 }))
 
 describe('VistaCifras: estados', () => {
@@ -34,10 +42,21 @@ describe('VistaCifras: estados', () => {
     expect(await esperarCifras()).toBeInTheDocument()
   })
 
-  it('sin árboles dice que aún no hay registrados', async () => {
-    obtenerArbolesFalso.mockResolvedValue({ type: 'FeatureCollection', features: [] })
+  it('sin filas en /conteos dice que aún no hay registrados', async () => {
+    obtenerConteosFalso.mockResolvedValue({ filas: [] })
     ver()
     expect(await screen.findByText(TEXTOS_CIFRAS.sinArboles)).toBeInTheDocument()
+  })
+
+  it('si /conteos falla muestra el error de la página y Reintentar vuelve a pedir solo los conteos', async () => {
+    obtenerConteosFalso.mockRejectedValueOnce(new ErrorApi('/conteos', 503))
+    ver()
+    expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_CIFRAS.error)
+    const sectoresPedidos = obtenerSectoresFalso.mock.calls.length
+    fireEvent.click(screen.getByRole('button', { name: TEXTOS_ESTADOS.reintentar }))
+    expect(await esperarCifras()).toBeInTheDocument()
+    expect(obtenerConteosFalso).toHaveBeenCalledTimes(2)
+    expect(obtenerSectoresFalso).toHaveBeenCalledTimes(sectoresPedidos)
   })
 })
 
@@ -48,9 +67,30 @@ describe('VistaCifras: contenido general y por especie', () => {
     ver()
     const resumen = await esperarCifras()
     const valor = (nombre: string) => within(resumen).getByRole('group', { name: nombre })
-    expect(valor(T.resumen.arboles)).toHaveTextContent('6')
+    expect(valor(T.resumen.arboles)).toHaveTextContent('7')
     expect(valor(T.resumen.especies)).toHaveTextContent('3')
     expect(valor(T.resumen.sectores)).toHaveTextContent(String(sectoresMock.features.length))
+  })
+
+  it('junto al total: «N vivos (de ellos N sin ubicar)», «N muertos» y «N en revisión» de /conteos', async () => {
+    ver()
+    const resumen = await esperarCifras()
+    const lineas = within(resumen).getByRole('list', { name: TEXTOS_CONTEOS.grupo })
+    expect(
+      within(lineas)
+        .getAllByRole('listitem')
+        .map((linea) => linea.textContent),
+    ).toEqual(['7 vivos (de ellos 1 sin ubicar)', '10 muertos', '1 en revisión'])
+  })
+
+  it('sin árboles en revisión esa línea no sale', async () => {
+    obtenerConteosFalso.mockResolvedValue({
+      filas: FILAS_DE_CONTEOS.map((fila) => ({ ...fila, en_revision: 0 })),
+    })
+    ver()
+    const resumen = await esperarCifras()
+    expect(resumen).not.toHaveTextContent(/en revisión/)
+    expect(resumen).toHaveTextContent('10 muertos')
   })
 
   it('árboles y especies por sector, con una fila por sector de la API', async () => {
@@ -58,8 +98,8 @@ describe('VistaCifras: contenido general y por especie', () => {
     await esperarCifras()
     const arboles = within(bloque(T.sector.arboles.titulo)).getByRole('table')
     expect(within(arboles).getAllByRole('row')).toHaveLength(sectoresMock.features.length + 1)
-    const fila1 = within(arboles).getByRole('row', { name: /^Sector 1 3/ })
-    expect(fila1).toHaveTextContent('3')
+    const fila1 = within(arboles).getByRole('row', { name: /^Sector 1 4/ })
+    expect(fila1).toHaveTextContent('4')
     const especies = within(bloque(T.sector.especies.titulo)).getByRole('table')
     expect(within(especies).getAllByRole('row').length).toBeGreaterThan(1)
   })
@@ -72,8 +112,29 @@ describe('VistaCifras: contenido general y por especie', () => {
     expect(
       within(tabla).getByRole('rowheader', { name: 'Molle (Schinus molle)' }),
     ).toBeInTheDocument()
-    expect(within(tabla).getAllByRole('row')).toHaveLength(4)
+    expect(within(tabla).getAllByRole('row')).toHaveLength(5)
     expect(region).toHaveTextContent(T.especie.ejemplares.sinEspecieUno)
+  })
+
+  it('ejemplares por especie: vivos, sin ubicar, muertos y en revisión de /conteos en la tabla', async () => {
+    ver()
+    await esperarCifras()
+    const tabla = within(bloque(T.especie.ejemplares.titulo)).getByRole('table')
+    for (const columna of [
+      T.especie.ejemplares.valor,
+      T.especie.ejemplares.sinUbicar,
+      T.especie.ejemplares.muertos,
+      T.especie.ejemplares.enRevision,
+    ]) {
+      expect(within(tabla).getByRole('columnheader', { name: columna })).toBeInTheDocument()
+    }
+    const molle = within(tabla).getByRole('row', { name: /Molle/ })
+    const celdas = within(molle)
+      .getAllByRole('cell')
+      .map((celda) => celda.textContent)
+    expect(celdas).toEqual(['3', '1', '2', '1'])
+    const noIdentificado = within(tabla).getByRole('row', { name: /No identificado/ })
+    expect(noIdentificado).toHaveTextContent('5')
   })
 
   it('altura por especie: promedio con mínimo y máximo', async () => {
@@ -130,6 +191,6 @@ describe('VistaCifras: contenido general y por especie', () => {
   it('las URLs viejas con filtros se ignoran sin error y dan las mismas cifras', async () => {
     ver('/cifras?sector=1&especie=schinus%20molle&metrica=co2')
     const resumen = await esperarCifras()
-    expect(within(resumen).getByRole('group', { name: T.resumen.arboles })).toHaveTextContent('6')
+    expect(within(resumen).getByRole('group', { name: T.resumen.arboles })).toHaveTextContent('7')
   })
 })
