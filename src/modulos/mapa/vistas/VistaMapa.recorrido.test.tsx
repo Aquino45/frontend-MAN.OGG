@@ -219,7 +219,7 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     irA('/?sector=1&arbol=S01-A001')
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     expect(await screen.findByRole('heading', { name: 'Molle' })).toBeInTheDocument()
-    expect(screen.getByText(/3 ejemplares · /)).toBeInTheDocument()
+    expect(screen.getByText(/5 árboles \(2 muertos\) · /)).toBeInTheDocument()
   })
 
   it('un código que no existe en el campus dice «No encontramos el árbol» y se puede volver', async () => {

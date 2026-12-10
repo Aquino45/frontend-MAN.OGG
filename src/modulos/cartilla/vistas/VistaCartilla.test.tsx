@@ -36,7 +36,7 @@ describe('VistaCartilla (por especie)', () => {
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
     ).toEqual(['5 árboles (3 muertos)'])
-    expect(screen.getByText(/^2 ejemplares/)).toBeInTheDocument()
+    expect(screen.getByText(/^5 árboles \(3 muertos\) · /)).toBeInTheDocument()
   })
 
   it('las alturas salen de los árboles de la API, no del código', async () => {

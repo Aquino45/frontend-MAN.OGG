@@ -98,8 +98,12 @@ describe('VistaCifras: contenido general y por especie', () => {
     await esperarCifras()
     const arboles = within(bloque(T.sector.arboles.titulo)).getByRole('table')
     expect(within(arboles).getAllByRole('row')).toHaveLength(sectoresMock.features.length + 1)
-    const fila1 = within(arboles).getByRole('row', { name: /^Sector 1 4/ })
-    expect(fila1).toHaveTextContent('4')
+    const fila1 = within(arboles).getByRole('row', { name: /^Sector 1 6 árboles \(2 muertos\)/ })
+    expect(fila1).toHaveTextContent('6 árboles (2 muertos)')
+    expect(
+      within(arboles).getByRole('row', { name: /^Sector 2 11 árboles \(8 muertos\)/ }),
+    ).toBeInTheDocument()
+    expect(arboles).not.toHaveTextContent(/ubicar/i)
     const especies = within(bloque(T.sector.especies.titulo)).getByRole('table')
     expect(within(especies).getAllByRole('row').length).toBeGreaterThan(1)
   })
@@ -116,25 +120,22 @@ describe('VistaCifras: contenido general y por especie', () => {
     expect(region).toHaveTextContent(T.especie.ejemplares.sinEspecieUno)
   })
 
-  it('ejemplares por especie: vivos, muertos y en revisión de /conteos en la tabla, sin «sin ubicar»', async () => {
+  it('por especie: «N árboles (N muertos)» y en revisión en la tabla, sin «sin ubicar»', async () => {
     ver()
     await esperarCifras()
     const tabla = within(bloque(T.especie.ejemplares.titulo)).getByRole('table')
-    for (const columna of [
-      T.especie.ejemplares.valor,
-      T.especie.ejemplares.muertos,
-      T.especie.ejemplares.enRevision,
-    ]) {
+    for (const columna of [T.especie.ejemplares.valor, T.especie.ejemplares.enRevision]) {
       expect(within(tabla).getByRole('columnheader', { name: columna })).toBeInTheDocument()
     }
     const molle = within(tabla).getByRole('row', { name: /Molle/ })
     const celdas = within(molle)
       .getAllByRole('cell')
       .map((celda) => celda.textContent)
-    expect(celdas).toEqual(['3', '2', '1'])
+    expect(celdas).toEqual(['5 árboles (2 muertos)', '1'])
     expect(tabla).not.toHaveTextContent(/sin ubicar/i)
     const noIdentificado = within(tabla).getByRole('row', { name: /No identificado/ })
-    expect(noIdentificado).toHaveTextContent('5')
+    expect(noIdentificado).toHaveTextContent('6 árboles (5 muertos)')
+    expect(within(tabla).queryByRole('columnheader', { name: /muertos/i })).toBeNull()
   })
 
   it('altura por especie: promedio con mínimo y máximo', async () => {
@@ -192,5 +193,25 @@ describe('VistaCifras: contenido general y por especie', () => {
     ver('/cifras?sector=1&especie=schinus%20molle&metrica=co2')
     const resumen = await esperarCifras()
     expect(within(resumen).getByRole('group', { name: T.resumen.arboles })).toHaveTextContent('17')
+  })
+})
+
+describe('VistaCifras: las sumas coinciden con el número grande', () => {
+  it('las filas por sector y por especie suman el total del resumen (vivos + muertos)', async () => {
+    ver()
+    const resumen = await esperarCifras()
+    const grupo = within(resumen).getByRole('group', { name: T.resumen.arboles })
+    const total = Number(grupo.querySelector('.cifras-resumen__valor')?.textContent)
+    const sumar = (tabla: HTMLElement) =>
+      within(tabla)
+        .getAllByRole('row')
+        .slice(1)
+        .reduce((suma, fila) => {
+          const celda = within(fila).getAllByRole('cell')[0].textContent ?? ''
+          return suma + Number(/^\d+/.exec(celda)?.[0] ?? 0)
+        }, 0)
+    expect(total).toBe(17)
+    expect(sumar(within(bloque(T.sector.arboles.titulo)).getByRole('table'))).toBe(total)
+    expect(sumar(within(bloque(T.especie.ejemplares.titulo)).getByRole('table'))).toBe(total)
   })
 })

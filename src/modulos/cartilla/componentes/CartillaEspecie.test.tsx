@@ -38,12 +38,16 @@ const CONTEO_MOLLE = { vivos: 57, vivosPublicados: 1, sinUbicar: 56, muertos: 45
 const CON_CONTEO: EstadoConteosDeEspecie = { estado: 'listo', conteo: CONTEO_MOLLE }
 
 describe('CartillaEspecie: encabezado', () => {
-  it('es la ficha de la especie: nombre común, científico en cursiva y ejemplares (los vivos de /conteos)', () => {
+  it('es la ficha de la especie: nombre común, científico en cursiva y «N árboles (N muertos)» del campus', () => {
     const { container } = render(<CartillaEspecie especie={MOLLE} conteos={CON_CONTEO} />)
     expect(screen.getByRole('article', { name: 'Molle' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Molle' })).toBeInTheDocument()
     expect(container.querySelector('em')).toHaveTextContent('Schinus molle')
-    expect(screen.getByText(new RegExp(`57 ejemplares · ${NOMBRE_CAMPUS}`))).toBeInTheDocument()
+    expect(
+      screen.getByText(`102 árboles (45 muertos) · ${NOMBRE_CAMPUS}`, {
+        selector: '.cartilla__sector',
+      }),
+    ).toBeInTheDocument()
   })
 
   it('el título recibe el foco por programa (refTitulo) sin ser interactivo', () => {
@@ -55,6 +59,23 @@ describe('CartillaEspecie: encabezado', () => {
     const sinNombre = { ...MOLLE, nombreComun: null, nombreCientifico: null }
     render(<CartillaEspecie especie={sinNombre} />)
     expect(screen.getAllByText(TEXTOS_CARTILLA.sinDato).length).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('CartillaEspecie: franja con el total', () => {
+  it('sin muertos la franja dice solo «N árboles · campus», con singular correcto', () => {
+    render(
+      <CartillaEspecie
+        especie={MOLLE}
+        conteos={{ estado: 'listo', conteo: { ...CONTEO_MOLLE, vivos: 1, muertos: 0 } }}
+      />,
+    )
+    expect(screen.getByText(`1 árbol · ${NOMBRE_CAMPUS}`)).toBeInTheDocument()
+  })
+
+  it('nunca dice «ejemplares» ni «sin ubicar» en la franja', () => {
+    const { container } = render(<CartillaEspecie especie={MOLLE} conteos={CON_CONTEO} />)
+    expect(container.querySelector('.cartilla__franja')).not.toHaveTextContent(/ejemplares|ubicar/i)
   })
 })
 
@@ -84,7 +105,7 @@ describe('CartillaEspecie: conteos de /conteos', () => {
   it('mientras cargan los conteos no hay números de ejemplares ni líneas', () => {
     render(<CartillaEspecie especie={MOLLE} conteos={{ estado: 'cargando' }} />)
     expect(screen.queryByRole('list', { name: TEXTOS_CONTEOS.grupo })).toBeNull()
-    expect(screen.queryByText(/ejemplares/)).toBeNull()
+    expect(screen.queryByText(/ejemplares|árboles? \(|· /)).toBeNull()
     expect(screen.getByText(NOMBRE_CAMPUS)).toBeInTheDocument()
   })
 

@@ -64,24 +64,41 @@ describe('calcularCifrasCenso', () => {
     expect(cifras.sinEspecie).toBe(1)
   })
 
-  it('árboles y especies por sector, incluso los sectores sin árboles', () => {
+  it('árboles (vivos + muertos) y especies por sector, incluso los sectores sin árboles', () => {
     expect(
-      cifras.porSector.map(({ clave, arboles, especies }) => [clave, arboles, especies]),
+      cifras.porSector.map(({ clave, arboles, muertos, especies }) => [
+        clave,
+        arboles,
+        muertos,
+        especies,
+      ]),
     ).toEqual([
-      ['1', 4, 2],
-      ['2', 3, 2],
-      ['3', 0, 0],
+      ['1', 6, 2, 2],
+      ['2', 11, 8, 2],
+      ['3', 0, 0, 0],
     ])
     expect(cifras.porSector[0].etiqueta).toBe('Sector 1')
   })
 
-  it('una fila por especie de /conteos con sus vivos, la más numerosa primero', () => {
-    expect(cifras.porEspecie.map((fila) => [fila.clave, fila.ejemplares])).toEqual([
-      [claveDeEspecie({ nombre_cientifico: 'Schinus molle', nombre_comun: null }), 3],
-      [claveDeEspecie({ nombre_cientifico: 'Roystonea regia', nombre_comun: null }), 2],
-      [claveDeEspecie({ nombre_cientifico: null, nombre_comun: 'Huarango' }), 1],
-      [claveDeEspecie({ nombre_cientifico: 'Por verificar', nombre_comun: null }), 1],
+  it('la suma de los sectores y la de las especies coinciden con el total del resumen', () => {
+    const suma = (valores: number[]) => valores.reduce((a, b) => a + b, 0)
+    expect(suma(cifras.porSector.map((fila) => fila.arboles))).toBe(cifras.totalArboles)
+    expect(suma(cifras.porEspecie.map((fila) => fila.total))).toBe(cifras.totalArboles)
+    expect(suma(cifras.porSector.map((fila) => fila.muertos))).toBe(cifras.conteo.muertos)
+  })
+
+  it('una fila por especie de /conteos con su total (vivos + muertos), la más numerosa primero y «No identificado» al final', () => {
+    expect(cifras.porEspecie.map((fila) => [fila.clave, fila.total, fila.conteo.muertos])).toEqual([
+      [claveDeEspecie({ nombre_cientifico: 'Schinus molle', nombre_comun: null }), 5, 2],
+      [claveDeEspecie({ nombre_cientifico: null, nombre_comun: 'Huarango' }), 4, 3],
+      [claveDeEspecie({ nombre_cientifico: 'Roystonea regia', nombre_comun: null }), 2, 0],
+      [claveDeEspecie({ nombre_cientifico: 'Por verificar', nombre_comun: null }), 6, 5],
     ])
+  })
+
+  it('los ejemplares de cada especie siguen siendo sus vivos', () => {
+    const molle = cifras.porEspecie.find((fila) => fila.nombreCientifico === 'Schinus molle')
+    expect(molle?.ejemplares).toBe(3)
   })
 
   it('cada fila trae su conteo: sin ubicar, muertos y en revisión, sumados entre sectores', () => {
