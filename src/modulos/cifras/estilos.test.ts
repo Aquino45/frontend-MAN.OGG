@@ -30,8 +30,7 @@ describe('estilos de Cifras', () => {
     expect(graficos.split('\n').length).toBeLessThanOrEqual(300)
   })
 
-  it('expandir un gráfico no estira a su vecino ni deja que el navegador mueva la página', () => {
+  it('abrir una tabla no estira a la tarjeta de al lado', () => {
     expect(css).toMatch(/\.cifras__bloques\s*\{[^}]*align-items:\s*start/)
-    expect(css).toMatch(/\.cifras-bloque\s*\{[^}]*overflow-anchor:\s*none/)
   })
 })

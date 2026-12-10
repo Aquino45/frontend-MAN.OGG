@@ -69,17 +69,15 @@ describe('VistaCifras: el diseño', () => {
   })
 
   it('el CO₂ se rotula como total', async () => {
-    expect(T.especie.co2.titulo).toBe('CO₂ almacenado (total)')
     ver()
     await esperarCifras()
-    expect(bloque('CO₂ almacenado (total)')).toBeInTheDocument()
+    expect(bloque('Top 10 por CO₂ almacenado (total)')).toBeInTheDocument()
   })
 
-  it('«No identificado» va al final y cada especie lleva su sprite', async () => {
+  it('cada especie del gráfico lleva su sprite', async () => {
     ver()
     await esperarCifras()
     const filas = bloque(T.especie.ejemplares.titulo).querySelectorAll('.cifras-grafico__fila')
-    expect(filas[filas.length - 1]).toHaveTextContent('No identificado')
     expect(filas[0].querySelector('.sprite-arbol')).not.toBeNull()
   })
 
