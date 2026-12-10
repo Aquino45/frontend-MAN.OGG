@@ -4,15 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { Portada } from './Portada'
 
-const ESPECIES_DE_PRUEBA = 12
-
-function verPortada(
-  cantidadSectores: number | null,
-  totalEspecies: number | null = ESPECIES_DE_PRUEBA,
-) {
+function verPortada(cantidadSectores: number | null) {
   return render(
     <MemoryRouter>
-      <Portada cantidadSectores={cantidadSectores} totalEspecies={totalEspecies} />
+      <Portada cantidadSectores={cantidadSectores} />
     </MemoryRouter>,
   )
 }
@@ -67,32 +62,27 @@ describe('Portada', () => {
     expect(foto?.getAttribute('src')).toMatch(/fondo-upeu/)
   })
 
-  it('el contador muestra solo las especies que llegan por props, sin desglose', () => {
-    verPortada(5, 107)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
-    expect(contador).toHaveTextContent('107')
-    expect(contador.textContent).toBe(`${TEXTOS_INICIO.contadorEspecies}107`)
-    expect(contador.querySelector('.inicio-portada__contador-detalle')).toBeNull()
+  it('ya no lleva la insignia «Especies registradas» ni su número, con datos o sin ellos', () => {
+    const { container, unmount } = verPortada(5)
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(container).not.toHaveTextContent(/especies registradas/i)
+    expect(container.querySelector('[class*="contador"]')).toBeNull()
+    unmount()
+    const sinDatos = verPortada(null)
+    expect(sinDatos.container.querySelector('[class*="contador"]')).toBeNull()
   })
 
-  it('un conteo de cero se muestra como cero, no como «cargando»', () => {
-    verPortada(5, 0)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
-    expect(contador).toHaveTextContent('0')
-    expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
-      'aria-busy',
-      'false',
-    )
-  })
-
-  it('sin datos (cargando o con error) el contador no inventa un número', () => {
-    verPortada(null, null)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
-    expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
-      'aria-busy',
-      'true',
-    )
-    expect(contador.textContent).not.toMatch(/\d/)
+  it('la portada sigue teniendo el h1, la frase y los dos botones, sin hueco: el texto es lo primero sobre la foto', () => {
+    const { container } = verPortada(5)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText(TEXTOS_INICIO.frasePortada)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: TEXTOS_INICIO.explorarMapa })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: TEXTOS_INICIO.verEspecies })).toBeInTheDocument()
+    const hijos = [...(container.querySelector('.inicio-portada')?.children ?? [])]
+    expect(hijos.map((hijo) => hijo.className.split(' ')[0])).toEqual([
+      'inicio-portada__foto',
+      'inicio-portada__contenido',
+    ])
   })
 
   it('el enlace principal es el botón del sistema con forma de píldora', () => {

@@ -132,12 +132,16 @@ describe('VistaInicio', () => {
     expect(obtenerArbolesFalso).toHaveBeenCalledTimes(sectoresMock.features.length)
   })
 
-  it('el contador azul de la portada muestra las especies calculadas de los árboles de la API', async () => {
+  it('la portada ya no trae la insignia «Especies registradas»; el número de especies sigue en «El censo hoy»', async () => {
     pedirTodoConMocks()
-    verInicio()
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorEspecies })
-    await waitFor(() => expect(contador).toHaveTextContent(formato.format(especiesEsperadas)))
-    expect(contador).toHaveTextContent(TEXTOS_INICIO.contadorEspecies)
+    const { container } = verInicio()
+    const items = await within(regionCifras()).findAllByRole('listitem')
+    expect(container.querySelector('.inicio-portada [class*="contador"]')).toBeNull()
+    expect(container.querySelector('.inicio-portada')).not.toHaveTextContent(
+      /especies registradas/i,
+    )
+    expect(screen.queryByRole('group', { name: /especies registradas/i })).toBeNull()
+    expect(items[2]).toHaveTextContent(formato.format(especiesEsperadas))
   })
 
   it('el antetítulo de la portada usa la cantidad de sectores de la API', async () => {
