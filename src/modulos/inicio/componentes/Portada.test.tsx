@@ -46,6 +46,15 @@ describe('Portada', () => {
     expect(acento).toHaveTextContent(TEXTOS_INICIO.tituloPortadaAcento)
   })
 
+  it('el título es «Biblioteca de árboles», con «árboles» en el acento, y el subtexto el nuevo', () => {
+    const { container } = verPortada(5)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Biblioteca de árboles')
+    expect(container.querySelector('h1 .inicio-portada__acento')?.textContent).toBe('árboles')
+    expect(container.querySelector('.inicio-portada__frase')?.textContent).toBe(
+      'Explora la biblioteca viva de los árboles del campus: cada uno con su especie, altura, diámetro, estado y foto.',
+    )
+  })
+
   it('muestra la frase y el enlace principal al mapa con una flecha decorativa', () => {
     const { container } = verPortada(5)
     expect(screen.getByText(TEXTOS_INICIO.frasePortada)).toBeInTheDocument()
