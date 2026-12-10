@@ -16,11 +16,11 @@ const NIVELES: NivelInstitucional[] = [
 ]
 const LISTA: Institucion[] = [
   { nombre: 'Zeta', logo: 'upeu', enlace: 'https://zeta.example.org/', nivel: 'a' },
-  { nombre: 'Sin logo', logo: 'no-existe', enlace: null, nivel: 'b', provisional: true },
+  { nombre: 'Sin logo', logo: 'no-existe', enlace: null, nivel: 'b' },
 ]
 
 describe('LogosInstitucionales', () => {
-  it('con los datos de config muestra los 5 niveles con su subtítulo, en su orden', () => {
+  it('con los datos de config muestra los 4 niveles con su subtítulo, en su orden', () => {
     render(<LogosInstitucionales />)
     const subtitulos = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(subtitulos).toEqual(NIVELES_INSTITUCIONALES.map((nivel) => nivel.titulo))
@@ -35,17 +35,9 @@ describe('LogosInstitucionales', () => {
 
   it('cada institución con logo sale con su texto alternativo (versión clara y oscura)', () => {
     render(<LogosInstitucionales />)
-    for (const institucion of INSTITUCIONES.filter((otra) => otra.nivel !== 'operaciones')) {
+    for (const institucion of INSTITUCIONES) {
       expect(screen.getAllByAltText(institucion.nombre)).toHaveLength(2)
     }
-  })
-
-  it('«Operaciones»: tarjeta de texto con «Provisional», sin imagen ni enlace', () => {
-    render(<LogosInstitucionales />)
-    const region = screen.getByRole('region', { name: 'Operaciones' })
-    expect(region.querySelector('img')).toBeNull()
-    expect(within(region).queryByRole('link')).toBeNull()
-    expect(within(region).getByText(TEXTOS_COLABORADORES.provisional)).toBeInTheDocument()
   })
 
   it('los datos pueden venir por props: un nivel sin instituciones no sale y una sin logo es tarjeta de texto', () => {
@@ -56,9 +48,8 @@ describe('LogosInstitucionales', () => {
     ])
     const nivelB = screen.getByRole('region', { name: 'Nivel B' })
     expect(within(nivelB).getByText('Sin logo')).toBeInTheDocument()
-    expect(within(nivelB).getByText(TEXTOS_COLABORADORES.provisional)).toBeInTheDocument()
-    const nivelA = screen.getByRole('region', { name: 'Nivel A' })
-    expect(within(nivelA).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
+    expect(nivelB.querySelector('img')).toBeNull()
+    expect(within(nivelB).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
   })
 
   it('un logo con enlace abre en pestaña nueva con noopener', () => {

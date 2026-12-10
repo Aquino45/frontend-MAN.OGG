@@ -76,14 +76,13 @@ describe('VistaColaboradores: estructura', () => {
 })
 
 describe('VistaColaboradores: colaboradores institucionales', () => {
-  it('con los datos reales, los 5 niveles salen en su orden con su subtítulo y sin marca de nivel', () => {
+  it('con los datos reales, los 4 niveles salen en su orden con su subtítulo y sin marca de nivel', () => {
     render(<VistaColaboradores />)
     const regiones = NIVELES_INSTITUCIONALES.map((nivel) =>
       screen.getByRole('region', { name: nivel.titulo }),
     )
     expect(regiones.map((region) => region.querySelector('h3')?.textContent)).toEqual([
       'Universidad',
-      'Operaciones',
       'Sostenibilidad',
       'Facultad',
       'Escuela',
@@ -95,21 +94,19 @@ describe('VistaColaboradores: colaboradores institucionales', () => {
     expect(screen.queryByText(/los niveles son provisionales/i)).toBeNull()
   })
 
-  it('solo «Operaciones» lleva la marca «Provisional», como tarjeta de texto sin logo', () => {
+  it('no hay «Operaciones» ni ninguna marca «Provisional» entre los colaboradores institucionales', () => {
     render(<VistaColaboradores />)
     const institucional = screen
       .getByRole('heading', { level: 2, name: TEXTOS_COLABORADORES.institucionales })
       .closest('.colaboradores__seccion') as HTMLElement
-    expect(within(institucional).getAllByText(TEXTOS_COLABORADORES.provisional)).toHaveLength(1)
-    const operaciones = screen.getByRole('region', { name: 'Operaciones' })
-    expect(within(operaciones).getByText(TEXTOS_COLABORADORES.provisional)).toBeInTheDocument()
-    expect(operaciones.querySelector('img')).toBeNull()
-    expect(within(operaciones).getAllByRole('listitem')[0]).toHaveTextContent(/^Operaciones/)
+    expect(institucional).not.toHaveTextContent(/operaciones/i)
+    expect(within(institucional).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
+    expect(within(institucional).getAllByRole('heading', { level: 3 })).toHaveLength(4)
   })
 
   it('cada logo de los datos aparece con su texto alternativo (las dos versiones, claro y oscuro)', () => {
     render(<VistaColaboradores />)
-    for (const institucion of INSTITUCIONES.filter((otra) => otra.nivel !== 'operaciones')) {
+    for (const institucion of INSTITUCIONES) {
       expect(screen.getAllByAltText(institucion.nombre)).toHaveLength(2)
     }
     expect(screen.getAllByAltText('Ingeniería Ambiental UPeU').length).toBeGreaterThan(0)

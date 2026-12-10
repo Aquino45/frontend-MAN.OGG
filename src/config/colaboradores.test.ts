@@ -15,18 +15,18 @@ describe('datos de los colaboradores', () => {
     expect(new Set(nombres).size).toBe(nombres.length)
   })
 
-  it('el orden de los niveles es el definitivo, de mayor a menor jerarquía, y ya no es provisional', () => {
+  it('son 4 niveles, de mayor a menor jerarquía: Universidad, Sostenibilidad, Facultad y Escuela', () => {
     expect(NIVELES_INSTITUCIONALES.map((nivel) => [nivel.id, nivel.titulo])).toEqual([
       ['universidad', 'Universidad'],
-      ['operaciones', 'Operaciones'],
       ['sostenibilidad', 'Sostenibilidad'],
       ['facultad', 'Facultad'],
       ['escuela', 'Escuela'],
     ])
+    expect(NIVELES_INSTITUCIONALES).toHaveLength(4)
     for (const nivel of NIVELES_INSTITUCIONALES) expect(nivel.provisional).toBe(false)
   })
 
-  it('cada nivel tiene su institución: UPeU, Operaciones, Sostenibilidad, Facultad y Escuela', () => {
+  it('cada nivel tiene su institución: UPeU, Sostenibilidad, Facultad y Escuela', () => {
     expect(
       NIVELES_INSTITUCIONALES.map((nivel) =>
         INSTITUCIONES.filter((institucion) => institucion.nivel === nivel.id).map(
@@ -35,20 +35,15 @@ describe('datos de los colaboradores', () => {
       ),
     ).toEqual([
       ['UPeU Universidad Peruana Unión'],
-      ['Operaciones'],
       ['UPeU Sostenibilidad Ambiental'],
       ['UPeU Facultad de Ingeniería y Arquitectura'],
       ['Ingeniería Ambiental UPeU'],
     ])
   })
 
-  it('«Operaciones» no tiene logo todavía: es provisional y no inventa archivos; las demás no lo son', () => {
-    const operaciones = INSTITUCIONES.find((institucion) => institucion.nivel === 'operaciones')
-    expect(operaciones?.provisional).toBe(true)
-    expect(operaciones?.enlace).toBeNull()
-    for (const institucion of INSTITUCIONES.filter((otra) => otra !== operaciones)) {
-      expect(institucion.provisional ?? false).toBe(false)
-    }
+  it('«Operaciones» ya no está: ni nivel ni institución, y las instituciones no llevan campo `provisional`', () => {
+    expect(JSON.stringify(NIVELES_INSTITUCIONALES)).not.toMatch(/operaciones/i)
+    expect(JSON.stringify(INSTITUCIONES)).not.toMatch(/operaciones|provisional/i)
   })
 
   it('por ahora los logos no llevan enlace; si lo tienen, es http(s)', () => {

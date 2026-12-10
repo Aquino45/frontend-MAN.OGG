@@ -24,22 +24,21 @@ describe('FranjaColaboradores', () => {
     ).toBeInTheDocument()
   })
 
-  it('muestra los 5 niveles con sus subtítulos, en el orden de los datos (el mismo componente)', () => {
+  it('muestra los 4 niveles con sus subtítulos, en el orden de los datos (el mismo componente)', () => {
     ver()
     const subtitulos = within(franja())
       .getAllByRole('heading', { level: 3 })
       .map((h) => h.textContent)
     expect(subtitulos).toEqual(NIVELES_INSTITUCIONALES.map((nivel) => nivel.titulo))
-    for (const institucion of INSTITUCIONES.filter((otra) => otra.nivel !== 'operaciones')) {
+    for (const institucion of INSTITUCIONES) {
       expect(within(franja()).getAllByAltText(institucion.nombre)).toHaveLength(2)
     }
   })
 
-  it('«Operaciones» sigue siendo tarjeta de texto «Provisional», sin inventar logo', () => {
+  it('no hay «Operaciones» ni marcas «Provisional» en la franja', () => {
     ver()
-    const operaciones = within(franja()).getByRole('region', { name: 'Operaciones' })
-    expect(operaciones.querySelector('img')).toBeNull()
-    expect(within(operaciones).getByText(TEXTOS_COLABORADORES.provisional)).toBeInTheDocument()
+    expect(franja()).not.toHaveTextContent(/operaciones/i)
+    expect(within(franja()).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
   })
 
   it('el enlace «Ver todos los colaboradores» lleva a /colaboradores', () => {
