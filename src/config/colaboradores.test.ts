@@ -15,9 +15,40 @@ describe('datos de los colaboradores', () => {
     expect(new Set(nombres).size).toBe(nombres.length)
   })
 
-  it('los niveles siguen provisionales hasta que se confirme el orden', () => {
-    expect(NIVELES_INSTITUCIONALES.length).toBeGreaterThan(0)
-    for (const nivel of NIVELES_INSTITUCIONALES) expect(nivel.provisional).toBe(true)
+  it('el orden de los niveles es el definitivo, de mayor a menor jerarquía, y ya no es provisional', () => {
+    expect(NIVELES_INSTITUCIONALES.map((nivel) => [nivel.id, nivel.titulo])).toEqual([
+      ['universidad', 'Universidad'],
+      ['operaciones', 'Operaciones'],
+      ['sostenibilidad', 'Sostenibilidad'],
+      ['facultad', 'Facultad'],
+      ['escuela', 'Escuela'],
+    ])
+    for (const nivel of NIVELES_INSTITUCIONALES) expect(nivel.provisional).toBe(false)
+  })
+
+  it('cada nivel tiene su institución: UPeU, Operaciones, Sostenibilidad, Facultad y Escuela', () => {
+    expect(
+      NIVELES_INSTITUCIONALES.map((nivel) =>
+        INSTITUCIONES.filter((institucion) => institucion.nivel === nivel.id).map(
+          (institucion) => institucion.nombre,
+        ),
+      ),
+    ).toEqual([
+      ['UPeU Universidad Peruana Unión'],
+      ['Operaciones'],
+      ['UPeU Sostenibilidad Ambiental'],
+      ['UPeU Facultad de Ingeniería y Arquitectura'],
+      ['Ingeniería Ambiental UPeU'],
+    ])
+  })
+
+  it('«Operaciones» no tiene logo todavía: es provisional y no inventa archivos; las demás no lo son', () => {
+    const operaciones = INSTITUCIONES.find((institucion) => institucion.nivel === 'operaciones')
+    expect(operaciones?.provisional).toBe(true)
+    expect(operaciones?.enlace).toBeNull()
+    for (const institucion of INSTITUCIONES.filter((otra) => otra !== operaciones)) {
+      expect(institucion.provisional ?? false).toBe(false)
+    }
   })
 
   it('por ahora los logos no llevan enlace; si lo tienen, es http(s)', () => {
@@ -56,5 +87,11 @@ describe('datos de los colaboradores', () => {
       'Hecho por alumnos de la promoción 2026 de Ingeniería Ambiental',
     )
     expect(TEXTOS_COLABORADORES.nombrePorDefinir).toBe('Nombre por definir')
+  })
+
+  it('la franja de Inicio tiene su título breve y su enlace a la página', () => {
+    expect(TEXTOS_COLABORADORES.tituloFranja).toBe('Con el respaldo de')
+    expect(TEXTOS_COLABORADORES.verTodos).toBe('Ver todos los colaboradores')
+    expect('notaNiveles' in TEXTOS_COLABORADORES).toBe(false)
   })
 })

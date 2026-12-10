@@ -14,6 +14,7 @@ import {
   PARAMETROS_URL,
   REGION_INTERFAZ,
   RUTAS,
+  TEXTOS_COLABORADORES,
   TEXTOS_ESTADOS,
   TEXTOS_INICIO,
 } from '@/config/constantes'
@@ -274,5 +275,38 @@ describe('VistaInicio', () => {
     await within(regionCifras()).findByRole('list')
     expect(obtenerArbolesFalso.mock.calls.length).toBeGreaterThan(llamadasAntes)
     expect(obtenerSectoresFalso).toHaveBeenCalledTimes(1)
+  })
+
+  describe('franja de colaboradores', () => {
+    it('es lo último de Inicio, después de las especies principales por zona', async () => {
+      pedirTodoConMocks()
+      const { container } = verInicio()
+      await screen.findByRole('region', { name: TEXTOS_COLABORADORES.tituloFranja })
+      const franja = screen.getByRole('region', { name: TEXTOS_COLABORADORES.tituloFranja })
+      expect(container.querySelector('.inicio')?.lastElementChild).toBe(franja)
+      expect(
+        Boolean(
+          regionEspecies().compareDocumentPosition(franja) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+      ).toBe(true)
+    })
+
+    it('sale aunque la API falle: no depende de ella', async () => {
+      obtenerSectoresFalso.mockRejectedValue(new ErrorApi('/sectores', 503))
+      verInicio()
+      expect(
+        await screen.findByRole('region', { name: TEXTOS_COLABORADORES.tituloFranja }),
+      ).toBeInTheDocument()
+    })
+
+    it('lleva un enlace a /colaboradores y no trae el equipo', async () => {
+      pedirTodoConMocks()
+      verInicio()
+      const franja = await screen.findByRole('region', { name: TEXTOS_COLABORADORES.tituloFranja })
+      expect(
+        within(franja).getByRole('link', { name: TEXTOS_COLABORADORES.verTodos }),
+      ).toHaveAttribute('href', RUTAS.colaboradores)
+      expect(franja).not.toHaveTextContent(TEXTOS_COLABORADORES.pie)
+    })
   })
 })
