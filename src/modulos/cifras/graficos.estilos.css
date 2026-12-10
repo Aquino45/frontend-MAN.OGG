@@ -1,66 +1,13 @@
 /* Gráficos del tablero de Cifras (SVG y barras). Solo `opacity`, `transform` y `clip-path` se
    animan. Vectoriales: nada pixelado. El color sale de tokens y nunca va solo (hay leyenda). */
 
-/* ---------- Mini gráficos del resumen ---------- */
-.mini-grafico {
-  display: block;
-  inline-size: 100%;
-  block-size: 2rem;
-}
-
-.mini-campo,
-.mini-punto {
-  fill: var(--color-realce);
-}
-
-.mini-ejemplo,
-.mini-punto-ejemplo {
-  fill: color-mix(in srgb, var(--color-realce) 18%, transparent);
-  stroke: var(--color-realce);
-  stroke-width: 1;
-  stroke-dasharray: 2 2;
-}
-
-.mini-punto {
-  fill: var(--color-texto);
-}
-
-.mini-punto-ejemplo {
-  fill: none;
-  stroke: var(--color-texto);
-  stroke-dasharray: 1.5 1.5;
-}
-
-.mini-resalte {
-  fill: var(--punto-destacado);
-  stroke: var(--upeu-azul);
-}
-
-.mini-eje {
-  stroke: var(--color-texto-tenue);
-}
-
-.mini-serie {
-  fill: var(--serie);
-}
-
-.mini-nativa {
-  fill: var(--color-realce);
-}
-
-.mini-exotica {
-  fill: var(--color-pista);
-}
-
-.mini-sin-dato {
-  fill: none;
-  stroke: var(--color-texto-tenue);
-  stroke-dasharray: 2 2;
-}
-
 /* ---------- Mapa de calor ---------- */
+/* No pasa del ancho al que llega el dibujo (su alto máximo): los nombres de los sectores se miden
+   contra este ancho, y en una tarjeta ancha quedaban diminutos */
 .tablero-mapa {
   min-inline-size: 0;
+  max-inline-size: 28rem;
+  margin-inline: auto;
 }
 
 .tablero-mapa__svg {
