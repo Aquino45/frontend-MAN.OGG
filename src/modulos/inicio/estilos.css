@@ -5,6 +5,7 @@
 @import './cifras.estilos.css';
 @import './especies.estilos.css';
 @import './arbol.estilos.css';
+@import './colaboradores.estilos.css';
 @import './portada.estilos.css';
 .inicio {
   min-inline-size: 0;

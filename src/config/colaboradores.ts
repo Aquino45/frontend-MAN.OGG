@@ -8,7 +8,7 @@
 export interface NivelInstitucional {
   id: string
   titulo: string
-  // true mientras el orden y los niveles no estén confirmados: la página lo marca como provisional
+  // true si el nivel aún no está confirmado: se marca como provisional
   provisional: boolean
 }
 
@@ -23,6 +23,8 @@ export interface Institucion {
   nivel: string
   // true si el logo necesita un halo claro en el tema oscuro (su borde se pierde sobre el fondo)
   contornoEnOscuro?: boolean
+  // true si el dato aún no es definitivo (p. ej. falta su logo): se marca «Provisional»
+  provisional?: boolean
 }
 
 export interface Persona {
@@ -40,11 +42,13 @@ export interface GrupoDelEquipo {
   personas: Persona[]
 }
 
-// NIVELES (de arriba hacia abajo). PROVISIONALES hasta que se confirme el orden.
+// NIVELES (de arriba hacia abajo, de mayor a menor jerarquía): el orden es definitivo.
 export const NIVELES_INSTITUCIONALES: NivelInstitucional[] = [
-  { id: 'universidad', titulo: 'Universidad', provisional: true },
-  { id: 'facultad', titulo: 'Facultad', provisional: true },
-  { id: 'programas', titulo: 'Programas y áreas', provisional: true },
+  { id: 'universidad', titulo: 'Universidad', provisional: false },
+  { id: 'operaciones', titulo: 'Operaciones', provisional: false },
+  { id: 'sostenibilidad', titulo: 'Sostenibilidad', provisional: false },
+  { id: 'facultad', titulo: 'Facultad', provisional: false },
+  { id: 'escuela', titulo: 'Escuela', provisional: false },
 ]
 
 export const INSTITUCIONES: Institucion[] = [
@@ -53,6 +57,22 @@ export const INSTITUCIONES: Institucion[] = [
     logo: 'upeu',
     enlace: null,
     nivel: 'universidad',
+  },
+  // Todavía no hay logo de Operaciones: sale como tarjeta de texto marcada «Provisional». Al llegar el logo,
+  // se sueltan `operaciones-claro.webp` y `operaciones-oscuro.webp` en `src/assets/colaboradores/` y se quita
+  // `provisional`.
+  {
+    nombre: 'Operaciones',
+    logo: 'operaciones',
+    enlace: null,
+    nivel: 'operaciones',
+    provisional: true,
+  },
+  {
+    nombre: 'UPeU Sostenibilidad Ambiental',
+    logo: 'sostenibilidad-ambiental',
+    enlace: null,
+    nivel: 'sostenibilidad',
   },
   {
     nombre: 'UPeU Facultad de Ingeniería y Arquitectura',
@@ -64,14 +84,8 @@ export const INSTITUCIONES: Institucion[] = [
     nombre: 'Ingeniería Ambiental UPeU',
     logo: 'ingenieria-ambiental',
     enlace: null,
-    nivel: 'programas',
+    nivel: 'escuela',
     contornoEnOscuro: true,
-  },
-  {
-    nombre: 'UPeU Sostenibilidad Ambiental',
-    logo: 'sostenibilidad-ambiental',
-    enlace: null,
-    nivel: 'programas',
   },
 ]
 

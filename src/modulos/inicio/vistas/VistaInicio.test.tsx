@@ -161,6 +161,7 @@ describe('VistaInicio', () => {
       TEXTOS_INICIO.tituloCifras,
       TEXTOS_INICIO.tituloFranja,
       TEXTOS_INICIO.tituloEspecies,
+      TEXTOS_COLABORADORES.tituloFranja,
     ])
   })
 

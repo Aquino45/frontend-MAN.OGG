@@ -6,6 +6,7 @@ import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { ESPECIES_PRINCIPALES_POR_ZONA } from '@/config/constantes'
 import { BloqueEspeciesPorZona } from '../componentes/BloqueEspeciesPorZona'
 import { CifrasCenso } from '../componentes/CifrasCenso'
+import { FranjaColaboradores } from '../componentes/FranjaColaboradores'
 import { FranjaSectores } from '../componentes/FranjaSectores'
 import { Portada } from '../componentes/Portada'
 import { calcularCifras } from '../lib/cifras'
@@ -65,6 +66,7 @@ export function VistaInicio() {
         zonas={zonas ?? []}
         onReintentar={reintentarCampus}
       />
+      <FranjaColaboradores />
     </div>
   )
 }

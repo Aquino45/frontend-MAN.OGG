@@ -1,4 +1,4 @@
-// Página «Colaboradores»: introducción, colaboradores institucionales por niveles, equipo y pie. Todo sale
+// Página «Colaboradores»: introducción, colaboradores institucionales por niveles (`LogosInstitucionales`), equipo y pie. Todo sale
 // de `config/colaboradores.ts`; los datos pueden pasarse por props (para probar otro orden o más gente).
 import '../estilos.css'
 import {
@@ -11,7 +11,7 @@ import {
 } from '@/config/colaboradores'
 import { TEXTOS_COLABORADORES } from '@/config/constantes'
 import { GrupoDelEquipo } from '../componentes/GrupoDelEquipo'
-import { NivelInstitucional } from '../componentes/NivelInstitucional'
+import { LogosInstitucionales } from '../componentes/LogosInstitucionales'
 
 interface PropsVistaColaboradores {
   niveles?: readonly Nivel[]
@@ -24,10 +24,6 @@ export function VistaColaboradores({
   instituciones = INSTITUCIONES,
   grupos = GRUPOS_DEL_EQUIPO,
 }: PropsVistaColaboradores) {
-  const hayNivelProvisional = niveles.some(
-    (nivel) =>
-      nivel.provisional && instituciones.some((institucion) => institucion.nivel === nivel.id),
-  )
   return (
     <section className="colaboradores">
       <h1 className="colaboradores__titulo">{TEXTOS_COLABORADORES.titulo}</h1>
@@ -35,15 +31,7 @@ export function VistaColaboradores({
 
       <div className="colaboradores__seccion">
         <h2 className="colaboradores__encabezado">{TEXTOS_COLABORADORES.institucionales}</h2>
-        {hayNivelProvisional && (
-          <p className="colaboradores__nota">{TEXTOS_COLABORADORES.notaNiveles}</p>
-        )}
-        {niveles.map((nivel) => {
-          const delNivel = instituciones.filter((institucion) => institucion.nivel === nivel.id)
-          return delNivel.length === 0 ? null : (
-            <NivelInstitucional key={nivel.id} nivel={nivel} instituciones={delNivel} />
-          )
-        })}
+        <LogosInstitucionales niveles={niveles} instituciones={instituciones} />
       </div>
 
       <div className="colaboradores__seccion">

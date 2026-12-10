@@ -541,9 +541,11 @@ export const TEXTOS_COLABORADORES = {
   introduccion:
     'MAN.OGG existe gracias a las instituciones que respaldan el proyecto y a las personas que lo hicieron posible: quienes lo asesoran, quienes desarrollan esta página y quienes recorrieron el campus para registrar y medir cada árbol.',
   institucionales: 'Colaboradores institucionales',
-  notaNiveles: 'Los niveles son provisionales: el orden definitivo está por confirmar.',
   equipo: 'Equipo',
   provisional: 'Provisional',
+  // Franja de logos al final de Inicio
+  tituloFranja: 'Con el respaldo de',
+  verTodos: 'Ver todos los colaboradores',
   nombrePorDefinir: 'Nombre por definir',
   nuevaPestana: '(se abre en una pestaña nueva)',
   pie: 'Hecho por alumnos de la promoción 2026 de Ingeniería Ambiental',
