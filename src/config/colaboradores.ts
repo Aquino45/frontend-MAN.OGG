@@ -23,8 +23,6 @@ export interface Institucion {
   nivel: string
   // true si el logo necesita un halo claro en el tema oscuro (su borde se pierde sobre el fondo)
   contornoEnOscuro?: boolean
-  // true si el dato aún no es definitivo (p. ej. falta su logo): se marca «Provisional»
-  provisional?: boolean
 }
 
 export interface Persona {
@@ -45,7 +43,6 @@ export interface GrupoDelEquipo {
 // NIVELES (de arriba hacia abajo, de mayor a menor jerarquía): el orden es definitivo.
 export const NIVELES_INSTITUCIONALES: NivelInstitucional[] = [
   { id: 'universidad', titulo: 'Universidad', provisional: false },
-  { id: 'operaciones', titulo: 'Operaciones', provisional: false },
   { id: 'sostenibilidad', titulo: 'Sostenibilidad', provisional: false },
   { id: 'facultad', titulo: 'Facultad', provisional: false },
   { id: 'escuela', titulo: 'Escuela', provisional: false },
@@ -57,16 +54,6 @@ export const INSTITUCIONES: Institucion[] = [
     logo: 'upeu',
     enlace: null,
     nivel: 'universidad',
-  },
-  // Todavía no hay logo de Operaciones: sale como tarjeta de texto marcada «Provisional». Al llegar el logo,
-  // se sueltan `operaciones-claro.webp` y `operaciones-oscuro.webp` en `src/assets/colaboradores/` y se quita
-  // `provisional`.
-  {
-    nombre: 'Operaciones',
-    logo: 'operaciones',
-    enlace: null,
-    nivel: 'operaciones',
-    provisional: true,
   },
   {
     nombre: 'UPeU Sostenibilidad Ambiental',

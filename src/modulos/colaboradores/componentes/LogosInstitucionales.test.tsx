@@ -24,13 +24,7 @@ describe('LogosInstitucionales', () => {
     render(<LogosInstitucionales />)
     const subtitulos = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(subtitulos).toEqual(NIVELES_INSTITUCIONALES.map((nivel) => nivel.titulo))
-    expect(subtitulos).toEqual([
-      'Universidad',
-      'Operaciones',
-      'Sostenibilidad',
-      'Facultad',
-      'Escuela',
-    ])
+    expect(subtitulos).toEqual(['Universidad', 'Sostenibilidad', 'Facultad', 'Escuela'])
   })
 
   it('cada institución con logo sale con su texto alternativo (versión clara y oscura)', () => {

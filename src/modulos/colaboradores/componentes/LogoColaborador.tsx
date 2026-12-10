@@ -1,6 +1,5 @@
 // Un logo institucional: la versión que toca según el tema (el CSS esconde la otra), con su texto
-// alternativo y, si hay enlace, abierto en pestaña nueva. Sin logo es una tarjeta de texto y, si el dato es
-// provisional, lleva la marca «Provisional».
+// alternativo y, si hay enlace, abierto en pestaña nueva. Sin logo es una tarjeta de texto.
 import { TEXTOS_COLABORADORES } from '@/config/constantes'
 import type { Institucion } from '@/config/colaboradores'
 import { logosDe } from '../lib/logosDeColaboradores'
@@ -28,15 +27,9 @@ export function LogoColaborador({ institucion }: { institucion: Institucion }) {
         />
       </>
     )
-  const marca = institucion.provisional && (
-    <span className="colaboradores__marca">{TEXTOS_COLABORADORES.provisional}</span>
-  )
   const clases = `logo-colaborador${institucion.contornoEnOscuro ? ' logo-colaborador--contorno' : ''}`
   return institucion.enlace === null ? (
-    <span className={clases}>
-      {imagenes}
-      {marca}
-    </span>
+    <span className={clases}>{imagenes}</span>
   ) : (
     <a
       className={clases}
@@ -46,7 +39,6 @@ export function LogoColaborador({ institucion }: { institucion: Institucion }) {
       aria-label={`${institucion.nombre} ${TEXTOS_COLABORADORES.nuevaPestana}`}
     >
       {imagenes}
-      {marca}
     </a>
   )
 }
