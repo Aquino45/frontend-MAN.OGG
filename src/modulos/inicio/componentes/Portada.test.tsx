@@ -51,7 +51,7 @@ describe('Portada', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Biblioteca de árboles')
     expect(container.querySelector('h1 .inicio-portada__acento')?.textContent).toBe('árboles')
     expect(container.querySelector('.inicio-portada__frase')?.textContent).toBe(
-      'Explora la biblioteca viva de los árboles del campus: cada uno con su especie, altura, diámetro, estado y foto.',
+      'Explora el campus de la UPeU árbol por árbol: conoce sus especies, su historia y cuánto CO₂ almacenan.',
     )
   })
 
