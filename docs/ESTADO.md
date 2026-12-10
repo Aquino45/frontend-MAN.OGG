@@ -23,8 +23,11 @@ Actualizado: 09/12/2026 (ticket FE-042, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 Actualizado: 10/12/2026 (ticket FE-058, en revisión, solo local).
+Actualizado: 10/12/2026 (tickets FE-059 y FE-060, en revisión, solo local).
 
 ## Dónde estamos
+- FE-059 — los gráficos por especie de Cifras muestran 10 filas con botón «Ver las N especies»; las tablas siguen completas. Resumen en `docs/tickets/FE-059.md`.
+- FE-060 — los tests del mapa ya no dependen de un `.env` local: `npm test` pasa como en el CI. Resumen en `docs/tickets/FE-060.md`.
 - FE-058 — rediseño de Cifras (rama `ticket/FE-041-conteos-una-linea`, solo local): tarjetas con conteo de 800 ms, dona de vivos y muertos, barras apiladas por sector, barras y alturas por especie, «CO₂ almacenado (total)», tabla desplegable en cada gráfico y esqueleto. Mismas fuentes y cálculos. Resumen en `docs/tickets/FE-058.md`.
 - **Sin páginas en blanco (FE-057):** el cliente rechaza un 200 con formato fuera de contrato (las vistas muestran su error), hay un límite de error por ruta y el vigilante de Vite espera a que termine la escritura (`awaitWriteFinish`), que era la causa de las páginas en blanco en desarrollo.
 - **Salida del easter egg (FE-053, FE-056):** al terminar (10 s o Escape) la capa entera se funde en 700 ms (200 ms con «reducir movimiento») y la música baja su volumen. El vidrio roto de FE-053 se quitó en FE-056.
@@ -101,6 +104,7 @@ Actualizado: 10/12/2026 (ticket FE-058, en revisión, solo local).
 | `compartido/cortinaHojas/` (cortina de hojas pixel reutilizable) y la secuencia de la variante alterna de la entrada | existen |
 
 ## Pendiente fuera de este repo
+- Back (datos): «Molle (Schinus molle)», 322 árboles, y «Molle (Schinus molle L)», 320, parecen la misma especie con dos nombres científicos (back local, 10/12/2026). Hay que revisarlo allí; el front no los unifica.
 - Protección de `main` (PR obligatorio con aprobación de Code Owner, solo squash) y agregar `lint`, `tests` y `build` como checks obligatorios.
 - Aprobar en el PR de FE-002 el color nuevo `--superficie-clara` del tema claro.
 
