@@ -21,7 +21,7 @@ export function EasterEgg({
 }: PropsEasterEgg) {
   const { salio, cerrar } = useSorteoAlCambiarDePagina(aleatorio, probabilidad)
   // A los 10 s o con Escape no se cierra en seco: empieza la salida y, al terminarla, se cierra
-  const { salida, iniciar } = useSalidaEasterEgg(salio, cerrar)
+  const { salidaMs, iniciar } = useSalidaEasterEgg(salio, cerrar)
   useCierreEasterEgg(salio, EASTER_EGG_DURACION_MS, iniciar)
-  return salio ? <PantallaArbolPixelado salida={salida} aleatorio={aleatorio} /> : null
+  return salio ? <PantallaArbolPixelado salidaMs={salidaMs} /> : null
 }

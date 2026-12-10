@@ -7,11 +7,9 @@ import arbolPixelado from '@/assets/arbol-pixelado.gif'
 // La fuente del versículo, solo los 2 pesos que se usan; la descarga el navegador cuando el easter egg la usa
 import '@fontsource/cormorant-garamond/latin-500-italic.css'
 import '@fontsource/cormorant-garamond/latin-600.css'
-import { FUNDIDO_REDUCIDO_MS, MUSICA_FADE_MS } from '@/config/transicionEasterEgg'
-import type { SalidaEasterEgg } from '../hooks/useSalidaEasterEgg'
+import { MUSICA_FADE_MS } from '@/config/transicionEasterEgg'
 import { HojasCayendo } from './HojasCayendo'
 import { MusicaYoutube } from './MusicaYoutube'
-import { RoturaCristal } from './RoturaCristal'
 
 // Dibuja el primer cuadro del GIF en un lienzo; si no se puede, se usa la imagen tal cual
 function useCuadroQuieto(activo: boolean) {
@@ -41,25 +39,12 @@ const MEDIDAS = {
 } as CSSProperties
 
 interface PropsPantallaArbolPixelado {
-  // Si ya empezó la salida (ventana que se rompe o fundido); null mientras se muestra
-  salida: SalidaEasterEgg | null
-  aleatorio: () => number
+  // Si ya empezó la salida, cuánto dura el crossfade; null mientras se muestra
+  salidaMs: number | null
 }
 
-const clasesDeLaCapa = (salida: SalidaEasterEgg | null) =>
-  [
-    'easteregg',
-    salida?.tipo === 'rotura' && 'easteregg--saliendo',
-    salida?.tipo === 'fundido' && 'easteregg--fundido',
-  ]
-    .filter(Boolean)
-    .join(' ')
-
-// El fade de la música nunca dura más que la transición
-const duracionDeLaSalida = (salida: SalidaEasterEgg) =>
-  salida.tipo === 'fundido' ? FUNDIDO_REDUCIDO_MS : MUSICA_FADE_MS
-
-export function PantallaArbolPixelado({ salida, aleatorio }: PropsPantallaArbolPixelado) {
+export function PantallaArbolPixelado({ salidaMs }: PropsPantallaArbolPixelado) {
+  const saliendo = salidaMs !== null
   const quieto = usePideMenosMovimiento()
   const { refLienzo, dibujado } = useCuadroQuieto(quieto)
   const refCapa = useRef<HTMLDivElement>(null)
@@ -69,14 +54,14 @@ export function PantallaArbolPixelado({ salida, aleatorio }: PropsPantallaArbolP
 
   const medidas = {
     ...MEDIDAS,
-    '--fundido-duracion': `${FUNDIDO_REDUCIDO_MS}ms`,
+    '--salida-duracion': `${salidaMs ?? 0}ms`,
   } as CSSProperties
   return (
     <div
       ref={refCapa}
-      className={clasesDeLaCapa(salida)}
+      className={saliendo ? 'easteregg easteregg--saliendo' : 'easteregg'}
       // Al salir ya no es un diálogo: es decoración que no bloquea nada
-      {...(salida
+      {...(saliendo
         ? { 'aria-hidden': true }
         : { role: 'dialog', 'aria-modal': true, 'aria-label': EASTER_EGG.descripcion })}
       data-movimiento={quieto ? 'reducido' : 'normal'}
@@ -99,11 +84,9 @@ export function PantallaArbolPixelado({ salida, aleatorio }: PropsPantallaArbolP
       </div>
       <MusicaYoutube
         manual={quieto}
-        fadeMs={salida ? Math.min(MUSICA_FADE_MS, duracionDeLaSalida(salida)) : null}
+        // El fade de la música nunca dura más que el crossfade
+        fadeMs={saliendo ? Math.min(MUSICA_FADE_MS, salidaMs) : null}
       />
-      {salida?.tipo === 'rotura' && (
-        <RoturaCristal impacto={salida.impacto} aleatorio={aleatorio} />
-      )}
     </div>
   )
 }
