@@ -33,4 +33,14 @@ describe('estilos de Cifras', () => {
   it('abrir una tabla no estira a la tarjeta de al lado', () => {
     expect(css).toMatch(/\.cifras__bloques\s*\{[^}]*align-items:\s*start/)
   })
+
+  it('la fila fuera del ranking va separada y atenuada, sin atenuar el texto bajo AA', () => {
+    expect(css).toMatch(/\.cifras-grafico__fila--aparte\s*\{[^}]*border-block-start:[^;]*dashed/)
+    expect(css).toMatch(
+      /\.cifras-grafico__fila--aparte\s*\{[^}]*color:\s*var\(--color-texto-tenue\)/,
+    )
+    expect(css).toMatch(
+      /\.cifras-grafico__fila--aparte[^{]*\.cifras-grafico__barra[^{]*\{[^}]*opacity/,
+    )
+  })
 })

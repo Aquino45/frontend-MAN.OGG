@@ -19,18 +19,28 @@ describe('topPorValor', () => {
     expect(nombres([especie('Palma', 2), especie('Molle', 5)])).toEqual(['Molle', 'Palma'])
   })
 
-  it('en un empate ordena por nombre y deja «No identificado» al final', () => {
-    const filas = [especie('Palma', 3), especie('No identificado', 3), especie('Molle', 3)]
-    expect(nombres(filas)).toEqual(['Molle', 'Palma', 'No identificado'])
-    // Si el empate está en el borde, es «No identificado» el que se queda fuera
-    expect(nombres(filas, 2)).toEqual(['Molle', 'Palma'])
+  it('en un empate ordena por nombre', () => {
+    expect(nombres([especie('Palma', 3), especie('Molle', 3)])).toEqual(['Molle', 'Palma'])
   })
 
-  it('«No identificado» entra si le toca por valor', () => {
-    expect(nombres([especie('Molle', 3), especie('No identificado', 9)])).toEqual([
-      'No identificado',
-      'Molle',
-    ])
+  it('«No identificado» no entra aunque tenga el valor máximo, ni quita un cupo', () => {
+    const filas = [
+      especie('No identificado', 99),
+      ...Array.from({ length: 11 }, (_, i) => especie(`E${i + 1}`, i + 1)),
+    ]
+    const top = nombres(filas)
+    expect(top).toHaveLength(10)
+    expect(top).not.toContain('No identificado')
+    expect(top[0]).toBe('E11')
+  })
+
+  it('tampoco entra en un empate, aunque haya cupo de sobra', () => {
+    expect(nombres([especie('Molle', 3), especie('No identificado', 3)])).toEqual(['Molle'])
+  })
+
+  it('«Por verificar» como nombre científico tampoco entra', () => {
+    const porVerificar = { nombreComun: null, nombreCientifico: 'Por verificar', valor: 50 }
+    expect(topPorValor([porVerificar], (fila) => fila.valor, 10)).toEqual([])
   })
 
   it('quita las especies sin dato, pero el 0 es un dato', () => {

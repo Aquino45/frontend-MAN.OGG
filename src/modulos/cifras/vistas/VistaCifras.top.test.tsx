@@ -45,8 +45,13 @@ function conArboles(co2: Record<number, number>, conAltura = true) {
 }
 
 const { ejemplares, altura, co2 } = T.especie
+// Las etiquetas del ranking, sin la fila que va aparte
 const etiquetas = (titulo: string) =>
-  [...bloque(titulo).querySelectorAll('.cifras-grafico__etiqueta')].map((n) => n.textContent)
+  [
+    ...bloque(titulo).querySelectorAll(
+      '.cifras-grafico__fila:not(.cifras-grafico__fila--aparte) .cifras-grafico__etiqueta',
+    ),
+  ].map((n) => n.textContent)
 const filasDeTabla = (titulo: string) =>
   within(within(bloque(titulo)).getByRole('table'))
     .getAllByRole('row')
@@ -68,13 +73,55 @@ describe('VistaCifras: Top 10 por especie', () => {
     ])
   })
 
-  it('árboles: las 10 con más, de mayor a menor; «No identificado» entra porque le toca', async () => {
+  it('árboles: «No identificado» tiene el máximo y aun así no entra ni quita un cupo', async () => {
     ver()
     await esperarCifras()
-    expect(etiquetas(ejemplares.titulo)).toEqual([
-      'No identificado (Por verificar)',
-      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(nombre),
-    ])
+    expect(etiquetas(ejemplares.titulo)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(nombre))
+  })
+
+  it('va aparte y atenuado bajo el Top, y la escala lo incluye', async () => {
+    ver()
+    await esperarCifras()
+    const region = bloque(ejemplares.titulo)
+    const filas = region.querySelectorAll('.cifras-grafico__fila')
+    expect(filas).toHaveLength(11)
+    const aparte = filas[10]
+    expect(aparte).toHaveClass('cifras-grafico__fila--aparte')
+    expect(aparte).toHaveTextContent(T.especie.fueraDelRanking)
+    expect(aparte).toHaveTextContent('99 árboles')
+    const ancho = (fila: Element) =>
+      fila.querySelector<HTMLElement>('.cifras-grafico__relleno')?.style.inlineSize
+    expect(ancho(aparte)).toBe('100%')
+    expect(ancho(filas[0])).not.toBe('100%')
+    const alternativa = within(region).getByRole('img').getAttribute('aria-label')
+    expect(alternativa).toContain(T.especie.fueraDelRanking)
+    // El más alto del ranking es la especie 1, no el que va aparte
+    expect(alternativa).toContain(`${nombre(1)}:`)
+  })
+
+  it('sin dato en un gráfico, no hay fila aparte en ese gráfico', async () => {
+    ver()
+    await esperarCifras()
+    for (const titulo of [altura.titulo, co2.titulo]) {
+      expect(bloque(titulo).querySelector('.cifras-grafico__fila--aparte')).toBeNull()
+    }
+  })
+
+  it('en las tablas va siempre al final, aunque tenga el mayor valor', async () => {
+    ver()
+    await esperarCifras()
+    for (const titulo of [ejemplares.titulo, altura.titulo]) {
+      const filas = filasDeTabla(titulo)
+      expect(filas[filas.length - 1]).toHaveTextContent('No identificado')
+    }
+  })
+
+  it('si no existe, no hay fila aparte', async () => {
+    obtenerConteosFalso.mockResolvedValue({ filas: FILAS.slice(0, -1) })
+    ver()
+    await esperarCifras()
+    expect(document.querySelector('.cifras-grafico__fila--aparte')).toBeNull()
+    expect(etiquetas(ejemplares.titulo)).toHaveLength(10)
   })
 
   it('altura: las 10 más altas; sin medidas no entra', async () => {
@@ -131,12 +178,11 @@ describe('VistaCifras: Top 10 por especie', () => {
 describe('VistaCifras: con menos de 10 especies', () => {
   prepararApi()
 
-  it('se ven todas las que hay, ordenadas por su valor', async () => {
+  it('se ven todas las identificadas, ordenadas por su valor', async () => {
     ver()
     await esperarCifras()
-    // 6 «No identificado», 5 molles, 4 huarangos y 2 palmas
+    // 6 «No identificado» (fuera del ranking), 5 molles, 4 huarangos y 2 palmas
     expect(etiquetas(ejemplares.titulo).map((texto) => texto?.split(' (')[0])).toEqual([
-      'No identificado',
       'Molle',
       'Huarango',
       'Palma real',
