@@ -19,4 +19,15 @@ describe('estilos de la franja de colaboradores de Inicio', () => {
   it('no deja nada fijo que desborde a 360 px', () => {
     expect(estilosCss).not.toMatch(/(?:^|[^-])(?:min-)?width\s*:\s*\d{3,}px/)
   })
+
+  it('la franja usa la pirámide compacta: sus propios anchos de token y sin cuadrícula', () => {
+    for (let escalon = 1; escalon <= 4; escalon++) {
+      expect(estilosCss).toMatch(
+        new RegExp(
+          `\\.franja-colaboradores__niveles\\s+\\.colaboradores__nivel\\[data-escalon='${escalon}'\\]\\s*\\{[^}]*var\\(--piramide-compacta-ancho-${escalon}\\)`,
+        ),
+      )
+    }
+    expect(estilosCss).not.toMatch(/repeat\(auto-fit|grid-template/)
+  })
 })

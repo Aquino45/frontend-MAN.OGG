@@ -656,6 +656,9 @@ export const ID_TITULO_ESPECIES = 'especies'
 export const CANTIDAD_CIFRAS_INICIO = Object.keys(TEXTOS_INICIO.cifras).length
 
 // INTERLINEADO DE LOS TEXTOS DE CADA SECTOR EN EL MAPA DE INICIO, EN em
+// Niveles de la pirámide de logos con ancho propio (tokens `--piramide-ancho-1…N`); un nivel más repite el último
+export const PIRAMIDE_ESCALONES = 4
+
 export const MAPA_INICIO_INTERLINEA_EM = 1.25
 
 // CUÁNTO SUBE EL NOMBRE DEL SECTOR POR CADA LÍNEA DE CONTEO, EN em (así el bloque queda centrado)
