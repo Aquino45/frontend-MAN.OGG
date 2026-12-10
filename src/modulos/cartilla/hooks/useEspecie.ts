@@ -1,7 +1,7 @@
 // Pide lo que necesita la cartilla de una especie y expone su estado, con reintento: los conteos de /conteos (de donde
 // salen los ejemplares y las líneas de vivos y muertos), los árboles de todos los
 // sectores (con la caché del campus, de donde salen los números) y el detalle del árbol pedido (de donde salen la
-// ficha y la foto completa). Si el detalle falla o no existe, la cartilla se arma igual sin ficha ni foto grande.
+// ficha y la foto; si ese árbol no tiene, la grande se pide a otro de la especie). Si el detalle falla o no existe, la cartilla se arma igual sin ficha ni foto grande.
 import { useMemo } from 'react'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
 import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
@@ -9,6 +9,7 @@ import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { estadoConteosDeEspecie, type EstadoConteosDeEspecie } from '../lib/conteosDeEspecie'
 import { datosDeEspecie, type DatosEspecie } from '../lib/datosDeEspecie'
 import { useArbol } from './useArbol'
+import { useFotoCompleta } from './useFotoCompleta'
 
 export type EstadoEspecie =
   | { estado: 'cargando' }
@@ -35,6 +36,7 @@ export function useEspecie(codigo: string): EstadoEspecie & { reintentar: () => 
     () => (arbolesListos === null ? null : datosDeEspecie(arbolesListos, codigo, arbolDelDetalle)),
     [arbolesListos, codigo, arbolDelDetalle],
   )
+  const fotoPrestada = useFotoCompleta(especie?.codigoDeFoto ?? null)
 
   const reintentar = () => {
     sectores.reintentar()
@@ -50,7 +52,10 @@ export function useEspecie(codigo: string): EstadoEspecie & { reintentar: () => 
   if (especie === null) return { estado: 'noEncontrado', reintentar }
   return {
     estado: 'listo',
-    especie,
+    especie:
+      fotoPrestada === null || especie.foto === null
+        ? especie
+        : { ...especie, foto: { ...especie.foto, url: fotoPrestada } },
     conteos: estadoConteosDeEspecie(conteos, especie.clave),
     reintentarConteos: conteos.reintentar,
     reintentar,

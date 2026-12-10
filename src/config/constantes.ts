@@ -383,6 +383,7 @@ export const TEXTOS_CARTILLA = {
   noEncontrado: 'No encontramos el árbol',
   fichaDeEspecie: 'Ficha de especie',
   fotoPendiente: 'Foto pendiente',
+  creditoFoto: 'Foto: Equipo del censo',
   fotoDeEjemplar: 'Foto de un ejemplar de',
   altura: 'Altura',
   alturaPromedio: 'Promedio',

@@ -105,7 +105,7 @@
   /* Asa de la hoja del celular y cuánto se extiende bajo la pantalla (igual a HOJA_ARRASTRE.elasticoPx) */
   --hoja-asa-zona: 1.75rem;
   --hoja-extension: 24px;
-  --foto-proporcion: 11 / 5;
+  --foto-proporcion: 4 / 5;
   --foto-glifo: 5.25rem;
   --foto-glifo-pendiente: 4rem;
   /* Alto de la cabecera cerrada (una sola fila, celular y escritorio): 44 + 2 × 16 = 76 px.

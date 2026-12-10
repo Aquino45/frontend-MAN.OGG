@@ -4,6 +4,7 @@ import type { Arbol, ArbolFeature, ArbolResumen } from '@/api/cliente'
 import { esSinIdentificar } from '@/compartido/especieSinIdentificar'
 import { claveDeEspecie } from '@/compartido/especiesPorZona'
 import { estadisticasDeEspecie, type EstadisticasEspecie } from '@/compartido/estadisticasEspecie'
+import { REGION_INTERFAZ } from '@/config/constantes'
 
 export interface FotoDeEspecie {
   // Foto completa y miniatura de un ejemplar; al menos una no es null
@@ -23,6 +24,8 @@ export interface DatosEspecie {
   // Ficha publicada de la especie (viene con el detalle del árbol); null si no hay
   ficha: Arbol['ficha_especie']
   foto: FotoDeEspecie | null
+  // Árbol al que hay que pedir la foto grande porque el abierto no tiene; null si no hace falta
+  codigoDeFoto: string | null
 }
 
 const limpio = (texto: string | null) => texto?.trim() || null
@@ -40,11 +43,15 @@ export function datosDeEspecie(
     clave === null
       ? [pedido.properties]
       : todos.map((arbol) => arbol.properties).filter((p) => claveDeEspecie(p) === clave)
-  const miniaturaDeEjemplar = ejemplares.find(
-    (p) => p.foto_miniatura_url !== null,
-  )?.foto_miniatura_url
+  // El primero por código que tenga foto, para que no dependa del orden en que llega la API
+  const conFoto = [...ejemplares]
+    .sort((a, b) => a.codigo.localeCompare(b.codigo, REGION_INTERFAZ, { numeric: true }))
+    .find((p) => p.foto_miniatura_url !== null)
   const url = detalle?.foto_url ?? null
-  const miniaturaUrl = detalle?.foto_miniatura_url ?? miniaturaDeEjemplar ?? null
+  const propia = url !== null || (detalle?.foto_miniatura_url ?? null) !== null
+  const miniaturaUrl = propia
+    ? (detalle?.foto_miniatura_url ?? null)
+    : (conFoto?.foto_miniatura_url ?? null)
   const nombreComun = limpio(pedido.properties.nombre_comun)
   const nombreCientifico = limpio(pedido.properties.nombre_cientifico)
   return {
@@ -56,5 +63,6 @@ export function datosDeEspecie(
     estadisticas: estadisticasDeEspecie(ejemplares),
     ficha: detalle?.ficha_especie ?? null,
     foto: url === null && miniaturaUrl === null ? null : { url, miniaturaUrl },
+    codigoDeFoto: propia ? null : (conFoto?.codigo ?? null),
   }
 }

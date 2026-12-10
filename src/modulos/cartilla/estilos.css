@@ -77,6 +77,11 @@
   transition: opacity var(--duracion-entrada) var(--curva-salida);
 }
 
+/* En el marco vertical, una foto apaisada perdería casi todo al recortarla: se muestra entera */
+.foto-arbol__imagen--apaisada {
+  object-fit: contain;
+}
+
 .foto-arbol__imagen--pendiente {
   opacity: 0;
 }
@@ -95,6 +100,13 @@
 .foto-arbol__pendiente-texto {
   font-weight: 600;
   font-size: var(--texto-cartilla-dato);
+}
+
+.foto-bloque__credito {
+  margin: var(--espacio-1) 0 0;
+  padding-inline: var(--espacio-3);
+  font-size: var(--texto-cartilla-etiqueta);
+  color: var(--color-texto-suave);
 }
 
 .encabezado-arbol {
