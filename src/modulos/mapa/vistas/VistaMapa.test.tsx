@@ -36,7 +36,7 @@ describe('VistaMapa', () => {
   it('al seleccionar un sector muestra la franja con su nombre y su total', async () => {
     obtenerSectoresFalso.mockResolvedValue(sectoresMock)
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Sector 1, 118 árboles' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Sector 1, 8 árboles (4 muertos)' }))
     const franja = screen.getByRole('region', { name: 'Sector 1' })
     expect(franja).toHaveTextContent('8 árboles (4 muertos)')
 

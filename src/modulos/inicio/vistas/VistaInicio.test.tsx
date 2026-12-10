@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ErrorApi,
   obtenerArbolesDeSector,
+  obtenerConteos,
   obtenerSectores,
   type ArbolColeccion,
 } from '@/api/cliente'
@@ -18,24 +19,26 @@ import {
   TEXTOS_ESTADOS,
   TEXTOS_INICIO,
 } from '@/config/constantes'
-import { arbolesMockPorSector, sectoresMock } from '@/mocks'
+import { arbolesMockPorSector, conteosMock, sectoresMock } from '@/mocks'
 import arbolesSector1Json from '@/mocks/sector-1-arboles.json'
-import { textoTotalArboles } from '@/modulos/mapa'
 import { VistaInicio } from './VistaInicio'
 
 vi.mock('@/api/cliente', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('@/api/cliente')>()),
   obtenerSectores: vi.fn(),
   obtenerArbolesDeSector: vi.fn(),
+  obtenerConteos: vi.fn(),
 }))
 
 const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 const obtenerArbolesFalso = vi.mocked(obtenerArbolesDeSector)
+const obtenerConteosFalso = vi.mocked(obtenerConteos)
 const SIN_ARBOLES: ArbolColeccion = { type: 'FeatureCollection', features: [] }
 const formato = new Intl.NumberFormat(REGION_INTERFAZ)
 
 function pedirTodoConMocks() {
   obtenerSectoresFalso.mockResolvedValue(sectoresMock)
+  obtenerConteosFalso.mockResolvedValue(conteosMock)
   obtenerArbolesFalso.mockImplementation(
     async (sectorId) => arbolesMockPorSector[sectorId] ?? SIN_ARBOLES,
   )
@@ -74,6 +77,8 @@ describe('VistaInicio', () => {
   beforeEach(() => {
     obtenerSectoresFalso.mockReset()
     obtenerArbolesFalso.mockReset()
+    obtenerConteosFalso.mockReset()
+    obtenerConteosFalso.mockResolvedValue(conteosMock)
     invalidarCacheCampus()
   })
   afterEach(() => vi.clearAllMocks())
@@ -94,14 +99,15 @@ describe('VistaInicio', () => {
     expect(obtenerArbolesFalso).not.toHaveBeenCalled()
   })
 
-  it('con sectores listos y árboles cargando, el mapa ya se ve con el total de la API y las cifras esperan', async () => {
+  it('con sectores listos y árboles cargando, el mapa ya se ve con el total de /conteos y las cifras esperan', async () => {
     obtenerSectoresFalso.mockResolvedValue(sectoresMock)
     obtenerArbolesFalso.mockReturnValue(new Promise(() => {}))
     verInicio()
 
     const enlaces = await within(regionFranja()).findAllByRole('link', { name: /^Sector \d/ })
     expect(enlaces).toHaveLength(sectoresMock.features.length)
-    expect(enlaces[0]).toHaveAccessibleName(/118 árboles/)
+    await waitFor(() => expect(enlaces[0]).toHaveAccessibleName('Sector 1, 8 árboles (4 muertos)'))
+    expect(enlaces[0]).not.toHaveAccessibleName(/118|ubicar/)
     expect(regionCifras().querySelector('[aria-busy="true"]')).not.toBeNull()
     expect(regionCifras().textContent).not.toMatch(/\d/)
   })
@@ -124,12 +130,37 @@ describe('VistaInicio', () => {
       const consulta = new URLSearchParams({ [PARAMETROS_URL.sector]: String(sector.id) })
       expect(enlaces[indice]).toHaveAttribute('href', `${RUTAS.mapa}?${consulta.toString()}`)
     })
-    // Cada sector dice cuántos árboles tiene según la API
+    // Cada sector dice cuántos árboles tiene según /conteos (vivos + muertos), no según /sectores
     const textoSector1 = regionFranja().querySelectorAll('.inicio-sector__texto')[0]
-    expect(textoSector1).toHaveTextContent(
-      textoTotalArboles(sectoresMock.features[0].properties.total_arboles),
-    )
+    expect(textoSector1).toHaveTextContent('8 árboles')
+    expect(textoSector1).toHaveTextContent('(4 muertos)')
+    expect(textoSector1).not.toHaveTextContent('118')
     expect(obtenerArbolesFalso).toHaveBeenCalledTimes(sectoresMock.features.length)
+  })
+
+  it('mientras /conteos carga, cada sector del mapa muestra solo su nombre, sin número', async () => {
+    pedirTodoConMocks()
+    obtenerConteosFalso.mockReturnValue(new Promise(() => {}))
+    verInicio()
+    const enlaces = await within(regionFranja()).findAllByRole('link', { name: /^Sector \d/ })
+    for (const enlace of enlaces) expect(enlace.getAttribute('aria-label')).not.toMatch(/\d+ árbol/)
+    const textos = regionFranja().querySelectorAll('.inicio-sector__texto')
+    expect(textos).toHaveLength(sectoresMock.features.length)
+    expect(regionFranja().querySelectorAll('.inicio-sector__conteo')).toHaveLength(0)
+  })
+
+  it('si /conteos falla, el mapa sigue con los nombres y sin números engañosos; lo demás de Inicio no se rompe', async () => {
+    pedirTodoConMocks()
+    obtenerConteosFalso.mockRejectedValue(new ErrorApi('/conteos', 503))
+    verInicio()
+    const enlaces = await within(regionFranja()).findAllByRole('link', { name: /^Sector \d/ })
+    expect(enlaces).toHaveLength(sectoresMock.features.length)
+    await waitFor(() => expect(obtenerConteosFalso).toHaveBeenCalled())
+    expect(regionFranja().querySelectorAll('.inicio-sector__conteo')).toHaveLength(0)
+    expect(regionFranja().textContent).not.toMatch(/árbol/)
+    expect(screen.queryByRole('alert')).toBeNull()
+    const lista = await within(regionCifras()).findByRole('list')
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(3)
   })
 
   it('la portada ya no trae la insignia «Especies registradas»; el número de especies sigue en «El censo hoy»', async () => {
