@@ -1,14 +1,15 @@
 // Por especie: árboles («N árboles (N muertos)», vivos + muertos, y los en revisión de /conteos),
 // altura (promedio con mínimo y máximo) y CO₂ almacenado en total. El CO₂ no distingue si la API lo
-// marca como simulado.
+// marca como simulado. Cada gráfico es el Top de su valor; las tablas van completas (en CO₂, las
+// especies con dato).
 import { useId } from 'react'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
-import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
-import { useRecorte } from '../hooks/useRecorte'
+import { ESPECIES_EN_EL_TOP, TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
 import type { FilaEspecieCifras } from '../lib/cifrasCenso'
 import { filasDeAltura, filasDeCo2, filasDeEjemplares } from '../lib/filasEspecie'
 import { alternativaDe } from '../lib/graficos'
 import { formatearEntero } from '../lib/formatos'
+import { topPorValor } from '../lib/top'
 import { BarrasHorizontales } from './BarrasHorizontales'
 import { MarcoGrafico } from './MarcoGrafico'
 import { RangoAltura } from './RangoAltura'
@@ -38,11 +39,14 @@ export function BloquesPorEspecie({ filas, sinEspecie, sinDatoCo2 }: PropsBloque
   const { titulo, ejemplares, altura, co2 } = T.especie
   const deEjemplares = conSprite(filasDeEjemplares(filas))
   const deAltura = conSprite(filasDeAltura(filas))
-  const deCo2 = conSprite(filasDeCo2(filas))
-  // Cada gráfico se expande por su cuenta; las tablas van siempre completas
-  const recorteEjemplares = useRecorte(deEjemplares)
-  const recorteAltura = useRecorte(deAltura)
-  const recorteCo2 = useRecorte(deCo2)
+  // Antes del Top de CO₂ salen las especies sin dato
+  const deCo2 = conSprite(filasDeCo2(filas.filter((fila) => fila.co2.totalKg !== null)))
+  const topEjemplares = topPorValor(deEjemplares, (fila) => fila.total, ESPECIES_EN_EL_TOP)
+  const topAltura = topPorValor(deAltura, (fila) => fila.altura.promedio, ESPECIES_EN_EL_TOP)
+  const topCo2 = topPorValor(deCo2, (fila) => fila.co2.totalKg, ESPECIES_EN_EL_TOP)
+  // Si ninguna especie tiene el dato, se dice con texto en vez de un gráfico en blanco
+  const sinDato = <p className="cifras-nota">{T.sinDato}</p>
+  const notaSinDatoCo2 = nota(sinDatoCo2, co2.sinDatoNotaUno, co2.sinDatoNota)
   return (
     <section className="cifras-seccion" aria-labelledby={idTitulo}>
       <h2 id={idTitulo} className="cifras-seccion__titulo">
@@ -54,35 +58,34 @@ export function BloquesPorEspecie({ filas, sinEspecie, sinDatoCo2 }: PropsBloque
           descripcion={ejemplares.descripcion}
           columnas={[ejemplares.columna, ejemplares.valor, ejemplares.enRevision]}
           filas={deEjemplares}
-          alternativa={alternativaDe(ejemplares.titulo, deEjemplares) + recorteEjemplares.aviso}
-          idDibujo={recorteEjemplares.idDibujo}
-          pie={recorteEjemplares.boton}
+          alternativa={alternativaDe(ejemplares.titulo, topEjemplares)}
           nota={nota(sinEspecie, ejemplares.sinEspecieUno, ejemplares.sinEspecie)}
         >
-          <BarrasHorizontales filas={recorteEjemplares.visibles} escala={deEjemplares} />
+          <BarrasHorizontales filas={topEjemplares} />
         </MarcoGrafico>
         <MarcoGrafico
           titulo={altura.titulo}
           descripcion={altura.descripcion}
           columnas={[altura.columna, altura.promedio, altura.minimo, altura.maximo, altura.medidos]}
           filas={deAltura}
-          alternativa={alternativaDe(altura.titulo, deAltura) + recorteAltura.aviso}
-          idDibujo={recorteAltura.idDibujo}
-          pie={recorteAltura.boton}
+          alternativa={alternativaDe(altura.titulo, topAltura)}
         >
-          <RangoAltura filas={recorteAltura.visibles} escala={deAltura} />
+          {topAltura.length > 0 ? <RangoAltura filas={topAltura} /> : sinDato}
         </MarcoGrafico>
         <MarcoGrafico
           titulo={co2.titulo}
           descripcion={co2.descripcion}
           columnas={[co2.columna, co2.total, co2.sinDato]}
           filas={deCo2}
-          alternativa={alternativaDe(co2.titulo, deCo2) + recorteCo2.aviso}
-          idDibujo={recorteCo2.idDibujo}
-          pie={recorteCo2.boton}
-          nota={nota(sinDatoCo2, co2.sinDatoNotaUno, co2.sinDatoNota)}
+          alternativa={alternativaDe(co2.titulo, topCo2)}
+          nota={
+            <>
+              {co2.soloConDato}
+              {notaSinDatoCo2 && `. ${notaSinDatoCo2}`}
+            </>
+          }
         >
-          <BarrasHorizontales filas={recorteCo2.visibles} escala={deCo2} />
+          <BarrasHorizontales filas={topCo2} />
         </MarcoGrafico>
       </div>
     </section>

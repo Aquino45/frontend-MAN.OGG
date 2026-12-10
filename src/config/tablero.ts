@@ -2,6 +2,9 @@
 // pasar del largo razonable de un archivo; las reglas son las mismas: ningún número va escrito aquí,
 // todos salen de la API.
 
+// CUÁNTAS ESPECIES ENTRAN EN CADA GRÁFICO POR ESPECIE
+export const ESPECIES_EN_EL_TOP = 10
+
 export const TEXTOS_BLOQUES_CIFRAS = {
   intro:
     'Cifras del campus y de cada especie: los conteos salen de la API y los promedios, de sus árboles.',
@@ -44,7 +47,7 @@ export const TEXTOS_BLOQUES_CIFRAS = {
   especie: {
     titulo: 'Por especie',
     ejemplares: {
-      titulo: 'Árboles por especie',
+      titulo: `Top ${ESPECIES_EN_EL_TOP} por número de árboles`,
       descripcion: 'Árboles de cada especie: vivos y, entre paréntesis, los muertos',
       columna: 'Especie',
       valor: 'Árboles',
@@ -53,7 +56,7 @@ export const TEXTOS_BLOQUES_CIFRAS = {
       sinEspecieUno: '1 árbol sin especie identificada no aparece',
     },
     altura: {
-      titulo: 'Altura por especie',
+      titulo: `Top ${ESPECIES_EN_EL_TOP} por altura promedio`,
       descripcion: 'Altura promedio de los árboles medidos, con su mínimo y su máximo',
       columna: 'Especie',
       promedio: 'Promedio',
@@ -63,8 +66,9 @@ export const TEXTOS_BLOQUES_CIFRAS = {
       rango: 'mín. {minimo}, máx. {maximo}',
     },
     co2: {
-      titulo: 'CO₂ almacenado (total)',
-      descripcion: 'CO₂ almacenado en total por cada especie',
+      titulo: `Top ${ESPECIES_EN_EL_TOP} por CO₂ almacenado (total)`,
+      descripcion: 'CO₂ almacenado en total por cada especie con dato',
+      soloConDato: 'Solo especies con dato de CO₂',
       columna: 'Especie',
       total: 'CO₂ almacenado (total)',
       sinDato: 'Árboles sin dato',
@@ -76,20 +80,11 @@ export const TEXTOS_BLOQUES_CIFRAS = {
   tablaConDesplazamiento: 'Tabla (se desplaza hacia los lados en pantallas angostas)',
   sinDato: 'Sin dato',
   verTabla: 'Ver datos en tabla',
-  // Botón de los gráficos largos por especie
-  recorte: {
-    verTodas: 'Ver las {n} especies',
-    verMenos: 'Ver solo las {n} primeras',
-    alternativa: 'Se ven {visibles} de {n}.',
-  },
   leyenda: 'Leyenda',
   // Texto alternativo de los gráficos de barras y de alturas
   alternativa: 'Gráfico «{titulo}» con {n} filas. El valor más alto es {mayor}.',
   alternativaSinDatos: 'Gráfico «{titulo}» sin datos.',
 } as const
-
-// CUÁNTAS ESPECIES SE VEN EN CADA GRÁFICO ANTES DE EXPANDIR
-export const ESPECIES_VISIBLES_CIFRAS = 10
 
 // LO QUE TARDA EL NÚMERO DE CADA TARJETA EN CONTAR DE 0 A SU VALOR (ms)
 export const DURACION_CONTEO_CIFRAS_MS = 800
