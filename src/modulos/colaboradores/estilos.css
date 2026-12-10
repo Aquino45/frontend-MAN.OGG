@@ -189,12 +189,6 @@
   overflow-wrap: anywhere;
 }
 
-.persona__nombre--pendiente {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--color-texto-suave);
-}
-
 .persona__cargo {
   color: var(--color-texto-suave);
   overflow-wrap: anywhere;
@@ -204,17 +198,16 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: var(--espacio-2) var(--espacio-3);
+  /* Una columna a 360 px y dos en pantallas anchas; se lee de arriba abajo, en orden */
+  columns: 2 14rem;
+  column-gap: var(--espacio-4);
 }
 
 .equipo-lista__persona {
   min-inline-size: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-2);
+  padding-block: var(--espacio-1);
+  break-inside: avoid;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Pie de la sección ---------- */

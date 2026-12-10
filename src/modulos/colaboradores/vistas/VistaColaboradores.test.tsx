@@ -39,7 +39,7 @@ const EQUIPO: GrupoDelEquipo[] = [
     formato: 'lista',
     personas: [
       { nombre: 'Luis Prueba', cargo: null },
-      { nombre: null, cargo: null },
+      { nombre: 'Marta Prueba', cargo: null },
     ],
   },
 ]

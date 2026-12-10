@@ -545,7 +545,6 @@ export const TEXTOS_COLABORADORES = {
   // Franja de logos al final de Inicio
   tituloFranja: 'Con el respaldo de',
   verTodos: 'Ver todos los colaboradores',
-  nombrePorDefinir: 'Nombre por definir',
   nuevaPestana: '(se abre en una pestaña nueva)',
   pie: 'Hecho por alumnos de la promoción 2026 de Ingeniería Ambiental',
 } as const
