@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react'
 import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, TEXTOS_INICIO } from '@/config/constantes'
+import { obtenerUrlPanel } from '@/config/entorno'
 import fotoCampus from '@/assets/fondo-upeu.jpeg'
 import { useAparicion } from '../hooks/useAparicion'
 import { EnlaceMapa } from './EnlaceMapa'
@@ -31,6 +32,7 @@ function irAEspecies(evento: MouseEvent<HTMLAnchorElement>) {
 // frase y los botones al mapa y a las especies.
 export function Portada({ cantidadSectores }: PropsPortada) {
   const [anclarAparicion, claseAparicion] = useAparicion('inmediata')
+  const urlPanel = obtenerUrlPanel()
   return (
     <section className="inicio-portada">
       <img className="inicio-portada__foto" src={fotoCampus} alt="" decoding="async" />
@@ -52,6 +54,24 @@ export function Portada({ cantidadSectores }: PropsPortada) {
               {TEXTOS_INICIO.verEspecies}
             </a>
           </div>
+          {urlPanel !== null && (
+            <a className="inicio-portada__acceso-panel" href={urlPanel}>
+              <svg
+                className="inicio-portada__acceso-icono"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>{TEXTOS_INICIO.accesoPanel}</span>
+            </a>
+          )}
         </div>
       </div>
     </section>

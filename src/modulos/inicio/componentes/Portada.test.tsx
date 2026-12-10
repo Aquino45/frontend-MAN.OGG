@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { Portada } from './Portada'
 
@@ -119,6 +119,10 @@ describe('Portada', () => {
     titulo.remove()
   })
 
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('el principal sigue primero y hay un solo botón por objetivo', () => {
     const { container } = verPortada(5)
     const botones = container.querySelectorAll('.inicio-portada__acciones a')
@@ -126,5 +130,17 @@ describe('Portada', () => {
       TEXTOS_INICIO.explorarMapa,
       TEXTOS_INICIO.verEspecies,
     ])
+  })
+
+  it('muestra el acceso al panel administrativo solo cuando VITE_URL_PANEL está configurado', () => {
+    vi.stubEnv('VITE_URL_PANEL', '')
+    const sinPanel = verPortada(5)
+    expect(screen.queryByRole('link', { name: TEXTOS_INICIO.accesoPanel })).toBeNull()
+    sinPanel.unmount()
+
+    vi.stubEnv('VITE_URL_PANEL', 'https://panel.prueba.invalid/panel-censo/')
+    verPortada(5)
+    const enlace = screen.getByRole('link', { name: TEXTOS_INICIO.accesoPanel })
+    expect(enlace).toHaveAttribute('href', 'https://panel.prueba.invalid/panel-censo/')
   })
 })

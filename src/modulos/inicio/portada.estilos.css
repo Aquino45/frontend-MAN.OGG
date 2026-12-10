@@ -103,6 +103,40 @@
   gap: var(--espacio-3);
 }
 
+.inicio-portada__acceso-panel {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--banner-texto) 35%, transparent);
+  border-radius: var(--radio-pildora);
+  background: color-mix(in srgb, var(--banner-base) 55%, transparent);
+  color: var(--banner-texto);
+  font-family: var(--fuente-etiqueta);
+  font-size: var(--texto-sm);
+  font-weight: var(--etiqueta-peso);
+  text-decoration: none;
+  transition:
+    border-color var(--duracion-hover) var(--curva-hover),
+    color var(--duracion-hover) var(--curva-hover),
+    background-color var(--duracion-hover) var(--curva-hover);
+}
+
+.inicio-portada__acceso-icono {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inicio-portada__acceso-panel:hover {
+    border-color: var(--banner-acento);
+    color: var(--banner-acento);
+    background: color-mix(in srgb, var(--banner-base) 80%, transparent);
+  }
+}
+
 /* Escritorio: el degradado pasa a ser horizontal (texto a la izquierda, foto a la derecha) */
 @media (min-width: 64rem) {
   .inicio-portada {

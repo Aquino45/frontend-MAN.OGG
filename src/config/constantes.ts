@@ -620,6 +620,7 @@ export const TEXTOS_INICIO = {
     'Explora el campus de la UPeU árbol por árbol: conoce sus especies, su historia y cuánto CO₂ almacenan.',
   explorarMapa: 'Explorar el mapa',
   verEspecies: 'Ver especies por zona',
+  accesoPanel: 'Acceso al panel administrativo',
   tituloFranja: 'El campus, árbol por árbol.',
   fraseFranja:
     'Elige un sector en el mapa para ver sus árboles. Cada punto abre una cartilla con su especie, sus medidas y su estado.',
