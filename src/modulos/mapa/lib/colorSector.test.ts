@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { SECTOR_COLORES_CANTIDAD } from '@/config/constantes'
-import { indiceColorDeSector, variableColorDeSector } from './colorSector'
+import { indiceColorDeSector, variableColorDeSector, variableSolidaDeSector } from './colorSector'
 
 describe('indiceColorDeSector', () => {
   it('es estable: el mismo id da siempre el mismo color', () => {
@@ -41,5 +41,14 @@ describe('variableColorDeSector', () => {
   it('apunta al token de la paleta del sector', () => {
     expect(variableColorDeSector(1)).toBe(`var(--sector-color-${indiceColorDeSector(1)})`)
     expect(variableColorDeSector(2)).toBe(`var(--sector-color-${indiceColorDeSector(2)})`)
+  })
+})
+
+describe('variableSolidaDeSector', () => {
+  it('usa la misma posición de la paleta que el color de línea', () => {
+    for (const id of [1, 2, 5, 9]) {
+      expect(variableSolidaDeSector(id)).toBe(`var(--sector-solido-${indiceColorDeSector(id)})`)
+    }
+    expect(variableSolidaDeSector(1)).toBe('var(--sector-solido-0)')
   })
 })

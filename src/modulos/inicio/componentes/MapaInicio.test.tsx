@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PARAMETROS_URL, RUTAS, TEXTOS_MAPA } from '@/config/constantes'
 import { conteoDeSector } from '@/compartido/conteos'
 import { conteosMock, sectoresMock } from '@/mocks'
-import { lineasDeConteoSector, nombreAccesibleSector } from '@/modulos/mapa'
+import { lineasDeConteoSector, nombreAccesibleSector, variableSolidaDeSector } from '@/modulos/mapa'
 import { MapaInicio } from './MapaInicio'
 
 function Ubicacion() {
@@ -117,5 +117,31 @@ describe('MapaInicio', () => {
     expect(screen.getByTestId('ubicacion')).toHaveTextContent(
       `${RUTAS.mapa}?${PARAMETROS_URL.sector}=${sector.id}`,
     )
+  })
+})
+
+describe('MapaInicio: un color por sector', () => {
+  it('cada sector lleva su token en la forma y en el rótulo, y no se repite', () => {
+    const { container } = verMapa()
+    const color = (selector: string) =>
+      [...container.querySelectorAll<SVGElement>(selector)].map((nodo) =>
+        nodo.style.getPropertyValue('--sector-solido'),
+      )
+    const esperados = sectoresMock.features.map(({ properties }) =>
+      variableSolidaDeSector(properties.id),
+    )
+    expect(color('.inicio-sector')).toEqual(esperados)
+    expect(color('.inicio-sector__texto')).toEqual(esperados)
+    expect(new Set(esperados).size).toBe(sectoresMock.features.length)
+  })
+
+  it('el color no es lo único: el nombre accesible y el rótulo siguen diciendo el sector', () => {
+    const { container } = verMapa()
+    for (const { properties } of sectoresMock.features) {
+      expect(
+        screen.getByRole('link', { name: new RegExp(`^${properties.nombre}\\b`) }),
+      ).toBeInTheDocument()
+      expect(container.querySelector('.inicio-mapa__textos')).toHaveTextContent(properties.nombre)
+    }
   })
 })

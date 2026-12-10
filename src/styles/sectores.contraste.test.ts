@@ -150,3 +150,99 @@ describe.each([
     }
   })
 })
+
+// ---------- Rellenos macizos del mapa de Inicio: llevan texto blanco encima ----------
+const BLANCO: Rgb = [255, 255, 255]
+// Matrices de simulación de Machado (2009), sobre RGB lineal
+const DALTONISMO: Record<string, number[][]> = {
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+}
+const SECTORES_DEL_CAMPUS = 5
+const aLineal = (canal: number) => {
+  const c = canal / 255
+  return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+}
+const aSrgb = (lineal: number) => {
+  const c = Math.min(1, Math.max(0, lineal))
+  return 255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055)
+}
+const comoSeVe = (color: Rgb, matriz: number[][]): Rgb =>
+  matriz.map((fila) =>
+    aSrgb(fila.reduce((suma, peso, i) => suma + peso * aLineal(color[i]), 0)),
+  ) as Rgb
+
+// El matiz (0 a 360) para comprobar que el relleno es «el mismo color» que la línea del mapa principal
+function matiz([r, g, b]: Rgb): number {
+  const max = Math.max(r, g, b)
+  const delta = max - Math.min(r, g, b)
+  const sexto =
+    max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4
+  return (sexto * 60 + 360) % 360
+}
+
+describe.each([
+  ['oscuro', oscuro],
+  ['claro', claro],
+] as const)('rellenos macizos de los sectores (tema %s)', (_tema, tokens) => {
+  const solidos = INDICES.map((i) => resolver(`var(--sector-solido-${i})`, tokens))
+  const lineas = INDICES.map((i) => resolver(`var(--sector-color-${i})`, tokens))
+
+  it.each(INDICES)('el texto blanco se lee sobre el relleno %i, en reposo e intenso', (i) => {
+    const peso = parseInt(tokens.get('--sector-solido-intensidad') ?? '0', 10)
+    const sombra = resolver('var(--sector-solido-sombra)', tokens)
+    const intenso = mezclarSobre(solidos[i], sombra, peso)
+    expect(contraste(BLANCO, solidos[i])).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_TEXTO)
+    expect(contraste(BLANCO, intenso)).toBeGreaterThanOrEqual(CONTRASTE_MINIMO_TEXTO)
+    // «Más intenso» se nota: no es el mismo color
+    expect(diferencia(intenso, solidos[i])).toBeGreaterThan(5)
+  })
+
+  it('los 8 se distinguen entre sí', () => {
+    for (const i of INDICES) {
+      for (const j of INDICES.filter((otro) => otro > i)) {
+        expect(diferencia(solidos[i], solidos[j]), `rellenos ${i} y ${j}`).toBeGreaterThanOrEqual(
+          DIFERENCIA_MINIMA_ENTRE_COLORES,
+        )
+      }
+    }
+  })
+
+  it.each(Object.entries(DALTONISMO))(
+    'los 5 del campus también se distinguen con %s',
+    (_nombre, matriz) => {
+      const vistos = solidos.slice(0, SECTORES_DEL_CAMPUS).map((color) => comoSeVe(color, matriz))
+      for (let i = 0; i < vistos.length; i++) {
+        for (let j = i + 1; j < vistos.length; j++) {
+          expect(diferencia(vistos[i], vistos[j]), `sectores ${i + 1} y ${j + 1}`).toBeGreaterThan(
+            15,
+          )
+        }
+      }
+    },
+  )
+
+  it('son azul, verde, ámbar, morado y coral, el mismo matiz que en el mapa principal', () => {
+    const familias = [
+      [190, 230],
+      [130, 175],
+      [25, 55],
+      [250, 295],
+      [330, 360],
+    ]
+    familias.forEach(([desde, hasta], i) => {
+      expect(matiz(solidos[i]), `relleno ${i}`).toBeGreaterThanOrEqual(desde)
+      expect(matiz(solidos[i]), `relleno ${i}`).toBeLessThanOrEqual(hasta)
+      const separacion = Math.abs(matiz(solidos[i]) - matiz(lineas[i]))
+      expect(Math.min(separacion, 360 - separacion), `sector ${i + 1}`).toBeLessThan(35)
+    })
+  })
+})

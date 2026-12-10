@@ -70,3 +70,4 @@ rocas metamórficas. Libres: milonita, corneana (esquisto ya lo usó FE-019). De
 | 10/12/2026 | FE-062 | Gaster | ORQ-RISC | — |
 | 10/12/2026 | FE-063 | Lanino | ORQ-RISC | — |
 | 10/12/2026 | FE-064 | Elnina | ORQ-RISC | — |
+| 10/12/2026 | FE-065 | Ramb | ORQ-RISC | — |
