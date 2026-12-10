@@ -1,90 +1,47 @@
-// Panel del sector abierto: cabecera y lista de sus árboles, con carga, error y vacío.
-// No pide datos: recibe el estado de la lista y los callbacks por props.
-import type { ArbolFeature, SectorPropiedades } from '@/api/cliente'
+// Panel del sector abierto: cabecera con los conteos del sector y lista de sus especies, con carga, error y vacío.
+// No pide datos: recibe el estado de los árboles, el de /conteos y los callbacks por props.
+import type { SectorPropiedades } from '@/api/cliente'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
-import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
-import { SinDato } from '@/compartido/SinDato'
-import { TEXTOS_DESTACADO, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
+import { conteoDeSector } from '@/compartido/conteos'
+import { LineasDeConteo } from '@/compartido/LineasDeConteo'
+import type { EstadoConteosDelCampus } from '@/compartido/useConteosDelCampus'
+import { TEXTOS_CONTEOS, TEXTOS_MAPA, TEXTOS_PANEL } from '@/config/constantes'
 import type { EstadoArbolesDeSector } from '../hooks/useArbolesDeSector'
-import { ordenarDestacadosPrimero } from '../lib/ordenArboles'
-import { textoTotalArboles } from '../lib/textosSector'
-import { IconoEstrella } from './IconoEstrella'
+import { especiesDelSector, type EspecieDelSector } from '../lib/especiesDeSector'
+import { ListaEspecies } from './ListaEspecies'
 
 interface PropsPanelSector {
   sector: SectorPropiedades
   arboles: EstadoArbolesDeSector
+  // Los conteos de todo el campus (/conteos): de ahí salen los totales del sector y los números de cada especie
+  conteos: EstadoConteosDelCampus
   fraseCarga: string
-  codigoResaltado: string | null
-  onResaltar: (codigo: string | null) => void
-  onAbrir: (codigo: string) => void
+  // Especie resaltada en el mapa (la que se eligió o la del árbol abierto)
+  claveEspecie: string | null
+  // Se eligió una tarjeta: quien la usa resalta la especie y abre su cartilla, o quita el resaltado
+  onElegirEspecie: (especie: EspecieDelSector) => void
   onVolver: () => void
   onReintentar: () => void
-}
-
-function FilaArbol({
-  arbol,
-  resaltado,
-  onResaltar,
-  onAbrir,
-}: {
-  arbol: ArbolFeature
-  resaltado: boolean
-  onResaltar: (codigo: string | null) => void
-  onAbrir: (codigo: string) => void
-}) {
-  const { codigo, nombre_comun, nombre_cientifico, estado_general, foto_miniatura_url, destacado } =
-    arbol.properties
-  return (
-    <li>
-      <button
-        type="button"
-        className={`mapa-fila elevable${resaltado ? ' mapa-fila--resaltada' : ''}`}
-        data-codigo={codigo}
-        onClick={() => onAbrir(codigo)}
-        onPointerEnter={() => onResaltar(codigo)}
-        onPointerLeave={() => onResaltar(null)}
-        onFocus={() => onResaltar(codigo)}
-        onBlur={() => onResaltar(null)}
-      >
-        <span className="mapa-fila__miniatura" aria-hidden="true">
-          {foto_miniatura_url ? (
-            <img src={foto_miniatura_url} alt="" />
-          ) : (
-            <SpriteArbol nombreCientifico={nombre_cientifico} nombreComun={nombre_comun} />
-          )}
-        </span>
-        <span className="mapa-fila__texto">
-          <span className="mapa-fila__nombre">{nombre_comun ?? TEXTOS_PANEL.sinDatoNombre}</span>
-          <span className="mapa-fila__cientifico">{nombre_cientifico ?? <SinDato />}</span>
-          <span className="mapa-fila__datos">
-            <span className="mapa-fila__codigo">{codigo}</span>
-            {estado_general !== null && <span>{estado_general}</span>}
-            {arbol.geometry === null && <span>{TEXTOS_PANEL.sinUbicacion}</span>}
-          </span>
-          {destacado && (
-            <span className="mapa-fila__destacado">
-              <IconoEstrella className="mapa-fila__estrella" />
-              <span className="mapa-fila__etiqueta-destacado">{TEXTOS_DESTACADO.etiqueta}</span>
-            </span>
-          )}
-        </span>
-      </button>
-    </li>
-  )
+  // Vuelve a pedir solo /conteos
+  onReintentarConteos: () => void
 }
 
 export function PanelSector({
   sector,
   arboles,
+  conteos,
   fraseCarga,
-  codigoResaltado,
-  onResaltar,
-  onAbrir,
+  claveEspecie,
+  onElegirEspecie,
   onVolver,
   onReintentar,
+  onReintentarConteos,
 }: PropsPanelSector) {
+  const filasDelSector =
+    conteos.estado === 'listo' ? conteos.filas.filter((fila) => fila.sector === sector.id) : null
+  const cargando = arboles.estado === 'cargando' || conteos.estado === 'cargando'
   return (
     <section className="panel-sector" aria-label={sector.nombre}>
       <button
@@ -96,31 +53,46 @@ export function PanelSector({
       </button>
       <header className="panel-sector__cabecera">
         <h2 className="panel-sector__nombre">{sector.nombre}</h2>
-        <p className="panel-sector__total">{textoTotalArboles(sector.total_arboles)}</p>
+        {conteos.estado === 'listo' && (
+          <LineasDeConteo conteo={conteoDeSector(conteos.filas, sector.id)} />
+        )}
         {sector.provisional && (
           <p className="panel-sector__nota">{TEXTOS_MAPA.limitesProvisionales}</p>
         )}
       </header>
-      {arboles.estado === 'cargando' && <EstadoCarga etiqueta={fraseCarga} forma="lista" />}
+      {cargando && arboles.estado !== 'error' && (
+        <EstadoCarga etiqueta={fraseCarga} forma="lista" />
+      )}
       {arboles.estado === 'error' && (
         <EstadoError mensaje={TEXTOS_PANEL.errorArboles} onReintentar={onReintentar} />
       )}
-      {arboles.estado === 'listo' && arboles.arboles.length === 0 && (
-        <EstadoVacio mensaje={TEXTOS_PANEL.sinArboles} />
+      {arboles.estado !== 'error' && conteos.estado === 'error' && (
+        <EstadoError mensaje={TEXTOS_CONTEOS.error} onReintentar={onReintentarConteos} />
       )}
-      {arboles.estado === 'listo' && arboles.arboles.length > 0 && (
-        <ul className="panel-sector__lista" aria-label={TEXTOS_PANEL.tituloLista}>
-          {ordenarDestacadosPrimero(arboles.arboles).map((arbol) => (
-            <FilaArbol
-              key={arbol.properties.codigo}
-              arbol={arbol}
-              resaltado={arbol.properties.codigo === codigoResaltado}
-              onResaltar={onResaltar}
-              onAbrir={onAbrir}
-            />
-          ))}
-        </ul>
+      {arboles.estado === 'listo' && filasDelSector !== null && (
+        <EspeciesDelPanel
+          especies={especiesDelSector(arboles.arboles, filasDelSector)}
+          claveEspecie={claveEspecie}
+          onElegirEspecie={onElegirEspecie}
+        />
       )}
     </section>
+  )
+}
+
+interface PropsEspeciesDelPanel {
+  especies: readonly EspecieDelSector[]
+  claveEspecie: string | null
+  onElegirEspecie: (especie: EspecieDelSector) => void
+}
+
+function EspeciesDelPanel({ especies, claveEspecie, onElegirEspecie }: PropsEspeciesDelPanel) {
+  if (especies.length === 0) return <EstadoVacio mensaje={TEXTOS_PANEL.sinArboles} />
+  return (
+    <ListaEspecies
+      especies={especies}
+      claveSeleccionada={claveEspecie}
+      onElegir={onElegirEspecie}
+    />
   )
 }

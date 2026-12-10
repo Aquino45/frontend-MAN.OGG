@@ -2,10 +2,12 @@ import '../estilos.css'
 import { useMemo } from 'react'
 import { HorizontePixel } from '@/compartido/motivos/HorizontePixel'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
+import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { ESPECIES_PRINCIPALES_POR_ZONA } from '@/config/constantes'
 import { BloqueEspeciesPorZona } from '../componentes/BloqueEspeciesPorZona'
 import { CifrasCenso } from '../componentes/CifrasCenso'
+import { FranjaColaboradores } from '../componentes/FranjaColaboradores'
 import { FranjaSectores } from '../componentes/FranjaSectores'
 import { Portada } from '../componentes/Portada'
 import { calcularCifras } from '../lib/cifras'
@@ -22,6 +24,8 @@ export function VistaInicio() {
   )
   const arboles = useArbolesDelCampus(idsDeSectores)
   const arbolesListos = arboles.estado === 'listo' ? arboles.arboles : null
+  // El total de cada sector del mapa sale de /conteos; si falla o carga, el mapa muestra solo los nombres
+  const conteos = useConteosDelCampus()
 
   const cifras = useMemo(
     () => (sectoresListos && arbolesListos ? calcularCifras(sectoresListos, arbolesListos) : null),
@@ -47,16 +51,14 @@ export function VistaInicio() {
 
   return (
     <div className="inicio">
-      <Portada
-        cantidadSectores={sectoresListos ? sectoresListos.length : null}
-        totalArboles={cifras ? cifras.totalArboles : null}
-      />
+      <Portada cantidadSectores={sectoresListos ? sectoresListos.length : null} />
       <HorizontePixel desde="var(--banner-base)" fondo="var(--franja-cifras-fondo)" />
       <CifrasCenso estado={estadoCampus} cifras={cifras} onReintentar={reintentarCampus} />
       <HorizontePixel desde="var(--franja-cifras-fondo)" fondo="var(--franja-contraste-fondo)" />
       <FranjaSectores
         estado={sectores.estado}
         sectores={sectoresListos ?? []}
+        filasConteos={conteos.estado === 'listo' ? conteos.filas : null}
         onReintentar={sectores.reintentar}
       />
       <HorizontePixel desde="var(--franja-contraste-fondo)" fondo="var(--color-fondo)" />
@@ -65,6 +67,7 @@ export function VistaInicio() {
         zonas={zonas ?? []}
         onReintentar={reintentarCampus}
       />
+      <FranjaColaboradores />
     </div>
   )
 }

@@ -1,156 +1,97 @@
-// Constantes y textos del tablero de Cifras (el dashboard). Aparte de constantes.ts para no pasar del
-// largo razonable de un archivo; las reglas son las mismas: nada de números ni textos en el código.
+// Textos y constantes de la página de Cifras (general y por especie). Aparte de constantes.ts para no
+// pasar del largo razonable de un archivo; las reglas son las mismas: ningún número va escrito aquí,
+// todos salen de la API.
 
-// VALOR DEL CATÁLOGO DE LA PLANILLA QUE MARCA A UN ÁRBOL COMO NATIVO (SU CAMPO `origen`)
-export const ORIGEN_NATIVO = 'Nativa'
+// CUÁNTAS ESPECIES ENTRAN EN CADA GRÁFICO POR ESPECIE
+export const ESPECIES_EN_EL_TOP = 10
 
-// PARÁMETROS DE LA URL DE CIFRAS: LOS FILTROS SE GUARDAN AQUÍ (SIN ELLOS, «TODOS»)
-export const PARAMETROS_TABLERO = {
-  sector: 'sector',
-  especie: 'especie',
-  metrica: 'metrica',
-} as const
-
-export const METRICAS_MAPA_CALOR = { arboles: 'arboles', co2: 'co2', dap: 'dap' } as const
-
-// CUÁNTAS ESPECIES MUESTRA LA DONA ANTES DE JUNTAR EL RESTO EN «OTRAS»
-export const CANTIDAD_ESPECIES_DONA = 4
-
-// ANCHO DE CADA RANGO DEL HISTOGRAMA DE DAP, EN cm
-export const ANCHO_RANGO_DAP_CM = 50
-
-// CUÁNTOS ÁRBOLES SE LISTAN EN LA TABLA ACCESIBLE DE LA DISPERSIÓN (LOS DE MÁS CO₂ PRIMERO)
-export const FILAS_TABLA_DISPERSION = 10
-
-export const TEXTOS_TABLERO = {
-  intro: 'Todo sale de la API, y el CO₂ está marcado como simulado.',
-  filtros: {
-    grupo: 'Filtros del tablero',
-    sector: 'Sector',
-    todos: 'Todos',
-    sectorN: 'Sector {id}',
-    especieActiva: 'Especie: {especie}',
-    quitarEspecie: 'Quitar',
-    sinResultados:
-      'Con este filtro no hay árboles. Prueba con otro sector u otros datos, o quita los filtros.',
-    limpiar: 'Quitar los filtros',
-  },
-  // Las secciones del tablero, en el orden en que se lee la historia del censo
-  secciones: {
-    vistazo: 'De un vistazo',
-    especies: 'Qué especies hay',
-    tamano: 'De qué tamaño son',
-    estado: 'En qué estado están',
-    co2: 'Cuánto CO₂ guardan',
-    sectores: 'Cómo se reparten por sector',
-  },
-  kpis: {
+export const TEXTOS_BLOQUES_CIFRAS = {
+  intro:
+    'Cifras del campus y de cada especie: los conteos salen de la API y los promedios, de sus árboles.',
+  resumen: {
     titulo: 'Resumen',
-    arboles: 'Árboles censados',
-    especies: 'Especies distintas',
-    co2: 'CO₂ almacenado',
-    mayorDap: 'Árbol más grueso',
-    simulado: 'Simulado',
-    sinDato: 'Sin dato',
-    verCartilla: 'Ver la cartilla de {codigo}',
-    // Lo que acompaña a cada cifra: qué significa o contra qué se compara
-    contextoArboles: 'Con datos: {n} de {total} sectores',
-    contextoEspecies: 'La más común: {especie} ({n})',
-    contextoDap: 'DAP medio: {valor}',
-    contextoCo2: 'Captura anual: {valor}',
-  },
-  // El título de cada gráfico dice lo que se ve en los datos; sin un hallazgo claro, su nombre.
-  hallazgos: {
-    especies: '{especie} es la especie más común: {n} de {total}',
-    nativas: '{n} de {total} árboles son nativos ({p} %)',
-    tamano: 'Lo más común es medir entre {desde} y {hasta} cm de DAP: {n} de {total}',
-    dispersion: 'El más grueso mide {dap} de DAP y el más alto, {altura}',
-    estado: '«{estado}» es el estado más común: {n} de {total}',
-    mapaArboles: '{sector} tiene más árboles: {valor}',
-    mapaCo2: '{sector} guarda más CO₂: {valor}',
-    mapaDap: '{sector} tiene el mayor DAP medio: {valor}',
-  },
-  // Lectura del valor exacto de una marca, a la vista al pasar el cursor o enfocarla
-  lectura: {
-    ayuda: 'Pasa el cursor o enfoca una marca para ver su valor',
-    rangoDap: 'De {desde} a {hasta} cm de DAP: {n}',
-    estado: '{sector} · {estado}: {n}',
-    punto: '{codigo} · {especie} · DAP {dap} · altura {altura}',
-    ejeArboles: 'Árboles',
-  },
-  carga: 'Cargando las cifras del censo',
-  mapaCalor: {
-    titulo: 'Mapa de calor por sector',
-    descripcion: 'Un clic en un sector lo elige como filtro de todo el tablero',
-    metrica: 'Qué mide el mapa',
     arboles: 'Árboles',
-    co2: 'CO₂',
-    dap: 'DAP medio',
-    menos: 'menos',
-    mas: 'más',
-    etiquetaSector: '{sector} {valor}',
-    columnaSector: 'Sector',
-    sinDato: 'sin dato',
+    especies: 'Especies',
+    sectores: 'Sectores',
   },
-  especies: {
-    titulo: 'Especies',
-    descripcion: 'Un clic en una especie la elige como filtro de todo el tablero',
-    total: 'árboles',
-    columnaEspecie: 'Especie',
-    columnaArboles: 'Árboles',
-    otras: 'Otras',
-    sinNombre: 'Sin especie identificada',
+  // Dona de vivos y muertos de todo el campus
+  proporcion: {
+    titulo: 'Vivos y muertos',
+    descripcion: 'Árboles vivos y muertos del campus',
+    columna: 'Estado',
+    valor: 'Árboles',
+    porcentaje: 'Porcentaje',
+    vivos: 'Vivos',
+    muertos: 'Muertos',
+    porcentajeTexto: '{n} %',
+    leyenda: '{estado}: {n} ({porcentaje} %)',
+    alternativa:
+      'Gráfico de dona: {vivos} vivos ({pctVivos} %) y {muertos} muertos ({pctMuertos} %).',
   },
-  estado: {
-    titulo: 'Estado por sector',
-    descripcion: 'Árboles por estado general, al 100 % de cada sector',
-    columnaSector: 'Sector',
-    sinDato: 'Sin dato',
-    etiquetaBarra: '{sector}: {estado}, {n}',
+  sector: {
+    titulo: 'Distribución por sector',
+    arboles: {
+      titulo: 'Árboles por sector',
+      descripcion: 'Árboles de cada sector: vivos y, entre paréntesis, los muertos',
+      columna: 'Sector',
+      valor: 'Árboles',
+      vivos: 'Vivos',
+    },
+    especies: {
+      titulo: 'Especies por sector',
+      descripcion: 'Especies distintas de cada sector',
+      columna: 'Sector',
+      valor: 'Especies',
+    },
   },
-  nativas: {
-    titulo: 'Nativas y exóticas',
-    descripcion: 'Según el origen que dice la planilla',
-    nativas: 'Nativas',
-    exoticas: 'Exóticas',
-    sinDato: 'Sin dato',
-    columnaGrupo: 'Árboles',
-    etiquetaMedia: '{p} % nativas',
+  especie: {
+    titulo: 'Por especie',
+    // La fila que va debajo del Top sin competir en él
+    fueraDelRanking: 'No identificado (fuera del ranking)',
+    // Lo que el texto alternativo añade sobre esa fila
+    alternativaAparte: 'Aparte, {etiqueta}: {texto}.',
+    ejemplares: {
+      titulo: `Top ${ESPECIES_EN_EL_TOP} por número de árboles`,
+      descripcion: 'Árboles de cada especie: vivos y, entre paréntesis, los muertos',
+      columna: 'Especie',
+      valor: 'Árboles',
+      enRevision: 'En revisión',
+      sinEspecie: '{n} árboles sin especie identificada no aparecen',
+      sinEspecieUno: '1 árbol sin especie identificada no aparece',
+    },
+    altura: {
+      titulo: `Top ${ESPECIES_EN_EL_TOP} por altura promedio`,
+      descripcion: 'Altura promedio de los árboles medidos, con su mínimo y su máximo',
+      columna: 'Especie',
+      promedio: 'Promedio',
+      minimo: 'Mínimo',
+      maximo: 'Máximo',
+      medidos: 'Árboles medidos',
+      rango: 'mín. {minimo}, máx. {maximo}',
+    },
+    co2: {
+      titulo: `Top ${ESPECIES_EN_EL_TOP} por CO₂ almacenado (total)`,
+      descripcion: 'CO₂ almacenado en total por cada especie con dato',
+      soloConDato: 'Solo especies con dato de CO₂',
+      columna: 'Especie',
+      total: 'CO₂ almacenado (total)',
+      sinDato: 'Árboles sin dato',
+      // Aviso bajo el gráfico: los árboles sin CO₂ no entran a la suma
+      sinDatoNota: '{n} árboles sin dato de CO₂ no se suman',
+      sinDatoNotaUno: '1 árbol sin dato de CO₂ no se suma',
+    },
   },
-  dispersion: {
-    titulo: 'DAP y altura',
-    descripcion:
-      'Color: especie. Tamaño: CO₂ almacenado (simulado). Un clic en un punto abre su cartilla',
-    ejeX: 'DAP (cm)',
-    ejeY: 'Altura (m)',
-    tamano: 'Tamaño: CO₂ almacenado',
-    sinMedidas: '{n} árboles sin DAP o sin altura no aparecen',
-    sinMedidasUno: '1 árbol sin DAP o sin altura no aparece',
-    etiquetaPunto: '{codigo}, {especie}, DAP {dap} cm, altura {altura} m. Abrir la cartilla',
-    columnaCodigo: 'Árbol',
-    columnaEspecie: 'Especie',
-    columnaDap: 'DAP (cm)',
-    columnaAltura: 'Altura (m)',
-    columnaCo2: 'CO₂ (simulado)',
-  },
-  histograma: {
-    titulo: 'Distribución del DAP',
-    descripcion: 'Árboles por rango de diámetro',
-    ejeX: 'DAP (cm)',
-    columnaRango: 'Rango de DAP (cm)',
-    columnaArboles: 'Árboles',
-    rango: '{desde} a {hasta}',
-    sinDap: '{n} árboles sin DAP no aparecen',
-    sinDapUno: '1 árbol sin DAP no aparece',
-  },
-  tabla: { ver: 'Ver {grafico} como tabla', regionDe: 'Tabla de {grafico}' },
+  tablaConDesplazamiento: 'Tabla (se desplaza hacia los lados en pantallas angostas)',
   sinDato: 'Sin dato',
+  verTabla: 'Ver datos en tabla',
+  leyenda: 'Leyenda',
+  // Texto alternativo de los gráficos de barras y de alturas
+  alternativa: 'Gráfico «{titulo}» con {n} filas. El valor más alto es {mayor}.',
+  alternativaSinDatos: 'Gráfico «{titulo}» sin datos.',
 } as const
 
-// EL ESQUELETO MIENTRAS CARGA EL TABLERO TIENE SU FORMA (SIN NÚMEROS): LOS INDICADORES DE ARRIBA Y
-// UNAS TARJETAS DE GRÁFICO
-export const CANTIDAD_INDICADORES_TABLERO = 4
-export const TARJETAS_ESQUELETO_TABLERO = 4
+// LO QUE TARDA EL NÚMERO DE CADA TARJETA EN CONTAR DE 0 A SU VALOR (ms)
+export const DURACION_CONTEO_CIFRAS_MS = 800
 
-// CUÁNTAS SECCIONES ENTRAN ESCALONADAS AL ABRIR EL TABLERO (LAS DEMÁS ENTRAN CON LA ÚLTIMA)
-export const PASOS_ENTRADA_TABLERO = 5
+// CUÁNTAS TARJETAS Y CUÁNTOS GRÁFICOS DIBUJA EL ESQUELETO MIENTRAS CARGAN LAS CIFRAS (SOLO LA FORMA)
+export const ESQUELETO_CIFRAS = { tarjetas: 3, graficos: 3 } as const

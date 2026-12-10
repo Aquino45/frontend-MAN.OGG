@@ -4,8 +4,7 @@ import { useDeferredValue, useMemo, type CSSProperties } from 'react'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
-import { especiesPorZona } from '@/compartido/especiesPorZona'
-import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
+import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import {
   EXPLORAR_PASOS_ESCALONADO,
@@ -28,11 +27,8 @@ const FILAS_ESQUELETO = 6
 export function VistaExplorar() {
   const sectores = useSectoresDelCampus()
   const sectoresListos = sectores.estado === 'listo' ? sectores.sectores : null
-  const idsDeSectores = useMemo(
-    () => sectoresListos?.map((sector) => sector.properties.id) ?? null,
-    [sectoresListos],
-  )
-  const arboles = useArbolesDelCampus(idsDeSectores)
+  // Las tarjetas salen de /conteos (una fila por sector y especie): la página ya no pide los árboles
+  const conteos = useConteosDelCampus()
   const { filtros, cambiar, limpiar } = useFiltrosEnUrl()
   // El texto del buscador va por delante de la URL; la lista se filtra con un valor diferido
   const busqueda = useBusquedaLocal(filtros.busqueda, (texto) => cambiar({ busqueda: texto }, true))
@@ -40,10 +36,10 @@ export function VistaExplorar() {
 
   const especies = useMemo(
     () =>
-      sectoresListos && arboles.estado === 'listo'
-        ? especiesDeSector(especiesPorZona(arboles.arboles, sectoresListos))
+      sectoresListos && conteos.estado === 'listo'
+        ? especiesDeSector(sectoresListos, conteos.filas)
         : null,
-    [sectoresListos, arboles],
+    [sectoresListos, conteos],
   )
   const opcionesSector = useMemo(
     () => (sectoresListos ?? []).map((s) => ({ id: s.properties.id, nombre: s.properties.nombre })),
@@ -54,8 +50,8 @@ export function VistaExplorar() {
     [especies, filtrosDiferidos],
   )
 
-  const hayError = sectores.estado === 'error' || arboles.estado === 'error'
-  const reintentar = sectores.estado === 'error' ? sectores.reintentar : arboles.reintentar
+  const hayError = sectores.estado === 'error' || conteos.estado === 'error'
+  const reintentar = sectores.estado === 'error' ? sectores.reintentar : conteos.reintentar
   const listo = especies !== null
   // Solo la primera vez que se ve la lista las filas entran una tras otra
   const entrando = useEntradaEscalonada(visibles.length > 0)

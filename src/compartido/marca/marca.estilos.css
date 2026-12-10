@@ -176,7 +176,8 @@
   --marca-alto: var(--marca-cabecera-alto);
   display: flex;
   align-items: center;
-  gap: var(--espacio-3);
+  /* Aire simétrico a cada lado del separador: la mitad del alto de la UPeU (su área de resguardo) */
+  gap: calc(var(--upeu-alto) / 2);
   min-inline-size: 0;
 }
 
@@ -196,20 +197,12 @@
   opacity: 0.5;
 }
 
-/* Área de resguardo de la UPeU en la cabecera: la mitad de su alto a cada lado. Es horizontal;
-   arriba y abajo la cabecera ya deja más aire que eso. */
+/* La UPeU va primero, a ras del margen de la cabecera; su resguardo hacia el logo del censo es el
+   gap de .logo-marca. Arriba y abajo la cabecera ya deja más aire que media altura. */
 .logo-marca__upeu {
+  flex: none;
   display: flex;
   align-items: center;
-  padding-inline: calc(var(--upeu-alto) / 2);
-}
-
-/* Bajo 32rem no entra junto a «Menú» y el tema: va solo el wordmark */
-@media (width < 32rem) {
-  .logo-marca__separador,
-  .logo-marca__upeu {
-    display: none;
-  }
 }
 
 /* ---------- Co-marca completa (pie e Inicio) ---------- */

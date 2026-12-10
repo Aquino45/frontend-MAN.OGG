@@ -23,6 +23,8 @@ interface PropsMarcadoresArboles extends PropsComunes {
   // Sector al que pertenecen los árboles: la cascada es la primera vez que se entra en él
   sectorId: number
   arboles: readonly ArbolFeature[]
+  // Especie seleccionada en la lista: sus árboles se dibujan como estrella
+  claveEspecie: string | null
 }
 
 function crearElementoDelMarcador(): HTMLDivElement {
@@ -49,7 +51,7 @@ function MarcadorArbol({
   }, [mapa, elemento, longitud, latitud])
 
   // El lienzo mide lo que mide su dibujo: el diámetro del punto, o el lado de la estrella
-  const lado = SATELITE_RADIO_PUNTO_PX * 2 * (punto.arbol.destacado ? MAPA_ESCALA_ESTRELLA : 1)
+  const lado = SATELITE_RADIO_PUNTO_PX * 2 * (punto.deEspecieResaltada ? MAPA_ESCALA_ESTRELLA : 1)
   return createPortal(
     <svg
       className={`${SATELITE_CLASE_MARCADOR_ARBOL}__lienzo`}
@@ -64,6 +66,7 @@ function MarcadorArbol({
         paso={punto.paso}
         conCascada={conCascada}
         resaltado={punto.arbol.codigo === codigoResaltado}
+        deEspecieResaltada={punto.deEspecieResaltada}
         onResaltar={onResaltar}
         onAbrir={onAbrir}
       />
@@ -72,9 +75,14 @@ function MarcadorArbol({
   )
 }
 
-export function MarcadoresArboles({ sectorId, arboles, ...comunes }: PropsMarcadoresArboles) {
+export function MarcadoresArboles({
+  sectorId,
+  arboles,
+  claveEspecie,
+  ...comunes
+}: PropsMarcadoresArboles) {
   const conCascada = useCascadaDeSector(sectorId)
-  return puntosDeArboles(arboles).map((punto) => (
+  return puntosDeArboles(arboles, claveEspecie).map((punto) => (
     <MarcadorArbol key={punto.arbol.codigo} punto={punto} conCascada={conCascada} {...comunes} />
   ))
 }

@@ -1,5 +1,5 @@
 // El punto de un árbol en el mapa, uno solo para las tres vistas: un círculo, o una estrella más
-// grande si el árbol es destacado. Lleva el nombre accesible, el foco, el hover y la apertura con
+// grande si el árbol es de la especie seleccionada en la lista. Lleva el nombre accesible, el foco, el hover y la apertura con
 // clic, Enter o espacio. El mapa ilustrado lo dibuja dentro de su SVG; Calles y Satélite, dentro
 // del SVG de cada marcador. No pide datos.
 import type { CSSProperties, KeyboardEvent } from 'react'
@@ -22,6 +22,8 @@ interface PropsPuntoArbol {
   // La cascada es solo la primera vez que se entra al sector
   conCascada: boolean
   resaltado: boolean
+  // Es de la especie seleccionada: se dibuja como estrella y su nombre accesible lo dice
+  deEspecieResaltada: boolean
   onResaltar: (codigo: string | null) => void
   onAbrir: (codigo: string) => void
 }
@@ -33,13 +35,14 @@ export function PuntoArbol({
   paso,
   conCascada,
   resaltado,
+  deEspecieResaltada,
   onResaltar,
   onAbrir,
 }: PropsPuntoArbol) {
-  const { codigo, destacado } = arbol
+  const { codigo } = arbol
   const clases = [
     'punto-arbol',
-    destacado && 'punto-arbol--destacado',
+    deEspecieResaltada && 'punto-arbol--especie',
     resaltado && 'punto-arbol--resaltado',
   ].filter(Boolean)
   const propsComunes = {
@@ -49,7 +52,7 @@ export function PuntoArbol({
     'data-codigo': codigo,
     'data-cascada': conCascada,
     style: { '--indice': paso } as CSSProperties,
-    'aria-label': nombreAccesibleArbol(arbol, TEXTOS_PANEL.sinNombreComun),
+    'aria-label': nombreAccesibleArbol(arbol, TEXTOS_PANEL.sinNombreComun, deEspecieResaltada),
     onPointerEnter: () => onResaltar(codigo),
     onPointerLeave: () => onResaltar(null),
     onFocus: () => onResaltar(codigo),
@@ -61,7 +64,7 @@ export function PuntoArbol({
       onAbrir(codigo)
     },
   }
-  if (destacado) {
+  if (deEspecieResaltada) {
     return (
       <EstrellaArbol {...propsComunes} centro={centro} tamano={radio * 2 * MAPA_ESCALA_ESTRELLA} />
     )

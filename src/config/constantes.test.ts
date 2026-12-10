@@ -14,6 +14,7 @@ import {
   SONIDO_ENTRADA_ALTERNA,
   TEMAS,
   TEXTOS_ENTRADA_ALTERNA,
+  TEXTOS_INICIO,
 } from './constantes'
 
 describe('constantes de la entrada al mapa', () => {
@@ -106,5 +107,13 @@ describe('tablas de pesos de las variantes', () => {
   it('los glifos de árbol tienen pesos positivos', () => {
     expect(Object.keys(PESOS_GLIFOS_ARBOL).length).toBeGreaterThanOrEqual(2)
     Object.values(PESOS_GLIFOS_ARBOL).forEach((peso) => expect(peso).toBeGreaterThan(0))
+  })
+})
+
+describe('textos de Inicio', () => {
+  it('ya no hay textos de la insignia «Especies registradas» de la portada', () => {
+    expect('contadorEspecies' in TEXTOS_INICIO).toBe(false)
+    expect('contadorCargando' in TEXTOS_INICIO).toBe(false)
+    expect(JSON.stringify(TEXTOS_INICIO)).not.toMatch(/especies registradas/i)
   })
 })

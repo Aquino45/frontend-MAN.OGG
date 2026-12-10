@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { NOMBRE_PRODUCTO, RUTAS, TEXTOS_ARMAZON, TEXTOS_MARCA } from '@/config/constantes'
 import marcaCss from '@/compartido/marca/marca.estilos.css?raw'
 import escalaTokens from '@/styles/escala.tokens.css?raw'
+import tokensCss from '@/styles/tokens.css?raw'
 import estilosCss from '../estilos.css?raw'
 import { Cabecera } from './Cabecera'
 
@@ -39,19 +40,43 @@ describe('Cabecera', () => {
     )
   })
 
-  it('la UPeU mide 32 px de alto, va alineada con su área de resguardo y sale desde 32rem', () => {
+  it('la UPeU mide 32 px de alto, con su resguardo en la co-marca', () => {
     expect(escalaTokens).toMatch(/--upeu-alto:\s*2rem/)
     expect(marcaCss).toMatch(/\.logo-upeu__imagen\s*\{[^}]*block-size:\s*var\(--upeu-alto\)/)
     expect(marcaCss).toMatch(
       /\.co-marca__resguardo\s*\{[^}]*padding:\s*calc\(var\(--upeu-alto\) \/ 2\)/,
     )
-    // En la cabecera el resguardo es horizontal: arriba y abajo ya sobra aire y no crece de 76 px
-    expect(marcaCss).toMatch(
-      /\.logo-marca__upeu\s*\{[^}]*padding-inline:\s*calc\(var\(--upeu-alto\) \/ 2\)/,
+  })
+
+  it('el logo de la UPeU va primero, luego el separador y luego el logo del censo', () => {
+    const { container } = verCabecera(RUTAS.inicio)
+    const identidad = container.querySelector('.armazon-cabecera__identidad') as HTMLElement
+    const hijos = [...identidad.children].map((hijo) => hijo.className)
+    expect(hijos).toEqual(['logo-marca__upeu', 'logo-marca__separador', 'armazon-cabecera__marca'])
+    // El orden visual es el del documento (nada lo reordena con CSS) y el lector lo lee igual
+    expect(marcaCss).not.toMatch(/\.logo-marca[^{]*\{[^}]*\border:/)
+    expect(identidad.querySelector('.logo-marca__upeu img')).not.toBeNull()
+    expect(identidad.querySelector('.logo-marca__separador')?.getAttribute('aria-hidden')).toBe(
+      'true',
     )
-    // Debajo de 32rem no entra: va solo el wordmark
+  })
+
+  it('el espaciado es simétrico: el mismo aire a cada lado del separador, de media altura de la UPeU', () => {
+    expect(marcaCss).toMatch(/\.logo-marca\s*\{[^}]*gap:\s*calc\(var\(--upeu-alto\) \/ 2\)/)
+    // La UPeU ya no lleva relleno propio: el aire entre los dos logos sale solo del gap
+    expect(marcaCss).not.toMatch(/\.logo-marca__upeu\s*\{[^}]*padding/)
+    // El separador usa un token que cambia con el tema, así se ve en oscuro y en claro
     expect(marcaCss).toMatch(
-      /@media \(width < 32rem\)\s*\{[^}]*\.logo-marca__separador,\s*\.logo-marca__upeu\s*\{\s*display:\s*none/,
+      /\.logo-marca__separador,\s*\.co-marca__separador\s*\{[^}]*var\(--color-texto-tenue\)/,
+    )
+  })
+
+  it('en escritorio y en móvil la UPeU cambia de versión con el tema: azul sobre claro, blanca sobre oscuro', () => {
+    expect(marcaCss).toMatch(
+      /:root\[data-tema='claro'\] \.logo-upeu__imagen--claro\s*\{\s*display:\s*block/,
+    )
+    expect(marcaCss).toMatch(
+      /:root\[data-tema='claro'\] \.logo-upeu__imagen--oscuro\s*\{\s*display:\s*none/,
     )
   })
 
@@ -117,7 +142,7 @@ describe('Cabecera', () => {
     expect(screen.getByRole('button', { name: /tema/i })).toBeInTheDocument()
   })
 
-  it('la navegación trae los 4 enlaces: Inicio, Mapa, Especies y Cifras, en ese orden', () => {
+  it('la navegación trae los 5 enlaces: Inicio, Mapa, Especies, Cifras y Colaboradores, en ese orden', () => {
     verCabecera(RUTAS.inicio)
     const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
     const enlaces = within(navegacion).getAllByRole('link')
@@ -126,12 +151,14 @@ describe('Cabecera', () => {
       TEXTOS_ARMAZON.mapa,
       TEXTOS_ARMAZON.especies,
       TEXTOS_ARMAZON.cifras,
+      TEXTOS_ARMAZON.colaboradores,
     ])
     expect(enlaces.map((enlace) => enlace.getAttribute('href'))).toEqual([
       RUTAS.inicio,
       RUTAS.mapa,
       RUTAS.especies,
       RUTAS.cifras,
+      RUTAS.colaboradores,
     ])
   })
 
@@ -186,6 +213,36 @@ describe('Cabecera', () => {
   })
 })
 
+describe('Cabecera: orden de tabulación', () => {
+  it('sigue al orden visual: marca, «Menú», enlaces y tema', () => {
+    const { container } = verCabecera(RUTAS.inicio)
+    const enfocables = [...container.querySelectorAll('a[href], button')].map(
+      (nodo) => nodo.getAttribute('aria-label') ?? nodo.textContent,
+    )
+    expect(enfocables.slice(0, 3)).toEqual([
+      NOMBRE_PRODUCTO,
+      TEXTOS_ARMAZON.menu,
+      TEXTOS_ARMAZON.inicio,
+    ])
+    expect(enfocables[enfocables.length - 1]).toMatch(/tema/i)
+    expect(enfocables).toHaveLength(8)
+  })
+
+  it('en escritorio ningún «order» de CSS cambia ese orden', () => {
+    const fueraDelCelular = estilosCss.split('@media (width < 48rem)')[0]
+    expect(fueraDelCelular).not.toMatch(/(?<![\w-])order:/)
+  })
+
+  it('la UPeU no recibe foco y su texto alternativo nombra a la universidad', () => {
+    const { container } = verCabecera(RUTAS.inicio)
+    const upeu = container.querySelector('.logo-marca__upeu') as HTMLElement
+    expect(upeu.querySelector('a, button, [tabindex]')).toBeNull()
+    for (const imagen of upeu.querySelectorAll('img')) {
+      expect(imagen).toHaveAttribute('alt', TEXTOS_MARCA.upeu)
+    }
+  })
+})
+
 describe('Cabecera: tipografía de los enlaces', () => {
   const regla = /\.armazon-cabecera__enlace\s*\{([^}]*)\}/.exec(estilosCss)?.[1] ?? ''
   const tamano = /--texto-sm:\s*([\d.]+)rem/.exec(escalaTokens)?.[1]
@@ -227,12 +284,18 @@ describe('Cabecera: estilos', () => {
     expect(estilosCss).toMatch(/\.armazon-cabecera__menu\s*\{[^}]*display:\s*none/)
   })
 
-  it('a 360 px la cabecera es de una sola fila: el logo encoge y las acciones no', () => {
-    expect(estilosCss).toMatch(/\.armazon-cabecera__identidad\s*\{[^}]*flex:\s*1 1 0/)
-    expect(estilosCss).toMatch(/\.armazon-cabecera__identidad\s*\{[^}]*min-inline-size:\s*0/)
+  it('la UPeU se ve en todos los anchos; bajo 32rem los logos van en su propia fila', () => {
+    expect(marcaCss).not.toMatch(/\.logo-marca__upeu[^{]*\{\s*display:\s*none/)
+    expect(estilosCss).toMatch(
+      /@media \(width < 32rem\)\s*\{[\s\S]*\.armazon-cabecera__identidad\s*\{[^}]*flex-basis:\s*100%/,
+    )
+    // Más baja en el celular, para que quepan los dos hasta en 320 px
+    expect(escalaTokens).toMatch(
+      /@media \(width < 32rem\)\s*\{\s*:root\s*\{[^}]*--upeu-alto:\s*1\.75rem/,
+    )
+    // La hoja del mapa descuenta las dos filas
+    expect(tokensCss).toMatch(/@media \(width < 32rem\)\s*\{\s*:root\s*\{[^}]*--alto-cabecera:/)
     expect(estilosCss).not.toMatch(/text-overflow:\s*ellipsis/)
-    expect(estilosCss).not.toMatch(/white-space:\s*nowrap/)
-    expect(estilosCss).toMatch(/\.armazon-cabecera__acciones\s*\{[^}]*flex:\s*none/)
     expect(estilosCss).toMatch(
       /\.armazon-cabecera\s*\{[^}]*min-block-size:\s*var\(--alto-cabecera\)/,
     )

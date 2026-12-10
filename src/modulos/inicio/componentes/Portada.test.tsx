@@ -1,18 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ID_TITULO_ESPECIES, NOMBRE_CAMPUS, RUTAS, TEXTOS_INICIO } from '@/config/constantes'
 import { Portada } from './Portada'
 
-const TOTAL_DE_PRUEBA = 12
-
-function verPortada(
-  cantidadSectores: number | null,
-  totalArboles: number | null = TOTAL_DE_PRUEBA,
-) {
+function verPortada(cantidadSectores: number | null) {
   return render(
     <MemoryRouter>
-      <Portada cantidadSectores={cantidadSectores} totalArboles={totalArboles} />
+      <Portada cantidadSectores={cantidadSectores} />
     </MemoryRouter>,
   )
 }
@@ -51,6 +46,15 @@ describe('Portada', () => {
     expect(acento).toHaveTextContent(TEXTOS_INICIO.tituloPortadaAcento)
   })
 
+  it('el título es «Biblioteca de árboles», con «árboles» en el acento, y el subtexto el nuevo', () => {
+    const { container } = verPortada(5)
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Biblioteca de árboles')
+    expect(container.querySelector('h1 .inicio-portada__acento')?.textContent).toBe('árboles')
+    expect(container.querySelector('.inicio-portada__frase')?.textContent).toBe(
+      'Explora el campus de la UPeU árbol por árbol: conoce sus especies, su historia y cuánto CO₂ almacenan.',
+    )
+  })
+
   it('muestra la frase y el enlace principal al mapa con una flecha decorativa', () => {
     const { container } = verPortada(5)
     expect(screen.getByText(TEXTOS_INICIO.frasePortada)).toBeInTheDocument()
@@ -67,32 +71,27 @@ describe('Portada', () => {
     expect(foto?.getAttribute('src')).toMatch(/fondo-upeu/)
   })
 
-  it('el contador muestra solo el total que llega por props, sin desglose', () => {
-    verPortada(5, 107)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
-    expect(contador).toHaveTextContent('107')
-    expect(contador.textContent).toBe(`${TEXTOS_INICIO.contadorArboles}107`)
-    expect(contador.querySelector('.inicio-portada__contador-detalle')).toBeNull()
+  it('ya no lleva la insignia «Especies registradas» ni su número, con datos o sin ellos', () => {
+    const { container, unmount } = verPortada(5)
+    expect(screen.queryByRole('group')).toBeNull()
+    expect(container).not.toHaveTextContent(/especies registradas/i)
+    expect(container.querySelector('[class*="contador"]')).toBeNull()
+    unmount()
+    const sinDatos = verPortada(null)
+    expect(sinDatos.container.querySelector('[class*="contador"]')).toBeNull()
   })
 
-  it('un total de cero se muestra como cero, no como «cargando»', () => {
-    verPortada(5, 0)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
-    expect(contador).toHaveTextContent('0')
-    expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
-      'aria-busy',
-      'false',
-    )
-  })
-
-  it('sin datos (cargando o con error) el contador no inventa un número', () => {
-    verPortada(null, null)
-    const contador = screen.getByRole('group', { name: TEXTOS_INICIO.contadorArboles })
-    expect(contador.querySelector('.inicio-portada__contador-valor')).toHaveAttribute(
-      'aria-busy',
-      'true',
-    )
-    expect(contador.textContent).not.toMatch(/\d/)
+  it('la portada sigue teniendo el h1, la frase y los dos botones, sin hueco: el texto es lo primero sobre la foto', () => {
+    const { container } = verPortada(5)
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText(TEXTOS_INICIO.frasePortada)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: TEXTOS_INICIO.explorarMapa })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: TEXTOS_INICIO.verEspecies })).toBeInTheDocument()
+    const hijos = [...(container.querySelector('.inicio-portada')?.children ?? [])]
+    expect(hijos.map((hijo) => hijo.className.split(' ')[0])).toEqual([
+      'inicio-portada__foto',
+      'inicio-portada__contenido',
+    ])
   })
 
   it('el enlace principal es el botón del sistema con forma de píldora', () => {
@@ -120,6 +119,10 @@ describe('Portada', () => {
     titulo.remove()
   })
 
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
   it('el principal sigue primero y hay un solo botón por objetivo', () => {
     const { container } = verPortada(5)
     const botones = container.querySelectorAll('.inicio-portada__acciones a')
@@ -127,5 +130,17 @@ describe('Portada', () => {
       TEXTOS_INICIO.explorarMapa,
       TEXTOS_INICIO.verEspecies,
     ])
+  })
+
+  it('muestra el acceso al panel administrativo solo cuando VITE_URL_PANEL está configurado', () => {
+    vi.stubEnv('VITE_URL_PANEL', '')
+    const sinPanel = verPortada(5)
+    expect(screen.queryByRole('link', { name: TEXTOS_INICIO.accesoPanel })).toBeNull()
+    sinPanel.unmount()
+
+    vi.stubEnv('VITE_URL_PANEL', 'https://panel.prueba.invalid/panel-censo/')
+    verPortada(5)
+    const enlace = screen.getByRole('link', { name: TEXTOS_INICIO.accesoPanel })
+    expect(enlace).toHaveAttribute('href', 'https://panel.prueba.invalid/panel-censo/')
   })
 })

@@ -1,0 +1,46 @@
+/* Un color por sector del mapa: paleta categórica de 8, por tema. Con follaje.tokens.css, es otro de los ÚNICOS
+   lugares con colores sueltos. El sector toma el de su id (módulo 8, ver modulos/mapa/lib/colorSector.ts).
+   Cada color se ve a 3:1 o más sobre el fondo y la superficie de su tema, los 8 se separan entre sí y el
+   nombre del sector se lee sobre el relleno a 4.5:1 o más (lo comprueba sectores.contraste.test.ts). Los tonos
+   varían en matiz y en claridad (azul, verde, ámbar, morado, coral, rosa, lima, naranja) para que
+   también se distingan con daltonismo. */
+:root {
+  --sector-color-0: #5fc8ff;
+  --sector-color-1: #3ddc97;
+  --sector-color-2: #ffb000;
+  --sector-color-3: #b6a0ff;
+  --sector-color-4: #ff6b8a;
+  --sector-color-5: #e58bd0;
+  --sector-color-6: #d4e157;
+  --sector-color-7: #ff7a59;
+  /* Relleno semitransparente del sector, en reposo y activo (porcentaje del color sobre el fondo) */
+  --sector-relleno-reposo: 25%;
+  --sector-relleno-activo: 30%;
+}
+
+/* En claro, los mismos 8 tonos más oscuros para verse sobre el fondo claro */
+:root[data-tema='claro'] {
+  --sector-color-0: #0067b8;
+  --sector-color-1: #007a4d;
+  --sector-color-2: #b36200;
+  --sector-color-3: #5b3fc4;
+  --sector-color-4: #b3123f;
+  --sector-color-5: #a3267f;
+  --sector-color-6: #6b7a00;
+  --sector-color-7: #c2410c;
+}
+
+/* Los mismos colores, macizos y oscuros, para el mapa de Inicio: llevan texto blanco encima a 4.5:1 o más
+   y valen igual en los dos temas. Al pasar el puntero o enfocar se mezclan con la sombra (más intensos). */
+:root {
+  --sector-solido-0: #1a6fd0;
+  --sector-solido-1: #0f5c32;
+  --sector-solido-2: #9a6700;
+  --sector-solido-3: #6a2c91;
+  --sector-solido-4: #c62f55;
+  --sector-solido-5: #9c2475;
+  --sector-solido-6: #566200;
+  --sector-solido-7: #a8430f;
+  --sector-solido-sombra: #000000;
+  --sector-solido-intensidad: 78%;
+}

@@ -1,9 +1,12 @@
+import tokensBase from '@/styles/tokens.css?raw'
+import estilosFoto from './estilos.css?raw'
+import estilosEstados from '@/compartido/estados.estilos.css?raw'
 import { describe, expect, it } from 'vitest'
 import estilosBase from './estilos.css?raw'
-import estilosBloques from './indicadores.estilos.css?raw'
+import estilosEspecie from './especie.estilos.css?raw'
 
-// Toda la hoja de la cartilla: la base y la de indicadores y bloques
-const estilosCss = [estilosBase, estilosBloques].join('\n')
+// Toda la hoja de la cartilla: la base, la de la especie y la del CO₂
+const estilosCss = [estilosBase, estilosEspecie].join('\n')
 
 // Cuerpo de la primera regla cuyo selector es exactamente `selector`
 function reglaDe(selector: string): string {
@@ -12,9 +15,15 @@ function reglaDe(selector: string): string {
   return estilosCss.slice(estilosCss.indexOf('{', inicio), estilosCss.indexOf('}', inicio))
 }
 
-describe('estilos de la cartilla', () => {
-  it('los indicadores pasan a una columna en un panel angosto', () => {
-    expect(estilosCss).toMatch(/@container \(max-width: [\d.]+rem\)/)
+describe('estilos de la cartilla por especie', () => {
+  it('cada hoja cabe en ~300 líneas', () => {
+    for (const hoja of [estilosBase, estilosEspecie]) {
+      expect(hoja.split('\n').length).toBeLessThanOrEqual(300)
+    }
+  })
+
+  it('sin colores literales: todo sale de tokens', () => {
+    expect(estilosCss).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
   })
 
   it('con movimiento reducido el fundido se apaga', () => {
@@ -23,51 +32,34 @@ describe('estilos de la cartilla', () => {
     expect(reducido).toContain('animation: none')
   })
 
-  it('cada hoja cabe en ~300 líneas', () => {
-    expect(estilosBase.split('\n').length).toBeLessThanOrEqual(300)
-    expect(estilosBloques.split('\n').length).toBeLessThanOrEqual(300)
+  it('la cartilla entra con un solo fundido, sin escalonado', () => {
+    expect(estilosCss).toMatch(
+      /\.cartilla\s*\{[^}]*animation:\s*entrada-cartilla var\(--duracion-fundido\)/,
+    )
+    expect(estilosCss).not.toMatch(/animation-delay|retraso-escalonado|entrada-bloque/)
   })
 })
 
-// Estos tests leen el CSS; la comprobación visual a 360 px de S02-D002 (claro y oscuro)
-// se hace aparte, en el navegador.
 describe('cartilla a 360 px: reglas que evitan el desborde', () => {
-  it('la franja del código puede pasar a 2 líneas', () => {
+  it('la franja puede pasar a 2 líneas', () => {
     expect(reglaDe('.cartilla__franja')).toMatch(/flex-wrap:\s*wrap/)
   })
 
-  it('código, sector, chip de estado y nombres se parten en vez de desbordar', () => {
+  it('nombres y textos largos se parten en vez de desbordar', () => {
     for (const selector of [
-      '.cartilla__codigo',
       '.cartilla__sector',
-      '.chip-estado',
-      '.chip',
       '.encabezado-arbol__nombre',
       '.encabezado-arbol__cientifico',
-      '.estados-arbol__valor',
-      '.tarjeta__valor',
+      '.texto-especie__cuerpo',
     ]) {
       expect(reglaDe(selector), selector).toMatch(/overflow-wrap:\s*anywhere/)
     }
   })
 
   it('los hijos de flex y grid pueden encogerse (min-width: 0)', () => {
-    for (const selector of [
-      '.cartilla__codigo',
-      '.cartilla__sector',
-      '.tarjeta',
-      '.estados-arbol__campo',
-      '.bloque-co2__columna',
-      '.indicador-dap__dato',
-      '.indicador-copa__valores',
-    ]) {
+    for (const selector of ['.cartilla__sector', '.dato-especie', '.bloque-co2__columna']) {
       expect(reglaDe(selector), selector).toMatch(/min-inline-size:\s*0/)
     }
-  })
-
-  it('el chip de estado va en su propia fila bajo la foto, no encima del texto', () => {
-    expect(reglaDe('.foto-arbol__estado')).not.toMatch(/position:\s*absolute/)
-    expect(reglaDe('.foto-arbol__estado')).toMatch(/min-inline-size:\s*0/)
   })
 
   it('«Foto pendiente» lleva el sprite más chico', () => {
@@ -76,41 +68,49 @@ describe('cartilla a 360 px: reglas que evitan el desborde', () => {
     )
   })
 
-  it('el valor de la copa puede partirse', () => {
-    expect(reglaDe('.indicador-copa__valor')).not.toMatch(/white-space:\s*nowrap/)
+  it('el título que recibe el foco por programa no dibuja anillo', () => {
+    expect(reglaDe('.encabezado-arbol__nombre:focus')).toMatch(/outline:\s*none/)
+  })
+})
+
+describe('texto provisional', () => {
+  it('se distingue sin color: borde punteado y la palabra «Texto provisional»', () => {
+    expect(reglaDe('.texto-provisional')).toMatch(/border:[^;]*dashed/)
+    expect(reglaDe('.texto-provisional__marca')).toMatch(/text-transform:\s*uppercase/)
   })
 })
 
 describe('cartilla: sistema de diseño', () => {
-  it('sin valores sueltos: tracking en px, gap de 2 px, 12rem ni multiplicadores', () => {
-    expect(estilosCss).not.toMatch(/letter-spacing:\s*-?\d+px/)
-    expect(estilosCss).not.toMatch(/gap:\s*2px/)
-    expect(estilosCss).not.toContain('12rem')
-    expect(estilosCss).not.toMatch(/calc\(var\(--texto-cartilla-valor\)/)
-  })
-
-  it('el «Sin dato» del bloque de CO₂ toma el color del texto del bloque', () => {
+  it('«Sin dato» del bloque de CO₂ toma el color del texto del bloque', () => {
     expect(estilosCss).toMatch(/\.bloque-co2 \.sin-dato\s*\{[^}]*color:\s*var\(--color-co2-texto\)/)
-  })
-
-  it('el título que recibe el foco por programa no dibuja anillo', () => {
-    expect(estilosCss).not.toMatch(/\.encabezado-arbol__nombre:focus-visible/)
-    expect(reglaDe('.encabezado-arbol__nombre:focus')).toMatch(/outline:\s*none/)
-  })
-
-  it('radios: tarjetas y cartilla 16, chips 4; la cartilla entra con un fundido, sin escalonado', () => {
-    expect(reglaDe('.cartilla')).toMatch(/border-radius:\s*var\(--radio-tarjeta\)/)
-    expect(reglaDe('.tarjeta')).toMatch(/border-radius:\s*var\(--radio-tarjeta\)/)
-    expect(reglaDe('.chip')).toMatch(/border-radius:\s*var\(--radio-chip\)/)
-    expect(estilosCss).toMatch(
-      /\.cartilla\s*\{[^}]*animation:\s*entrada-cartilla var\(--duracion-fundido\)/,
-    )
-    expect(estilosCss).toMatch(/@keyframes entrada-cartilla\s*\{\s*from\s*\{\s*opacity:\s*0;\s*\}/)
-    expect(estilosCss).not.toMatch(/animation-delay|retraso-escalonado|entrada-bloque/)
-    expect(estilosCss).not.toMatch(/translateY|scale\(/)
   })
 
   it('las cifras de la cartilla usan números tabulares', () => {
     expect(estilosCss).toMatch(/tabular-nums/)
+  })
+
+  it('en un panel angosto el bloque de CO₂ se envuelve', () => {
+    expect(estilosCss).toMatch(/@container \(max-width: [\d.]+rem\)/)
+  })
+})
+
+describe('Cartilla: encuadre de la foto', () => {
+  it('el marco es 4:5 y la foto apaisada se muestra entera', () => {
+    expect(tokensBase).toMatch(/--foto-proporcion:\s*4 \/ 5;/)
+    expect(estilosFoto).toMatch(/\.foto-arbol__imagen--apaisada\s*\{[^}]*object-fit:\s*contain/)
+  })
+})
+
+describe('Cartilla: alto de la foto en escritorio', () => {
+  const escritorio =
+    /@media \(min-width: 56rem\)\s*\{[\s\S]*?max-block-size:\s*var\(--foto-alto-maximo\)/
+
+  it('tiene un tope de 40vh para que el nombre de la especie quede a la vista', () => {
+    expect(tokensBase).toMatch(/--foto-alto-maximo:\s*40vh;/)
+    expect(estilosFoto).toMatch(escritorio)
+  })
+
+  it('el esqueleto de carga usa el mismo tope, así la cartilla no salta al llegar', () => {
+    expect(estilosEstados).toMatch(escritorio)
   })
 })

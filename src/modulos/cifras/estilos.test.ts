@@ -1,43 +1,46 @@
 import { describe, expect, it } from 'vitest'
-import estilosCss from './estilos.css?raw'
+import base from './estilos.css?raw'
+import graficos from './graficos.estilos.css?raw'
 
-// Cuerpo de la primera regla cuyo selector es exactamente `selector`
-function reglaDe(selector: string): string {
-  const inicio = estilosCss.indexOf(`${selector} {`)
-  if (inicio === -1) return ''
-  return estilosCss.slice(estilosCss.indexOf('{', inicio), estilosCss.indexOf('}', inicio))
-}
+const css = `${base}\n${graficos}`.replace(/\/\*[\s\S]*?\*\//g, '')
 
 describe('estilos de Cifras', () => {
-  it('usa solo tokens: sin colores literales ni fuente pixel', () => {
-    expect(estilosCss).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)
-    expect(estilosCss).not.toContain('--fuente-pixel')
+  it('las transiciones solo mueven transform y opacity', () => {
+    const declaraciones = [...css.matchAll(/(?<![\w-])transition:\s*([^;]+);/g)]
+    expect(declaraciones.length).toBeGreaterThan(0)
+    for (const [, valor] of declaraciones) {
+      for (const parte of valor.split(/,(?![^(]*\))/)) {
+        expect(parte.trim()).toMatch(/^(transform|opacity)\s/)
+      }
+    }
   })
 
-  it('las barras se rellenan con el token del gráfico', () => {
-    expect(estilosCss).toMatch(
-      /\.cifras-grafico__relleno\s*\{[^}]*background:\s*var\(--grafico-relleno\)/,
+  it('con «reducir movimiento» todo se ve sin esperar a la entrada', () => {
+    const reducido = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'))
+    expect(reducido).toMatch(/\.cifras-entra[^{]*\{[^}]*opacity:\s*1/)
+    expect(reducido).toMatch(/transform:\s*none/)
+  })
+
+  it('los muertos se distinguen por una trama, no solo por el color', () => {
+    expect(css).toMatch(/\.cifras-grafico__tramo--muertos[^{]*\{[^}]*repeating-linear-gradient/)
+  })
+
+  it('ningún archivo pasa de unas 300 líneas', () => {
+    expect(base.split('\n').length).toBeLessThanOrEqual(300)
+    expect(graficos.split('\n').length).toBeLessThanOrEqual(300)
+  })
+
+  it('abrir una tabla no estira a la tarjeta de al lado', () => {
+    expect(css).toMatch(/\.cifras__bloques\s*\{[^}]*align-items:\s*start/)
+  })
+
+  it('la fila fuera del ranking va separada y atenuada, sin atenuar el texto bajo AA', () => {
+    expect(css).toMatch(/\.cifras-grafico__fila--aparte\s*\{[^}]*border-block-start:[^;]*dashed/)
+    expect(css).toMatch(
+      /\.cifras-grafico__fila--aparte\s*\{[^}]*color:\s*var\(--color-texto-tenue\)/,
     )
-  })
-
-  it('la tabla se desplaza dentro de su recuadro y no desborda la página', () => {
-    expect(reglaDe('.cifras-tabla')).toMatch(/overflow-x:\s*auto/)
-    expect(reglaDe('.cifras-tabla')).toMatch(/max-inline-size:\s*100%/)
-    expect(reglaDe('.cifras-bloque')).toMatch(/min-inline-size:\s*0/)
-  })
-
-  it('una columna a 360 px y grilla de bloques en pantallas anchas', () => {
-    expect(reglaDe('.cifras__bloques')).toMatch(/repeat\(auto-fit, minmax\(min\(100%,/)
-  })
-
-  it('los números van tabulares', () => {
-    expect(estilosCss).toMatch(/\.cifras-tabla__numero\s*\{[^}]*tabular-nums/)
-    expect(reglaDe('.cifras-grafico__valores')).toMatch(/tabular-nums/)
-  })
-
-  it('sin animaciones propias: nada que apagar con movimiento reducido', () => {
-    expect(estilosCss).not.toContain('@keyframes')
-    expect(estilosCss).not.toContain('animation')
-    expect(estilosCss).not.toContain('transition')
+    expect(css).toMatch(
+      /\.cifras-grafico__fila--aparte[^{]*\.cifras-grafico__barra[^{]*\{[^}]*opacity/,
+    )
   })
 })

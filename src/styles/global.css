@@ -1,6 +1,7 @@
 @import './escala.tokens.css';
 @import './movimiento.tokens.css';
 @import './follaje.tokens.css';
+@import './sectores.tokens.css';
 @import '@fontsource/bricolage-grotesque/400.css';
 @import '@fontsource/bricolage-grotesque/600.css';
 @import '@fontsource/bricolage-grotesque/700.css';
@@ -101,8 +102,13 @@ body {
 }
 
 .sector__forma {
-  fill: var(--mapa-relleno-reposo);
-  stroke: var(--mapa-borde);
+  /* El color viene del sector (`--color-sector`, de su id); sin él, los de siempre */
+  fill: color-mix(
+    in srgb,
+    var(--color-sector, var(--mapa-relleno-reposo)) var(--sector-relleno-reposo),
+    transparent
+  );
+  stroke: var(--color-sector, var(--mapa-borde));
   stroke-width: var(--mapa-grosor-borde);
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -118,7 +124,11 @@ body {
 }
 
 .sector--activo .sector__forma {
-  fill: var(--mapa-relleno-resaltado);
+  fill: color-mix(
+    in srgb,
+    var(--color-sector, var(--mapa-relleno-resaltado)) var(--sector-relleno-activo),
+    transparent
+  );
 }
 
 .sector__forma:active {
@@ -145,10 +155,6 @@ body {
   transition: fill var(--duracion-hover) var(--curva-hover);
 }
 
-.sector--activo .sector__etiqueta {
-  fill: var(--mapa-etiqueta-resaltada);
-}
-
 .sector__glifos {
   pointer-events: none;
   opacity: var(--mapa-opacidad-glifo);
@@ -166,14 +172,6 @@ body {
   vector-effect: non-scaling-stroke;
 }
 
-.sector--activo .glifo-arbol {
-  fill: var(--mapa-glifo-resaltado);
-}
-
-.sector--activo .glifo-arbol__trazo {
-  stroke: var(--mapa-glifo-resaltado);
-}
-
 .leyenda-mapa {
   align-self: center;
   margin: 0;
@@ -181,6 +179,36 @@ body {
   align-items: center;
   gap: var(--espacio-2);
   font-size: var(--texto-pequeno);
+}
+
+.leyenda-mapa__color {
+  flex: none;
+  inline-size: var(--leyenda-ancho-color);
+  block-size: var(--leyenda-ancho-color);
+  box-sizing: border-box;
+  border: var(--mapa-grosor-borde) solid var(--color-sector);
+  border-radius: var(--radio-chip);
+  background: color-mix(in srgb, var(--color-sector) var(--sector-relleno-reposo), transparent);
+}
+
+.leyenda-mapa__color--provisional {
+  border-style: dashed;
+}
+
+.leyenda-sectores {
+  align-self: center;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--espacio-1) var(--espacio-4);
+  font-size: var(--texto-pequeno);
+}
+
+.leyenda-sectores__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
 }
 
 .leyenda-mapa__muestra {

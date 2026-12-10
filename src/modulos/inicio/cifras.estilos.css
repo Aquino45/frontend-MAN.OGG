@@ -61,3 +61,11 @@
   font-size: var(--texto-pequeno);
   color: var(--color-texto-tenue);
 }
+
+.inicio-cifras__enlace {
+  align-self: flex-start;
+  font-weight: 600;
+  color: var(--color-texto);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -1,0 +1,213 @@
+/* Bloques de la cartilla de la especie: altura, CO₂, historia y datos curiosos, y la entrada de la cartilla.
+   A 360 px todo hijo de flex o grid puede encogerse y los textos largos se parten. */
+
+/* Altura: promedio, mínima y máxima en una fila de datos */
+.dato-especie {
+  min-inline-size: 0;
+  margin-inline: var(--espacio-3);
+  padding: var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-tarjeta);
+}
+
+.dato-especie__titulo,
+.texto-especie__titulo {
+  margin: 0;
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  font-size: var(--texto-cartilla-etiqueta);
+  color: var(--color-texto-suave);
+}
+
+.dato-especie__lista {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--espacio-2) var(--espacio-3);
+}
+
+.dato-especie__par {
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.dato-especie__etiqueta {
+  font-size: var(--texto-cartilla-menor);
+  color: var(--color-texto-tenue);
+}
+
+.dato-especie__valor {
+  margin: 0;
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  line-height: var(--interlinea-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.dato-especie__nota,
+.bloque-co2__nota {
+  margin: 0;
+  font-size: var(--texto-cartilla-menor);
+}
+
+/* CO₂ almacenado total de la especie: bloque invertido */
+.bloque-co2 {
+  margin-inline: var(--espacio-3);
+  padding: var(--espacio-3);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-co2-fondo);
+  color: var(--color-co2-texto);
+}
+
+/* El «Sin dato» de un bloque invertido toma el color del texto del bloque, no el tenue del tema. */
+.bloque-co2 .sin-dato {
+  color: var(--color-co2-texto);
+}
+
+.bloque-co2__columna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-inline-size: 0;
+}
+
+.bloque-co2__columna--derecha {
+  text-align: end;
+}
+
+.bloque-co2__etiqueta {
+  margin: 0;
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  font-size: var(--texto-cartilla-etiqueta);
+}
+
+.bloque-co2__principal {
+  font-size: var(--texto-xl);
+  font-weight: 800;
+  line-height: var(--interlinea-display);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bloque-co2__unidad {
+  font-size: var(--texto-cartilla-menor);
+  font-weight: 600;
+}
+
+/* Conteos de la especie (vivos, muertos, en revisión) */
+.conteos-especie {
+  min-inline-size: 0;
+  margin-inline: var(--espacio-3);
+}
+
+/* Historia y datos curiosos */
+.texto-especie {
+  min-inline-size: 0;
+  margin-inline: var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.texto-especie__cuerpo {
+  margin: 0;
+  font-size: var(--texto-cartilla-dato);
+  overflow-wrap: anywhere;
+}
+
+.texto-especie__lista {
+  margin: 0;
+  padding-inline-start: var(--espacio-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.fuentes-especie {
+  min-inline-size: 0;
+  margin-inline: var(--espacio-3);
+}
+
+.fuentes-especie__texto {
+  margin: 0;
+  font-size: var(--texto-cartilla-menor);
+  color: var(--color-texto-tenue);
+  overflow-wrap: anywhere;
+}
+
+.fuentes-especie__texto a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
+/* Texto que aún no está redactado: borde punteado y la palabra «Texto provisional», no solo un color */
+.texto-provisional {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-3);
+  border: var(--grosor-borde-ui) dashed var(--color-texto-tenue);
+  border-radius: var(--radio-tarjeta);
+  color: var(--color-texto-suave);
+}
+
+.texto-provisional__marca {
+  align-self: flex-start;
+  font-family: var(--fuente-etiqueta);
+  font-weight: var(--etiqueta-peso);
+  text-transform: uppercase;
+  letter-spacing: var(--etiqueta-espaciado);
+  font-size: var(--texto-cartilla-etiqueta);
+}
+
+.texto-provisional .texto-especie__cuerpo {
+  font-style: italic;
+}
+
+/* La cartilla entra con un solo fundido de 150 ms, sin escalonado: abrir árboles es algo que se
+   hace muchas veces. Con el teclado no se anima nada (lo apaga la capa global). */
+@keyframes entrada-cartilla {
+  from {
+    opacity: 0;
+  }
+}
+
+.cartilla {
+  animation: entrada-cartilla var(--duracion-fundido) var(--curva-salida) backwards;
+}
+
+/* En un panel angosto (celular) los datos van uno debajo del otro. */
+@container (max-width: 26rem) {
+  .dato-especie__lista {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bloque-co2 {
+    flex-wrap: wrap;
+  }
+
+  .bloque-co2__columna--derecha {
+    text-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cartilla {
+    animation: none;
+  }
+}

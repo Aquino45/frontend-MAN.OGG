@@ -1,96 +1,221 @@
-/* Gráficos del tablero de Cifras (SVG y barras). Solo `opacity`, `transform` y `clip-path` se
-   animan. Vectoriales: nada pixelado. El color sale de tokens y nunca va solo (hay leyenda). */
+/* Dibujos de Cifras (barras, dona y alturas) y su entrada al verse. Los colores salen de los tokens;
+   los muertos van además rayados. Solo se mueven transform y opacity. */
 
-/* ---------- Mapa de calor ---------- */
-/* No pasa del ancho al que llega el dibujo (su alto máximo): los nombres de los sectores se miden
-   contra este ancho, y en una tarjeta ancha quedaban diminutos */
-.tablero-mapa {
+.cifras-grafico {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-12);
+}
+
+.cifras-grafico__fila {
   min-inline-size: 0;
-  max-inline-size: 28rem;
-  margin-inline: auto;
+  display: grid;
+  gap: var(--espacio-1);
 }
 
-.tablero-mapa__svg {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-  max-block-size: 28rem;
-  margin-inline: auto;
-}
-
-.tablero-mapa__sector {
-  cursor: pointer;
-}
-
-.tablero-mapa__forma {
-  fill: color-mix(in srgb, var(--color-texto) 8%, var(--color-superficie));
-  stroke: var(--color-fondo);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  transition: opacity var(--duracion-filtro) var(--curva-salida);
-}
-
-.tablero-mapa__forma[data-sin-dato='si'] {
-  stroke-dasharray: 6 4;
-  stroke: var(--color-texto-tenue);
-}
-
-.tablero-mapa__sector[data-apagado='si'] .tablero-mapa__forma {
-  opacity: 0.4;
-}
-
-.tablero-mapa__sector[data-elegido='si'] .tablero-mapa__forma {
-  stroke: var(--color-texto);
-  stroke-width: 4;
-}
-
-.tablero-mapa__sector:focus-visible {
-  outline: none;
-}
-
-.tablero-mapa__sector:focus-visible .tablero-mapa__forma {
-  stroke: var(--color-texto);
-  stroke-width: 5;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tablero-mapa__sector:hover .tablero-mapa__forma {
-    stroke: var(--color-texto);
-    stroke-width: 3;
-  }
-}
-
-.tablero-mapa__texto {
-  fill: var(--color-texto);
-  text-anchor: middle;
-  font-weight: 700;
-  pointer-events: none;
-}
-
-.tablero-mapa__valor {
-  font-weight: 500;
-}
-
-/* Sobre un relleno oscuro la etiqueta va en blanco */
-.tablero-mapa__texto--claro {
-  fill: var(--blanco);
-}
-
-.tablero-rampa {
+.cifras-grafico__etiqueta {
+  min-inline-size: 0;
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
-  margin-block-start: var(--espacio-2);
-  font-size: var(--texto-xs);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cifras-grafico__etiqueta .sprite-arbol {
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.cifras-grafico__barra {
+  display: flex;
+  block-size: var(--grafico-barra-alto);
+  border-radius: var(--radio-chip);
+  background: var(--grafico-pista);
+  overflow: hidden;
+}
+
+.cifras-grafico__relleno,
+.cifras-grafico__tramo {
+  display: block;
+  block-size: 100%;
+  transform-origin: left center;
+}
+
+.cifras-grafico__relleno {
+  background: var(--grafico-relleno);
+}
+
+.cifras-grafico__tramo--vivos {
+  background: var(--grafico-vivos);
+}
+
+.cifras-grafico__tramo--muertos {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--grafico-muertos) 0 var(--grafico-trama-ancho),
+    var(--color-tarjeta) var(--grafico-trama-ancho) calc(var(--grafico-trama-ancho) * 1.75)
+  );
+}
+
+.cifras-grafico__valores {
+  font-size: var(--texto-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto-suave);
+}
+
+/* Lo no identificado: fuera del ranking, separado y atenuado. El dibujo baja de intensidad; el texto
+   usa el color tenue, que cumple AA. */
+.cifras-grafico__fila--aparte {
+  padding-block-start: var(--espacio-3);
+  border-block-start: var(--grosor-borde-ui) dashed var(--color-texto-tenue);
   color: var(--color-texto-tenue);
 }
 
-.tablero-rampa__pasos {
-  display: flex;
-  flex: 0 1 12rem;
+.cifras-grafico__fila--aparte .cifras-grafico__valores {
+  color: inherit;
 }
 
-.tablero-rampa__pasos span {
-  flex: 1;
-  block-size: 0.625rem;
+.cifras-grafico__fila--aparte :is(.cifras-grafico__barra, .cifras-rango, .sprite-arbol) {
+  opacity: 0.6;
+}
+
+/* ---------- Leyenda ---------- */
+.cifras-leyenda {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2) var(--espacio-4);
+  font-size: var(--texto-sm);
+}
+
+.cifras-leyenda__item {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.cifras-leyenda__muestra {
+  inline-size: 1.25rem;
+  block-size: 1rem;
+  border-radius: var(--radio-chip);
+}
+
+/* ---------- Dona ---------- */
+.cifras-proporcion {
+  display: flex;
+  justify-content: center;
+}
+
+.cifras-dona {
+  inline-size: min(100%, 12rem);
+  aspect-ratio: 1;
+}
+
+.cifras-dona__arco {
+  fill: none;
+  stroke-width: 8;
+}
+
+.cifras-dona__arco--vivos {
+  stroke: var(--grafico-vivos);
+}
+
+.cifras-dona__trama-fondo {
+  fill: var(--color-tarjeta);
+}
+
+.cifras-dona__trama-raya {
+  fill: var(--grafico-muertos);
+}
+
+/* ---------- Alturas: línea del mínimo al máximo y punto en el promedio ---------- */
+.cifras-rango {
+  position: relative;
+  display: block;
+  block-size: 1rem;
+  margin-inline: 0.5rem;
+}
+
+.cifras-rango::before,
+.cifras-rango__linea {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - 2px);
+  block-size: 4px;
+  border-radius: var(--radio-chip);
+}
+
+.cifras-rango::before {
+  inset-inline: 0;
+  background: var(--grafico-pista);
+}
+
+.cifras-rango__linea {
+  background: var(--grafico-muertos);
+}
+
+.cifras-rango__punto {
+  position: absolute;
+  inset-block-start: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin-inline-start: -0.5rem;
+  border-radius: 50%;
+  background: var(--grafico-relleno);
+}
+
+/* ---------- Entrada al verse en pantalla ---------- */
+.cifras-entra {
+  opacity: 0;
+  transform: translateY(var(--desplazamiento-entrada));
+  transition:
+    opacity var(--cifras-entrada-duracion) var(--curva-salida),
+    transform var(--cifras-entrada-duracion) var(--curva-salida);
+}
+
+.cifras-entra[data-visible='true'],
+.cifras-entra:focus-within {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes cifras-crecer {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.cifras-entra[data-visible='true'] :is(.cifras-grafico__relleno, .cifras-grafico__tramo) {
+  animation: cifras-crecer var(--cifras-entrada-duracion) var(--curva-movimiento) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cifras-entra {
+    opacity: 1;
+    transform: none;
+    transition-duration: 0s;
+  }
+
+  .cifras-entra[data-visible='true'] :is(.cifras-grafico__relleno, .cifras-grafico__tramo) {
+    animation: none;
+  }
+}
+
+@media print {
+  .cifras-entra {
+    opacity: 1;
+    transform: none;
+  }
 }

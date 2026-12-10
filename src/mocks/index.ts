@@ -3,6 +3,7 @@ import type { ArbolColeccion } from '@/api/cliente'
 import type { components } from '@/api/schema'
 import arbolCompletoJson from './arbol-completo.json'
 import arbolRealJson from './arbol-real.json'
+import conteosJson from './conteos.json'
 import sector1ArbolesJson from './sector-1-arboles.json'
 import sectoresJson from './sectores.json'
 
@@ -25,6 +26,11 @@ export const sectoresMock = sectoresJson satisfies ComoJson<
 // La lista del sector 1 tiene la forma del contrato 0.7.0: el resumen trae DAP, altura y origen
 export const arbolesSector1Mock =
   sector1ArbolesJson satisfies ComoJson<ArbolColeccion> as ArbolColeccion
+
+// Los conteos de /conteos (contrato 0.10.0): con la forma del contrato y coherentes con los árboles del mock
+export const conteosMock = conteosJson satisfies ComoJson<
+  Esquemas['Conteos']
+> as Esquemas['Conteos']
 
 export const arbolRealMock = arbolRealJson satisfies ComoJson<
   Esquemas['Arbol']

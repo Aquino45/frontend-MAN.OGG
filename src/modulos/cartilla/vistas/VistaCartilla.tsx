@@ -1,27 +1,25 @@
-// Pantalla de la cartilla: pide el árbol, muestra sus estados y devuelve el foco al abrir.
+// Pantalla de la cartilla: pide la especie del árbol, muestra sus estados y devuelve el foco al abrir.
 import '../estilos.css'
-import '../indicadores.estilos.css'
-import '../co2.estilos.css'
-import '../destacado.estilos.css'
+import '../especie.estilos.css'
 import { useEffect, useRef } from 'react'
 import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { TEXTOS_CARTILLA } from '@/config/constantes'
-import { CartillaArbol } from '../componentes/CartillaArbol'
-import { useArbol } from '../hooks/useArbol'
+import { CartillaEspecie } from '../componentes/CartillaEspecie'
+import { useEspecie } from '../hooks/useEspecie'
 
 interface PropsVistaCartilla {
+  // Código del árbol que se abrió: de él sale la especie
   codigo: string
-  nombreSector: string
   // Vuelve a la lista de árboles del sector
   onVolver: () => void
 }
 
-export function VistaCartilla({ codigo, nombreSector, onVolver }: PropsVistaCartilla) {
-  const arbol = useArbol(codigo)
+export function VistaCartilla({ codigo, onVolver }: PropsVistaCartilla) {
+  const especie = useEspecie(codigo)
   const refTitulo = useRef<HTMLHeadingElement>(null)
-  const listo = arbol.estado === 'listo'
+  const listo = especie.estado === 'listo'
 
   // Al abrir la cartilla, el foco va a su título.
   useEffect(() => {
@@ -37,19 +35,24 @@ export function VistaCartilla({ codigo, nombreSector, onVolver }: PropsVistaCart
       >
         {TEXTOS_CARTILLA.volverALista}
       </button>
-      {arbol.estado === 'cargando' && (
+      {especie.estado === 'cargando' && (
         <EstadoCarga etiqueta={TEXTOS_CARTILLA.cargando} forma="tarjeta" />
       )}
-      {arbol.estado === 'error' && (
-        <EstadoError mensaje={TEXTOS_CARTILLA.error} onReintentar={arbol.reintentar} />
+      {especie.estado === 'error' && (
+        <EstadoError mensaje={TEXTOS_CARTILLA.error} onReintentar={especie.reintentar} />
       )}
-      {arbol.estado === 'noEncontrado' && (
+      {especie.estado === 'noEncontrado' && (
         <div role="alert">
           <EstadoVacio mensaje={`${TEXTOS_CARTILLA.noEncontrado} ${codigo}`} />
         </div>
       )}
-      {arbol.estado === 'listo' && (
-        <CartillaArbol arbol={arbol.arbol} nombreSector={nombreSector} refTitulo={refTitulo} />
+      {especie.estado === 'listo' && (
+        <CartillaEspecie
+          especie={especie.especie}
+          conteos={especie.conteos}
+          onReintentarConteos={especie.reintentarConteos}
+          refTitulo={refTitulo}
+        />
       )}
     </section>
   )

@@ -1,26 +1,26 @@
 // Colores de las capas de los sectores en Calles y Satélite. MapLibre no entiende `var(--token)`, así que se leen
 // los valores ya resueltos de los tokens en el momento de dibujar (y al cambiar el tema).
+import { SECTOR_COLORES_CANTIDAD } from '@/config/constantes'
+import { nombreTokenColorDeSector } from './colorSector'
 
 export interface ColoresSatelite {
-  borde: string
-  relleno: string
+  // Borde oscuro que separa el color del sector de la foto o de las calles
   contorno: string
+  // Paleta de los sectores, por posición (la que da `indiceColorDeSector`)
+  sectores: string[]
 }
 
-const TOKENS_POR_COLOR: Record<keyof ColoresSatelite, string> = {
-  borde: '--mapa-borde',
-  relleno: '--mapa-relleno-resaltado',
-  contorno: '--punto-borde',
-}
+const TOKEN_CONTORNO = '--punto-borde'
 
 type LectorDeToken = (nombre: string) => string
 
 export function leerColoresSatelite(leer: LectorDeToken): ColoresSatelite {
-  const colores = {} as ColoresSatelite
-  for (const [clave, token] of Object.entries(TOKENS_POR_COLOR)) {
-    colores[clave as keyof ColoresSatelite] = leer(token).trim()
+  return {
+    contorno: leer(TOKEN_CONTORNO).trim(),
+    sectores: Array.from({ length: SECTOR_COLORES_CANTIDAD }, (_, indice) =>
+      leer(nombreTokenColorDeSector(indice)).trim(),
+    ),
   }
-  return colores
 }
 
 export function lectorDeTokensDelDocumento(raiz: HTMLElement): LectorDeToken {

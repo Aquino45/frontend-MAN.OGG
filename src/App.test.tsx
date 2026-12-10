@@ -6,6 +6,7 @@ import {
   RUTA_ARBOLES_ANTERIOR,
   TEXTOS_ARMAZON,
   TEXTOS_CIFRAS,
+  TEXTOS_COLABORADORES,
   TEXTOS_EXPLORAR,
   TEXTOS_INICIO,
   TEXTOS_TEMA,
@@ -114,6 +115,7 @@ describe('App: rutas', () => {
   it.each([
     [RUTAS.especies, TEXTOS_ARMAZON.especies, TEXTOS_EXPLORAR.titulo],
     [RUTAS.cifras, TEXTOS_ARMAZON.cifras, TEXTOS_CIFRAS.titulo],
+    [RUTAS.colaboradores, TEXTOS_ARMAZON.colaboradores, TEXTOS_COLABORADORES.titulo],
   ])(
     '«%s» muestra su página, un solo h1 y «%s» activo, sin entrada',
     async (url, enlace, titulo) => {
@@ -155,6 +157,17 @@ describe('App: rutas', () => {
     ).toBeInTheDocument()
   })
 
+  it('«Colaboradores» de la navegación lleva a /colaboradores y su página tiene un solo h1', async () => {
+    abrir('/')
+    const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
+    fireEvent.click(within(navegacion).getByRole('link', { name: TEXTOS_ARMAZON.colaboradores }))
+    expect(window.location.pathname).toBe(RUTAS.colaboradores)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: TEXTOS_COLABORADORES.titulo }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+  })
+
   it.each(['/', '/mapa', '/no-existe'])('la página «%s» tiene exactamente un h1', async (url) => {
     abrir(url)
     if (url === RUTAS.mapa) await screen.findAllByRole('button', { name: /^Sector \d/ })
@@ -189,11 +202,11 @@ describe('App: rutas', () => {
     // La cabecera trae su propia lista de enlaces: se busca la del panel del sector.
     const panel = await screen.findByRole('heading', { level: 2, name: 'Sector 1' })
     const lista = await waitFor(() => {
-      const encontrada = panel.closest('.panel-sector')?.querySelector('ul')
-      if (!encontrada) throw new Error('Aún no carga la lista de árboles')
+      const encontrada = panel.closest('.panel-sector')?.querySelector('ul:not(.lineas-conteo)')
+      if (!encontrada) throw new Error('Aún no carga la lista de especies')
       return encontrada as HTMLElement
     })
-    fireEvent.click(within(lista).getByRole('button', { name: /S01-A001/ }))
+    fireEvent.click(within(lista).getByRole('button', { name: /^Molle/ }))
     expect(window.location.search).toBe('?sector=1&arbol=S01-A001')
     expect(await screen.findByRole('heading', { level: 2, name: 'Molle' })).toBeInTheDocument()
 

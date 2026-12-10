@@ -176,12 +176,22 @@ export const MAPA_TAMANO_GLIFO = 40
 export const MAPA_GLIFOS_POR_SECTOR = 3
 
 // TEXTOS FIJOS DEL MAPA
+// COLOR DE CADA SECTOR: la paleta son los tokens `--sector-color-0` … `--sector-color-7` de tokens.css.
+// El sector toma el color de su id (módulo la cantidad), así un sector nuevo no mueve a los demás.
+export const SECTOR_COLORES_CANTIDAD = 8
+export const SECTOR_PREFIJO_TOKEN_COLOR = '--sector-color-'
+export const SECTOR_PREFIJO_TOKEN_SOLIDO = '--sector-solido-'
+// Variable CSS con la que cada sector del mapa de Inicio recibe su relleno
+export const SECTOR_VARIABLE_SOLIDO = '--sector-solido'
+export const SECTOR_VARIABLE_COLOR = '--color-sector'
+
 export const TEXTOS_MAPA = {
   tituloRegion: 'Mapa de los sectores del campus',
   arbolSingular: 'árbol',
   arbolPlural: 'árboles',
   sinArboles: 'Aún sin árboles registrados',
   limitesProvisionales: 'Límites provisionales',
+  leyendaSectores: 'Sectores',
   errorSectores: 'No pudimos cargar los sectores.',
   reintentar: 'Reintentar',
 } as const
@@ -208,6 +218,7 @@ export const PESOS_GLIFOS_ARBOL = { copaRedonda: 3, copaAlta: 2, palma: 1 } as c
 // TEXTOS DE LAS ACCIONES DE LOS ESTADOS COMPARTIDOS
 export const TEXTOS_ESTADOS = {
   reintentar: 'Reintentar',
+  errorDePagina: 'No pudimos mostrar esta página.',
   limpiarFiltros: 'Limpiar filtros',
 } as const
 
@@ -233,6 +244,14 @@ export const SPRITES_POR_ESPECIE = {
 } as const
 export const SPRITE_GENERICO = 'generico'
 export type ClaveSprite = keyof typeof SPRITES_POR_ESPECIE | typeof SPRITE_GENERICO
+
+// LA ESPECIE «SIN IDENTIFICAR» (los árboles que aún no tienen especie confirmada): va siempre al final de
+// la lista de especies del panel del sector. Se reconoce por su nombre común o por su nombre científico,
+// sin importar mayúsculas, tildes ni espacios de más.
+export const ESPECIE_SIN_IDENTIFICAR = {
+  nombresComunes: ['No identificado'],
+  nombresCientificos: ['Por verificar'],
+} as const
 
 // NOMBRE DEL CAMPUS DONDE SE HACE EL CENSO
 export const NOMBRE_CAMPUS = 'UPeU Ñaña'
@@ -266,22 +285,42 @@ export const HOJA_ARRASTRE = {
 // RADIO DE UN PUNTO DE ÁRBOL, EN UNIDADES SVG DEL MAPA COMPLETO (se reduce al acercar)
 export const MAPA_RADIO_PUNTO = 9
 
-// ---------- ÁRBOLES DESTACADOS ----------
+// ---------- ESTRELLA DE LA ESPECIE SELECCIONADA ----------
 
 // LADO DE LA GRILLA EN QUE SE DIBUJA LA ESTRELLA (se escala al tamaño pedido)
 export const ESTRELLA_LADO_GRILLA = 24
 
-// CONTORNO DE LA ESTRELLA DE UN ÁRBOL DESTACADO, EN LA GRILLA DE ARRIBA
+// CONTORNO DE LA ESTRELLA, EN LA GRILLA DE ARRIBA
 export const ESTRELLA_CONTORNO =
   'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z'
 
 // TAMAÑO DE LA ESTRELLA RESPECTO AL PUNTO NORMAL (multiplica el diámetro del punto)
 export const MAPA_ESCALA_ESTRELLA = 2.4
 
-// TEXTOS DE LOS ÁRBOLES DESTACADOS
-export const TEXTOS_DESTACADO = {
-  etiqueta: 'Destacado',
-  leyenda: 'Árbol destacado del sector',
+// RESALTADO POR ESPECIE EN LA VISTA DEL SECTOR (la estrella ya no es un árbol destacado fijo)
+export const TEXTOS_ESPECIE = {
+  grupo: 'Especies del sector',
+  seleccionada: 'Especie seleccionada',
+  ejemplar: 'ejemplar',
+  ejemplares: 'ejemplares',
+  leyenda: 'Estrella: especie seleccionada',
+  sinResaltado: 'Sin especie resaltada',
+  resaltandoSingular: 'Resaltando 1 árbol de',
+  resaltandoPlural: 'árboles de',
+  // Tarjeta de una especie que no tiene ningún árbol publicado en el mapa: no se puede abrir su cartilla
+  sinArbolesEnElMapa: 'Sin árboles publicados en el mapa',
+} as const
+
+// TEXTOS DE LOS CONTEOS DE ÁRBOLES (vienen de /conteos): vivos, sin ubicar, muertos y en revisión
+export const TEXTOS_CONTEOS = {
+  grupo: 'Conteo de árboles',
+  arbol: 'árbol',
+  arboles: 'árboles',
+  muerto: 'muerto',
+  muertos: 'muertos',
+  enRevision: 'en revisión',
+  error: 'No pudimos cargar los conteos de árboles.',
+  cargando: 'Cargando los conteos de árboles…',
 } as const
 
 // ANCHO DE PANTALLA, EN REM, DESDE EL CUAL EL PANEL VA A UN COSTADO (debajo, hoja inferior)
@@ -290,14 +329,12 @@ export const CORTE_PANEL_LATERAL_REM = 56
 // TEXTOS FIJOS DEL PANEL DEL SECTOR
 export const TEXTOS_PANEL = {
   volverASectores: '← Volver a los sectores',
-  tituloLista: 'Árboles del sector',
   sinDatoNombre: 'Sin dato',
-  sinUbicacion: 'Sin ubicación',
   sinNombreComun: 'especie sin dato',
   errorArboles: 'No pudimos cargar los árboles del sector.',
   reintentar: 'Reintentar',
   sinArboles: 'Aún sin árboles registrados',
-  hojaInferior: 'Árboles del sector',
+  hojaInferior: 'Especies del sector',
 } as const
 
 // ---------- CARTILLA DEL ÁRBOL ----------
@@ -336,7 +373,7 @@ export const ESTILO_ESTADO_GENERAL: Record<string, string> = {
 
 export const ESTILO_ESTADO_OTRO = 'otro'
 
-// TEXTOS FIJOS DE LA CARTILLA
+// TEXTOS FIJOS DE LA CARTILLA (la ficha de la especie de un árbol)
 export const TEXTOS_CARTILLA = {
   sinDato: 'Sin dato',
   volverALista: '← Lista del sector',
@@ -344,26 +381,22 @@ export const TEXTOS_CARTILLA = {
   cargando: 'Abriendo la cartilla…',
   error: 'No pudimos cargar la cartilla.',
   noEncontrado: 'No encontramos el árbol',
+  fichaDeEspecie: 'Ficha de especie',
   fotoPendiente: 'Foto pendiente',
-  fotoDelArbol: 'Foto del árbol',
-  estado: 'Estado',
-  conservacion: 'Conservación',
-  altura: 'Altura total',
-  copa: 'Copa',
-  copaNorteSur: 'N-S',
-  copaEsteOeste: 'E-O',
-  copaCero: 'registrada',
-  dap: 'DAP registrado',
-  notaDap: 'Diámetro del tronco medido a 1.30 m del suelo',
+  creditoFoto: 'Foto: Equipo del censo',
+  fotoDeEjemplar: 'Foto de un ejemplar de',
+  altura: 'Altura',
+  alturaPromedio: 'Promedio',
+  alturaMinima: 'Mínima',
+  alturaMaxima: 'Máxima',
   co2Almacenado: 'CO₂ almacenado',
-  capturaAnual: 'Captura anual',
-  co2Simulado: 'Simulado',
-  co2SimuladoAccesible: 'Valor simulado; se reemplazará con el dato real',
-  estadoCopa: 'Estado de copa',
-  troncoDanos: 'Tronco / daños',
-  raicesBase: 'Raíces / base',
-  interferencia: 'Interferencia',
-  registrado: 'Registrado',
+  historia: 'Historia de la especie',
+  datosCuriosos: 'Datos curiosos',
+  // Texto que aún no está redactado: se ve como provisional, nunca como dato de la API
+  pendienteDeRedactar: 'Pendiente de redactar',
+  provisional: 'Texto provisional',
+  fuentes: 'Fuentes',
+  fuenteNuevaPestana: '(se abre en una pestaña nueva)',
 } as const
 
 // ---------- CÁPSULAS «?» Y «SOBRE ESTE ÁRBOL» ----------
@@ -453,23 +486,6 @@ export const TEXTOS_DESBLOQUEO = {
   palabras: ['Modo', 'admin', 'desbloqueado'],
 } as const
 
-// TEXTOS DE LAS CÁPSULAS «?» (la explicación de cada dato sale solo de la API)
-export const TEXTOS_CAPSULA = {
-  etiquetaBoton: 'Qué significa {titulo}',
-  enEsteArbol: 'En este árbol: {texto}',
-  unirTitulos: ' y ',
-} as const
-
-// TEXTOS DE LA SECCIÓN «SOBRE ESTE ÁRBOL»
-export const TEXTOS_SOBRE_ARBOL = {
-  titulo: 'Sobre este árbol',
-  motivo: 'Por qué se destaca',
-  beneficios: 'Qué aporta su especie',
-  datoCurioso: 'Dato curioso',
-  cuidados: 'Cuidados',
-  fuente: 'Fuente: {fuente}',
-} as const
-
 // CONSULTA DE MEDIOS DE QUIEN PIDE MENOS MOVIMIENTO
 export const CONSULTA_MOVIMIENTO_REDUCIDO = '(prefers-reduced-motion: reduce)'
 
@@ -490,6 +506,7 @@ export const RUTAS = {
   mapa: '/mapa',
   especies: '/especies',
   cifras: '/cifras',
+  colaboradores: '/colaboradores',
 } as const
 
 // LICENCIA DE LOS DATOS DEL CONTORNO DEL CAMPUS (OpenStreetMap, ODbL)
@@ -502,6 +519,7 @@ export const TEXTOS_ARMAZON = {
   mapa: 'Mapa',
   especies: 'Especies',
   cifras: 'Cifras',
+  colaboradores: 'Colaboradores',
   menu: 'Menú',
   creditoContorno: 'Contorno del campus © colaboradores de OpenStreetMap',
   nombreLicencia: 'ODbL',
@@ -517,7 +535,24 @@ export const ENLACES_NAVEGACION = [
   { ruta: RUTAS.mapa, texto: TEXTOS_ARMAZON.mapa, exacta: false },
   { ruta: RUTAS.especies, texto: TEXTOS_ARMAZON.especies, exacta: false },
   { ruta: RUTAS.cifras, texto: TEXTOS_ARMAZON.cifras, exacta: false },
+  { ruta: RUTAS.colaboradores, texto: TEXTOS_ARMAZON.colaboradores, exacta: false },
 ] as const
+
+// ---------- PÁGINA «COLABORADORES» ----------
+// (las instituciones, los logos y las personas están en `config/colaboradores.ts`)
+export const TEXTOS_COLABORADORES = {
+  titulo: 'Colaboradores',
+  introduccion:
+    'Esta página web existe gracias a las instituciones que respaldan el proyecto y a las personas que lo hicieron posible: quienes lo asesoran, quienes desarrollan esta página y quienes recorrieron el campus para registrar y medir cada árbol.',
+  institucionales: 'Colaboradores institucionales',
+  equipo: 'Equipo',
+  provisional: 'Provisional',
+  // Franja de logos al final de Inicio
+  tituloFranja: 'Colaboradores',
+  verTodos: 'Ver todos los colaboradores',
+  nuevaPestana: '(se abre en una pestaña nueva)',
+  pie: 'Hecho por alumnos de la promoción 2026 de Ingeniería Ambiental',
+} as const
 
 // ---------- ESPECIES Y CIFRAS DEL CENSO ----------
 
@@ -561,77 +596,15 @@ export const TEXTOS_CIFRAS = {
   cargando: 'Cargando las cifras del censo…',
   error: 'No pudimos cargar las cifras del censo.',
   sinArboles: 'Aún no hay árboles registrados.',
-  resumen: 'Resumen',
-  otras: 'Otras',
-  sinEspecie: 'Sin especie identificada',
+  // Un sector que solo aparece en los árboles y la API no lista
   sectorSinNombre: 'Sector {id}',
-  tablaConDesplazamiento: 'Tabla (se desplaza hacia los lados en pantallas angostas)',
-  porSector: {
-    titulo: 'Árboles por sector',
-    columna: 'Sector',
-    descripcion: 'Árboles por sector',
-  },
-  porEstado: {
-    titulo: 'Árboles por estado general',
-    columna: 'Estado general',
-    descripcion: 'Árboles por estado general',
-  },
-  porEspecie: {
-    titulo: 'Árboles por especie',
-    columna: 'Especie (nombre científico)',
-    descripcion: 'Especies más frecuentes',
-  },
-  destacados: {
-    titulo: 'Árboles destacados por sector',
-    columna: 'Sector',
-    descripcion: 'Árboles destacados por sector',
-  },
-  co2: {
-    titulo: 'CO₂ del campus',
-    simulado: 'Estimaciones simuladas: se reemplazarán con los datos reales',
-    sinDato: '{n} árboles sin dato de CO₂',
-    sinDatoUno: '1 árbol sin dato de CO₂',
-    arbol: 'Árbol',
-    especie: 'Especie',
-    sector: 'Sector',
-    valor: 'CO₂ almacenado',
-    verEnMapa: 'Ver la cartilla de {codigo} en el mapa',
-    almacenadoPorSector: {
-      titulo: 'CO₂ almacenado por sector',
-      columna: 'Sector',
-      descripcion: 'CO₂ almacenado por sector',
-    },
-    almacenadoPorEspecie: {
-      titulo: 'CO₂ almacenado por especie',
-      columna: 'Especie (nombre científico)',
-      descripcion: 'Especies con más CO₂ almacenado',
-    },
-    capturaPorSector: {
-      titulo: 'Captura anual de CO₂ por sector',
-      columna: 'Sector',
-      descripcion: 'Captura anual de CO₂ por sector',
-    },
-    top: {
-      titulo: 'Los 10 árboles con más CO₂ almacenado',
-      descripcion: 'Árboles con más CO₂ almacenado, ordenados de mayor a menor',
-    },
-  },
 } as const
-
-// CUÁNTAS ESPECIES SE MUESTRAN POR SEPARADO EN LAS CIFRAS (las demás se agrupan en «Otras»)
-export const CANTIDAD_ESPECIES_CIFRAS = 5
-
-// CUÁNTAS ESPECIES SE MUESTRAN POR SEPARADO EN LAS CIFRAS DE CO₂ (las demás se agrupan en «Otras»)
-export const CANTIDAD_ESPECIES_CO2_CIFRAS = 5
-
-// CUÁNTOS ÁRBOLES TRAE EL RANKING DE CO₂ ALMACENADO
-export const CANTIDAD_TOP_ARBOLES_CO2 = 10
 
 // DESDE CUÁNTOS kg UNA CIFRA DE CO₂ SE MUESTRA EN TONELADAS, Y CUÁNTOS kg TIENE UNA TONELADA
 export const UMBRAL_CO2_A_TONELADAS_KG = 10_000
 export const KG_POR_TONELADA = 1_000
 
-// DURACIÓN DE LA ENTRADA DE LAS BARRAS DE LOS GRÁFICOS DE CO₂ (ms; se apaga con «reducir movimiento»)
+// DURACIÓN DE LA ENTRADA DE LAS BARRAS DE LOS GRÁFICOS DE CIFRAS (ms; se apaga con «reducir movimiento»)
 export const DURACION_ENTRADA_GRAFICOS_MS = 400
 
 // ---------- PÁGINA DE INICIO ----------
@@ -641,14 +614,13 @@ export const TEXTOS_INICIO = {
   ciudad: 'Lima',
   sectorSingular: 'sector',
   sectorPlural: 'sectores',
-  tituloPortada: 'Cada árbol del campus, ',
-  tituloPortadaAcento: 'con nombre y medida.',
+  tituloPortada: 'Biblioteca de ',
+  tituloPortadaAcento: 'árboles',
   frasePortada:
-    'Recorre el campus por sectores, entra a cualquier árbol y abre su cartilla: especie, altura, diámetro, estado y foto.',
+    'Explora el campus de la UPeU árbol por árbol: conoce sus especies, su historia y cuánto CO₂ almacenan.',
   explorarMapa: 'Explorar el mapa',
   verEspecies: 'Ver especies por zona',
-  contadorArboles: 'Contador de árboles',
-  contadorCargando: 'Cargando',
+  accesoPanel: 'Acceso al panel administrativo',
   tituloFranja: 'El campus, árbol por árbol.',
   fraseFranja:
     'Elige un sector en el mapa para ver sus árboles. Cada punto abre una cartilla con su especie, sus medidas y su estado.',
@@ -666,14 +638,18 @@ export const TEXTOS_INICIO = {
     verSector: 'Ver en el mapa',
   },
   tituloCifras: 'El censo hoy',
+  verCifras: 'Ver todas las cifras',
   cargandoCifras: 'Cargando las cifras del censo…',
   errorCifras: 'No pudimos cargar las cifras del censo.',
   cifras: {
-    totalArboles: { etiqueta: 'Árboles registrados', nota: 'los que devuelve la API' },
+    totalArboles: {
+      etiqueta: 'Árboles publicados en el mapa',
+      nota: 'georreferenciados y visibles (ver Cifras para el total con muertos y en revisión)',
+    },
     sectores: { etiqueta: 'Sectores del campus', nota: 'los que muestra el mapa' },
     especiesIdentificadas: {
       etiqueta: 'Especies identificadas',
-      nota: 'nombres científicos distintos',
+      nota: 'por nombre científico o, si falta, común',
     },
   },
 } as const

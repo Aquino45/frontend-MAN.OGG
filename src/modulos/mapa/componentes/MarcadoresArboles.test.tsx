@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ArbolFeature } from '@/api/cliente'
 import { ESTRELLA_CONTORNO } from '@/config/constantes'
 import { arbolesSector1Mock } from '@/mocks'
+import { arbolesDeVariasEspecies, ESPECIE_MOLLE } from '../lib/arbolesDePrueba'
 import { MarcadoresArboles } from './MarcadoresArboles'
 
 // MapLibre necesita WebGL: el marcador se reemplaza por uno falso que cuelga su elemento del mapa.
@@ -37,7 +38,8 @@ const falso = vi.hoisted(() => {
 vi.mock('maplibre-gl', () => ({ Marker: falso.MarcadorFalso }))
 
 const ARBOLES = arbolesSector1Mock.features
-const NOMBRE_DESTACADO = 'S01-A012, Huarango. Destacado: Copa más amplia del sector'
+const VARIAS = arbolesDeVariasEspecies()
+const NOMBRE_MOLLE_1 = 'T-M1, Molle. Especie seleccionada'
 let sectorDePrueba = 500
 
 function simularMovimientoReducido(reducido: boolean) {
@@ -60,6 +62,7 @@ function pintar(
     sectorId: sectorDePrueba++,
     arboles,
     codigoResaltado: null,
+    claveEspecie: null,
     onResaltar: vi.fn(),
     onAbrir: vi.fn(),
     ...propiedades,
@@ -98,9 +101,53 @@ describe('MarcadoresArboles', () => {
     expect(molle).toHaveClass('punto-arbol')
     expect(molle).toHaveAttribute('tabindex', '0')
     expect(molle.tagName.toLowerCase()).toBe('circle')
-    const estrella = screen.getByRole('button', { name: NOMBRE_DESTACADO })
-    expect(estrella).toHaveClass('punto-arbol--destacado')
-    expect(estrella.querySelector('path')).toHaveAttribute('d', ESTRELLA_CONTORNO)
+    // Sin especie elegida no hay estrellas, aunque la API marque un destacado
+    expect(document.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
+    expect(screen.getByRole('button', { name: 'S01-A012, Huarango' }).tagName.toLowerCase()).toBe(
+      'circle',
+    )
+  })
+
+  describe('especie seleccionada', () => {
+    it('sus árboles con ubicación son estrellas, también en Calles y Satélite, y los demás círculos', () => {
+      const { contenedor } = pintar({ claveEspecie: ESPECIE_MOLLE.clave }, VARIAS)
+      const estrellas = contenedor.querySelectorAll('.punto-arbol--especie')
+      expect([...estrellas].map((e) => e.getAttribute('data-codigo')).sort()).toEqual([
+        'T-M1',
+        'T-M2',
+      ])
+      expect(
+        screen.getByRole('button', { name: NOMBRE_MOLLE_1 }).querySelector('path'),
+      ).toHaveAttribute('d', ESTRELLA_CONTORNO)
+      expect(screen.getByRole('button', { name: 'T-H1, Huarango' }).tagName.toLowerCase()).toBe(
+        'circle',
+      )
+    })
+
+    it('el lienzo del marcador crece para caber la estrella', () => {
+      const { contenedor } = pintar({ claveEspecie: ESPECIE_MOLLE.clave }, VARIAS)
+      const ancho = (codigo: string) =>
+        Number(
+          contenedor
+            .querySelector(`[data-codigo="${codigo}"]`)
+            ?.closest('svg')
+            ?.getAttribute('width'),
+        )
+      expect(ancho('T-M1')).toBeGreaterThan(ancho('T-H1'))
+    })
+
+    it('las estrellas van al final, así quedan encima de los demás', () => {
+      const { contenedor } = pintar({ claveEspecie: ESPECIE_MOLLE.clave }, VARIAS)
+      const puntos = [...contenedor.querySelectorAll('.punto-arbol')]
+      expect(puntos.slice(-2).every((p) => p.classList.contains('punto-arbol--especie'))).toBe(true)
+    })
+
+    it('al quitar la especie los marcadores vuelven a ser círculos', () => {
+      const { contenedor, rerender, props } = pintar({ claveEspecie: ESPECIE_MOLLE.clave }, VARIAS)
+      expect(contenedor.querySelectorAll('.punto-arbol--especie')).toHaveLength(2)
+      rerender(<MarcadoresArboles {...props} claveEspecie={null} />)
+      expect(contenedor.querySelectorAll('.punto-arbol--especie')).toHaveLength(0)
+    })
   })
 
   it('el elemento del marcador no lleva rol ni foco propios: lo interactivo es el punto', () => {
@@ -115,7 +162,7 @@ describe('MarcadoresArboles', () => {
 
   it.each([
     ['el punto', 'S01-A001, Molle', 'S01-A001'],
-    ['la estrella', NOMBRE_DESTACADO, 'S01-A012'],
+    ['otro punto', 'S01-A012, Huarango', 'S01-A012'],
   ])('clic, Enter y espacio en %s abren la cartilla', (_cual, nombre, codigo) => {
     const { props } = pintar()
     const punto = screen.getByRole('button', { name: nombre })
@@ -146,12 +193,6 @@ describe('MarcadoresArboles', () => {
     const resaltados = contenedor.querySelectorAll('.punto-arbol--resaltado')
     expect(resaltados).toHaveLength(1)
     expect(resaltados[0]).toHaveAttribute('data-codigo', 'S01-A012')
-  })
-
-  it('los destacados van al final, así quedan encima de los demás', () => {
-    const { contenedor } = pintar()
-    const puntos = [...contenedor.querySelectorAll('.punto-arbol')]
-    expect(puntos.at(-1)).toHaveClass('punto-arbol--destacado')
   })
 
   it('al cerrar el sector quita todos sus marcadores del mapa', () => {

@@ -7,7 +7,7 @@ import {
   esperarLista,
   filas,
   nombresVisibles,
-  obtenerArbolesFalso,
+  obtenerConteosFalso,
   prepararApi,
   tipoNavegacion,
   reiniciarApi,
@@ -19,6 +19,7 @@ vi.mock('@/api/cliente', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('@/api/cliente')>()),
   obtenerSectores: vi.fn(),
   obtenerArbolesDeSector: vi.fn(),
+  obtenerConteos: vi.fn(),
 }))
 
 describe('VistaExplorar: buscador, filtros y URL', () => {
@@ -181,7 +182,7 @@ describe('VistaExplorar: buscador, filtros y URL', () => {
     })
 
     it('si de verdad no hay especies lo dice, sin «Limpiar filtros» inventado', async () => {
-      obtenerArbolesFalso.mockResolvedValue({ type: 'FeatureCollection', features: [] })
+      obtenerConteosFalso.mockResolvedValue({ filas: [] })
       ver()
       expect(await screen.findByText(TEXTOS_EXPLORAR.sinEspecies)).toBeVisible()
       expect(screen.queryByRole('button', { name: TEXTOS_ESTADOS.limpiarFiltros })).toBeNull()

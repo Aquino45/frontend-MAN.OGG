@@ -49,6 +49,8 @@ interface PropsMapaReal {
   // Árboles del sector abierto, con el mismo resaltado que la lista del panel
   arboles?: readonly ArbolFeature[]
   arbolResaltado?: string | null
+  // Especie seleccionada en la lista: sus árboles se dibujan como estrella
+  claveEspecie?: string | null
   config: ConfigMapaReal
   // Qué se ve debajo de los sectores: las calles o la foto satelital
   base: BaseMapaReal
@@ -90,6 +92,7 @@ export default function MapaReal({
   sectorSeleccionado,
   arboles = SIN_ARBOLES,
   arbolResaltado = null,
+  claveEspecie = null,
   config,
   base,
   onSeleccionar,
@@ -229,6 +232,7 @@ export default function MapaReal({
           sectorId={sectorSeleccionado}
           arboles={arboles}
           codigoResaltado={arbolResaltado}
+          claveEspecie={claveEspecie}
           onResaltar={onResaltarArbol}
           onAbrir={onAbrirArbol}
         />

@@ -99,9 +99,9 @@ describe('banner de la portada', () => {
     expect(estilosPortada).not.toMatch(/var\(--color-(texto|acento)/)
   })
 
-  it('el contador va arriba a la derecha desde el ancho de escritorio', () => {
+  it('sin la insignia: no quedan estilos del contador ni su posición absoluta de escritorio', () => {
+    expect(estilosCss).not.toMatch(/contador/)
     const escritorio = estilosPortada.slice(estilosPortada.indexOf('@media (min-width: 64rem)'))
-    expect(escritorio).toMatch(/position:\s*absolute/)
-    expect(escritorio).toMatch(/inset-inline-end/)
+    expect(escritorio).not.toMatch(/position:\s*absolute/)
   })
 })

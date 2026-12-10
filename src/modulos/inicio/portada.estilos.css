@@ -50,39 +50,6 @@
     );
 }
 
-.inicio-portada__contador {
-  align-self: flex-end;
-  margin: var(--espacio-3) var(--espacio-3) 0;
-  padding: var(--espacio-2) var(--espacio-3);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--espacio-1);
-  background: color-mix(in srgb, var(--banner-base) 78%, transparent);
-  border: 1px solid var(--banner-borde);
-  border-radius: var(--radio-pildora);
-  text-align: end;
-}
-
-.inicio-portada__contador-etiqueta {
-  margin: 0;
-  font-family: var(--fuente-etiqueta);
-  font-weight: var(--etiqueta-peso);
-  font-size: var(--texto-antetitulo);
-  text-transform: uppercase;
-  letter-spacing: var(--etiqueta-espaciado);
-}
-
-.inicio-portada__contador-valor {
-  margin: 0;
-  font-family: var(--fuente-display);
-  font-weight: 800;
-  font-size: var(--texto-contador);
-  line-height: 1;
-  color: var(--banner-acento);
-  font-variant-numeric: tabular-nums;
-}
-
 .inicio-portada__contenido {
   inline-size: 100%;
   max-inline-size: var(--inicio-ancho-maximo);
@@ -136,19 +103,46 @@
   gap: var(--espacio-3);
 }
 
-/* Escritorio: el contador sale de la fila y se pega arriba a la derecha del banner */
+.inicio-portada__acceso-panel {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--grosor-borde-ui) solid color-mix(in srgb, var(--banner-texto) 35%, transparent);
+  border-radius: var(--radio-pildora);
+  background: color-mix(in srgb, var(--banner-base) 55%, transparent);
+  color: var(--banner-texto);
+  font-family: var(--fuente-etiqueta);
+  font-size: var(--texto-sm);
+  font-weight: var(--etiqueta-peso);
+  text-decoration: none;
+  transition:
+    border-color var(--duracion-hover) var(--curva-hover),
+    color var(--duracion-hover) var(--curva-hover),
+    background-color var(--duracion-hover) var(--curva-hover);
+}
+
+.inicio-portada__acceso-icono {
+  inline-size: 1rem;
+  block-size: 1rem;
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inicio-portada__acceso-panel:hover {
+    border-color: var(--banner-acento);
+    color: var(--banner-acento);
+    background: color-mix(in srgb, var(--banner-base) 80%, transparent);
+  }
+}
+
+/* Escritorio: el degradado pasa a ser horizontal (texto a la izquierda, foto a la derecha) */
 @media (min-width: 64rem) {
   .inicio-portada {
     --banner-degradado-direccion: to right;
     --banner-degradado-solido: 38%;
     --banner-degradado-medio: 58%;
     --banner-degradado-fin: 85%;
-  }
-
-  .inicio-portada__contador {
-    position: absolute;
-    inset-block-start: var(--espacio-4);
-    inset-inline-end: var(--espacio-4);
-    margin: 0;
   }
 }

@@ -96,6 +96,7 @@
   --mapa-alto-maximo: 72vh;
   --leyenda-ancho-muestra: 2rem;
   --leyenda-ancho-estrella: 1rem;
+  --leyenda-ancho-color: 1rem;
 
   /* Panel del sector y cartilla */
   --panel-ancho: 28rem;
@@ -104,7 +105,9 @@
   /* Asa de la hoja del celular y cuánto se extiende bajo la pantalla (igual a HOJA_ARRASTRE.elasticoPx) */
   --hoja-asa-zona: 1.75rem;
   --hoja-extension: 24px;
-  --foto-proporcion: 11 / 5;
+  --foto-proporcion: 4 / 5;
+  /* Tope en escritorio, para que el nombre de la especie quede a la vista bajo la foto */
+  --foto-alto-maximo: 40vh;
   --foto-glifo: 5.25rem;
   --foto-glifo-pendiente: 4rem;
   /* Alto de la cabecera cerrada (una sola fila, celular y escritorio): 44 + 2 × 16 = 76 px.
@@ -200,9 +203,8 @@
   --franja-contraste-boton-texto: var(--blanco);
 
   /* Mapa compacto de Inicio, sobre la franja de contraste.
-     Etiqueta blanca sobre el relleno (celeste hondo) 6.3:1, en los dos temas. */
-  --mapa-inicio-relleno: var(--celeste-hondo);
-  --mapa-inicio-borde: var(--upeu-azul);
+     El relleno de cada sector sale de sectores.tokens.css (--sector-solido-N); borde claro entre ellos. */
+  --mapa-inicio-borde: var(--blanco);
   --mapa-inicio-etiqueta: var(--blanco);
 
   /* Franja de cifras. Oscuro: blanco sobre la tarjeta 10.67:1, tenue 7.57:1. Separador decorativo. */
@@ -238,8 +240,6 @@
   --franja-contraste-boton-fondo: var(--blanco);
   --franja-contraste-boton-texto: var(--upeu-azul);
 
-  --mapa-inicio-borde: var(--blanco);
-
   --franja-cifras-fondo: var(--superficie-clara);
   --cifras-separador: var(--celeste-hondo);
 
@@ -260,6 +260,9 @@
   --mapa-inicio-texto-conteo: 28px;
   --mapa-inicio-texto-nombre-estrecho: 50px;
   --mapa-inicio-texto-conteo-estrecho: 32px;
+  /* La segunda línea («(N muertos)») va más pequeña que el total */
+  --mapa-inicio-texto-muertos: 22px;
+  --mapa-inicio-texto-muertos-estrecho: 22px;
   /* Halo del texto del mapa, del color del relleno: si el texto se sale del sector sigue legible */
   --mapa-inicio-grosor-halo: 8px;
   --mapa-inicio-grosor-borde: 2;
@@ -278,7 +281,17 @@
   --estado-alto-minimo: 12rem;
   /* Gráficos de barras de las cifras: la marca sigue al tema y lleva 7:1 o más sobre la tarjeta. */
   --grafico-relleno: var(--color-texto);
+  /* Vivos en el acento del tema y muertos en el secundario, además rayados: no depende solo del color */
+  --grafico-vivos: var(--color-acento);
+  --grafico-muertos: var(--color-secundario);
   --grafico-pista: var(--color-pista);
   --grafico-barra-alto: 0.75rem;
   --grafico-trama-ancho: 4px;
+}
+
+/* En el celular la cabecera tiene dos filas (logos y botones): la hoja del mapa descuenta las dos */
+@media (width < 32rem) {
+  :root {
+    --alto-cabecera: calc(2 * var(--tamano-control) + 3 * var(--espacio-3));
+  }
 }

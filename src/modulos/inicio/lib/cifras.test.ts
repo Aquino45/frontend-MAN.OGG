@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { ArbolFeature } from '@/api/cliente'
 import { arbolesSector1Mock, sectoresMock } from '@/mocks'
+import { claveDeEspecie } from '@/compartido/especiesPorZona'
 import { calcularCifras } from './cifras'
 
 // Árbol mínimo con la forma del contrato; solo cambian los campos que importan a cada caso.
 function arbol(
   codigo: string,
-  propiedades: { sector?: number; nombre_cientifico?: string | null } = {},
+  propiedades: {
+    sector?: number
+    nombre_cientifico?: string | null
+    nombre_comun?: string | null
+  } = {},
 ): ArbolFeature {
   return {
     type: 'Feature',
@@ -16,7 +21,7 @@ function arbol(
       codigo,
       uid: `uid-${codigo}`,
       sector: propiedades.sector ?? 1,
-      nombre_comun: null,
+      nombre_comun: propiedades.nombre_comun ?? null,
       nombre_cientifico: propiedades.nombre_cientifico ?? null,
       estado_general: null,
       foto_miniatura_url: null,
@@ -77,13 +82,19 @@ describe('calcularCifras', () => {
     expect(calcularCifras([], arboles).especiesIdentificadas).toBe(1)
   })
 
+  it('una especie sin nombre científico cuenta por su nombre común, igual que en Cifras', () => {
+    const arboles = [
+      arbol('A1', { nombre_cientifico: 'Schinus molle' }),
+      arbol('A2', { nombre_cientifico: null, nombre_comun: 'Palma real' }),
+      arbol('A3', { nombre_cientifico: null, nombre_comun: ' palma REAL ' }),
+    ]
+    expect(calcularCifras([], arboles).especiesIdentificadas).toBe(2)
+  })
+
   it('con los árboles del mock del sector 1 coincide con lo que dicen los datos', () => {
     const arboles = arbolesSector1Mock.features
-    const especies = new Set(
-      arboles
-        .map((feature) => feature.properties.nombre_cientifico?.trim())
-        .filter((nombre): nombre is string => Boolean(nombre)),
-    )
+    const especies = new Set(arboles.map((feature) => claveDeEspecie(feature.properties)))
+    especies.delete(null)
     const cifras = calcularCifras(sectoresMock.features, arboles)
     expect(cifras.totalArboles).toBe(arboles.length)
     expect(cifras.especiesIdentificadas).toBe(especies.size)

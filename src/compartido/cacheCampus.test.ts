@@ -2,14 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   ErrorApi,
   obtenerArbolesDeSector,
+  obtenerConteos,
   obtenerSectores,
   type ArbolColeccion,
 } from '@/api/cliente'
 import { arbolesSector1Mock, sectoresMock } from '@/mocks'
 import { TIEMPO_VIDA_CACHE_CAMPUS_MS } from '@/config/constantes'
+import { filasDePrueba } from './conteosDePrueba'
 import {
   alInvalidarCacheCampus,
   cargarArbolesDelCampus,
+  cargarConteos,
   cargarSectores,
   invalidarCacheCampus,
 } from './cacheCampus'
@@ -18,10 +21,12 @@ vi.mock('@/api/cliente', async (importarOriginal) => ({
   ...(await importarOriginal<typeof import('@/api/cliente')>()),
   obtenerSectores: vi.fn(),
   obtenerArbolesDeSector: vi.fn(),
+  obtenerConteos: vi.fn(),
 }))
 
 const obtenerSectoresFalso = vi.mocked(obtenerSectores)
 const obtenerArbolesFalso = vi.mocked(obtenerArbolesDeSector)
+const obtenerConteosFalso = vi.mocked(obtenerConteos)
 const VACIA: ArbolColeccion = { type: 'FeatureCollection', features: [] }
 
 describe('cacheCampus', () => {
@@ -106,5 +111,40 @@ describe('cacheCampus', () => {
     darDeBaja()
     invalidarCacheCampus()
     expect(oyente).toHaveBeenCalledTimes(2)
+  })
+
+  describe('conteos', () => {
+    it('se piden una sola vez aunque se pidan dos veces', async () => {
+      obtenerConteosFalso.mockResolvedValue({ filas: filasDePrueba() })
+      await Promise.all([cargarConteos(), cargarConteos()])
+      expect(obtenerConteosFalso).toHaveBeenCalledTimes(1)
+    })
+
+    it('un error no se guarda: la siguiente petición vuelve a intentarlo', async () => {
+      obtenerConteosFalso.mockRejectedValueOnce(new ErrorApi('/conteos', 503))
+      await expect(cargarConteos()).rejects.toBeInstanceOf(ErrorApi)
+      obtenerConteosFalso.mockResolvedValue({ filas: [] })
+      await expect(cargarConteos()).resolves.toEqual([])
+    })
+
+    it('invalidar solo los conteos no toca los sectores', async () => {
+      obtenerSectoresFalso.mockResolvedValue(sectoresMock)
+      obtenerConteosFalso.mockResolvedValue({ filas: [] })
+      await cargarSectores()
+      await cargarConteos()
+      invalidarCacheCampus(['conteos'])
+      await cargarSectores()
+      await cargarConteos()
+      expect(obtenerSectoresFalso).toHaveBeenCalledTimes(1)
+      expect(obtenerConteosFalso).toHaveBeenCalledTimes(2)
+    })
+
+    it('invalidar todo también invalida los conteos', async () => {
+      obtenerConteosFalso.mockResolvedValue({ filas: [] })
+      await cargarConteos()
+      invalidarCacheCampus()
+      await cargarConteos()
+      expect(obtenerConteosFalso).toHaveBeenCalledTimes(2)
+    })
   })
 })

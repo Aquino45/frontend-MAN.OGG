@@ -16,11 +16,16 @@
   --fuente-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
   --fuente-display: 'Bricolage Grotesque', var(--fuente-base);
   --fuente-pixel: 'Silkscreen', var(--fuente-mono);
+  /* Citas y dedicatorias (el versículo del easter egg): serif humanista, autohospedada */
+  --fuente-cita: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   /* Etiquetas y rótulos pequeños del sitio: la pila de títulos en peso 600, mayúsculas y espaciado */
   --fuente-etiqueta: var(--fuente-display);
   --etiqueta-peso: 600;
   --etiqueta-espaciado: var(--tracking-etiqueta);
   /* Escala tipográfica (~1.25). 0.75rem es el mínimo absoluto y solo para etiquetas en mayúsculas. */
+  /* El versículo del easter egg: fluido, para que se lea entero a 360 px y crezca en pantallas grandes */
+  --texto-versiculo: clamp(1.375rem, 1rem + 2vw, 2.25rem);
+  --texto-versiculo-cita: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
   --texto-xs: 0.75rem;
   --texto-sm: 0.875rem;
   --texto-md: 1rem;
@@ -63,6 +68,13 @@
   --marca-celda: 1px;
 }
 
+/* La UPeU baja un poco en el celular para caber junto al logo del censo hasta en 320 px */
+@media (width < 32rem) {
+  :root {
+    --upeu-alto: 1.75rem;
+  }
+}
+
 @media (min-width: 40rem) {
   :root {
     --arbol-celda: 8px;
@@ -98,7 +110,6 @@
   --banner-base: var(--upeu-azul);
   --banner-texto: var(--blanco);
   --banner-acento: var(--upeu-amarillo);
-  --banner-borde: color-mix(in srgb, var(--blanco) 35%, transparent);
   --banner-alto-minimo: clamp(26rem, 70vh, 38rem);
   --banner-ancho-texto: 40rem;
   --banner-foto-posicion: 70% center;
@@ -106,5 +117,4 @@
   --banner-degradado-solido: 70%;
   --banner-degradado-medio: 90%;
   --banner-degradado-fin: 100%;
-  --texto-contador: clamp(1.75rem, 1rem + 2.5vw, 2.75rem);
 }

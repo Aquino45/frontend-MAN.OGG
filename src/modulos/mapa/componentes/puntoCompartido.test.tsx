@@ -50,6 +50,7 @@ describe('un solo punto de árbol para las tres vistas', () => {
           proyectarPosicion={([longitud, latitud]) => ({ x: longitud, y: -latitud })}
           radio={6}
           codigoResaltado={null}
+          claveEspecie={null}
           onResaltar={SIN_ACCION}
           onAbrir={SIN_ACCION}
         />
@@ -65,6 +66,7 @@ describe('un solo punto de árbol para las tres vistas', () => {
         sectorId={702}
         arboles={ARBOLES}
         codigoResaltado={null}
+        claveEspecie={null}
         onResaltar={SIN_ACCION}
         onAbrir={SIN_ACCION}
       />,

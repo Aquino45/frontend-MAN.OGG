@@ -92,4 +92,14 @@ describe('ConteoAnimado', () => {
     expect(textos(container)).toEqual({ visible: '77', accesible: '77' })
     expect(screen.getByText('77', { selector: '.solo-lectores' })).toBeInTheDocument()
   })
+
+  it('acepta su propia duración: con 800 ms ya llegó al valor poco después', () => {
+    vi.stubGlobal('IntersectionObserver', ObservadorFalso)
+    const { container } = render(<ConteoAnimado valor={100000} duracionMs={800} />)
+    visibleEnPantalla()
+    act(() => {
+      vi.advanceTimersByTime(840)
+    })
+    expect(textos(container).visible).toBe(textos(container).accesible)
+  })
 })

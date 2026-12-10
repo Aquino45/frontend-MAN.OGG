@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SectorFeature } from '@/api/cliente'
+import { ATRIBUTO_TEMA, SECTOR_COLORES_CANTIDAD, TEMAS } from '@/config/constantes'
 import type { ConfigMapaReal } from '@/config/entorno'
 import {
   ATRIBUCION_OSM,
@@ -134,6 +135,53 @@ describe('MapaReal', () => {
     pintar()
     await cargar()
     expect(ultimoMapa().camara).toEqual(['resize', 'jumpTo'])
+  })
+
+  describe('un color por sector', () => {
+    const PALETA = Array.from({ length: SECTOR_COLORES_CANTIDAD }, (_, i) => `color-${i}`)
+    const poner = (prefijo: string) =>
+      PALETA.forEach((color, i) =>
+        document.documentElement.style.setProperty(`--sector-color-${i}`, `${prefijo}${color}`),
+      )
+    const expresionDe = (paleta: string[]) => [
+      'to-color',
+      ['at', ['get', 'indiceColor'], ['literal', paleta]],
+    ]
+
+    afterEach(() => {
+      PALETA.forEach((_, i) => document.documentElement.style.removeProperty(`--sector-color-${i}`))
+      document.documentElement.removeAttribute(ATRIBUTO_TEMA)
+    })
+
+    it('el relleno y los dos bordes toman el color de cada sector de la paleta de los tokens', async () => {
+      poner('')
+      pintar()
+      await cargar()
+      const { definiciones } = ultimoMapa()
+      const esperado = expresionDe(PALETA)
+      expect(
+        (definiciones[SATELITE_CAPA_RELLENO].paint as Record<string, unknown>)['fill-color'],
+      ).toEqual(esperado)
+      for (const capa of [SATELITE_CAPA_BORDE, SATELITE_CAPA_BORDE_PROVISIONAL]) {
+        expect((definiciones[capa].paint as Record<string, unknown>)['line-color']).toEqual(
+          esperado,
+        )
+      }
+    })
+
+    it('al cambiar el tema se vuelve a leer la paleta', async () => {
+      poner('')
+      pintar()
+      await cargar()
+      poner('otro-')
+      document.documentElement.setAttribute(ATRIBUTO_TEMA, TEMAS.claro)
+      const nueva = expresionDe(PALETA.map((color) => `otro-${color}`))
+      await waitFor(() =>
+        expect(ultimoMapa().pintura[`${SATELITE_CAPA_RELLENO}.fill-color`]).toEqual(nueva),
+      )
+      expect(ultimoMapa().pintura[`${SATELITE_CAPA_BORDE}.line-color`]).toEqual(nueva)
+      expect(ultimoMapa().pintura[`${SATELITE_CAPA_BORDE_PROVISIONAL}.line-color`]).toEqual(nueva)
+    })
   })
 
   it('el límite es continuo si el sector es real y punteado si es provisional', async () => {

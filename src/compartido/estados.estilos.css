@@ -97,6 +97,13 @@
   border-radius: var(--radio-tarjeta);
 }
 
+@media (min-width: 56rem) {
+  .estado-carga__foto {
+    inline-size: 100%;
+    max-block-size: var(--foto-alto-maximo);
+  }
+}
+
 .estado-carga__bloque {
   inline-size: 100%;
   min-block-size: var(--estado-alto-minimo);

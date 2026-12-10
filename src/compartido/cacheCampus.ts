@@ -4,15 +4,17 @@
 // y «Reintentar» invalida todo y avisa a quien esté mirando para que vuelva a pedir.
 import {
   obtenerArbolesDeSector,
+  obtenerConteos,
   obtenerSectores,
   type ArbolFeature,
+  type ConteoFila,
   type SectorFeature,
 } from '@/api/cliente'
 import { TIEMPO_VIDA_CACHE_CAMPUS_MS } from '@/config/constantes'
 
 const SEPARADOR_DE_IDS = ','
 
-export type ParteDelCache = 'sectores' | 'arboles'
+export type ParteDelCache = 'sectores' | 'arboles' | 'conteos'
 
 interface EntradaDeCache<T> {
   peticion: Promise<T>
@@ -20,10 +22,12 @@ interface EntradaDeCache<T> {
 }
 
 let sectoresEnCache: EntradaDeCache<SectorFeature[]> | null = null
+let conteosEnCache: EntradaDeCache<ConteoFila[]> | null = null
 const arbolesEnCache = new Map<string, EntradaDeCache<ArbolFeature[]>>()
 const oyentesDeInvalidacion: Record<ParteDelCache, Set<() => void>> = {
   sectores: new Set(),
   arboles: new Set(),
+  conteos: new Set(),
 }
 
 function estaVigente(entrada: EntradaDeCache<unknown>): boolean {
@@ -40,10 +44,11 @@ export function alInvalidarCacheCampus(parte: ParteDelCache, oyente: () => void)
 
 // Sin argumento invalida todo; con una parte, solo esa (y avisa solo a quien la mira).
 export function invalidarCacheCampus(
-  partes: readonly ParteDelCache[] = ['sectores', 'arboles'],
+  partes: readonly ParteDelCache[] = ['sectores', 'arboles', 'conteos'],
 ): void {
   if (partes.includes('sectores')) sectoresEnCache = null
   if (partes.includes('arboles')) arbolesEnCache.clear()
+  if (partes.includes('conteos')) conteosEnCache = null
   partes.forEach((parte) => oyentesDeInvalidacion[parte].forEach((oyente) => oyente()))
 }
 
@@ -57,6 +62,18 @@ export function cargarSectores(): Promise<SectorFeature[]> {
     })
   }
   return sectoresEnCache.peticion
+}
+
+export function cargarConteos(): Promise<ConteoFila[]> {
+  if (conteosEnCache === null || !estaVigente(conteosEnCache)) {
+    const peticion = obtenerConteos().then((conteos) => conteos.filas)
+    const entrada = { peticion, guardadaEnMs: Date.now() }
+    conteosEnCache = entrada
+    peticion.catch(() => {
+      if (conteosEnCache === entrada) conteosEnCache = null
+    })
+  }
+  return conteosEnCache.peticion
 }
 
 export function cargarArbolesDelCampus(sectorIds: readonly number[]): Promise<ArbolFeature[]> {

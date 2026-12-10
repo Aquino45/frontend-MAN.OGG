@@ -7,12 +7,12 @@ import {
 } from '@/config/constantes'
 import estilosBase from './estilos.css?raw'
 import estilosHoja from './hoja.estilos.css?raw'
-import estilosDestacados from './destacados.estilos.css?raw'
+import estilosEspecie from './especie.estilos.css?raw'
 import sateliteCss from './satelite.estilos.css?raw'
 import estilosBotones from '@/styles/botones.estilos.css?raw'
 import tokensMovimiento from '@/styles/movimiento.tokens.css?raw'
 import tokensBase from '@/styles/tokens.css?raw'
-import panelSector from './componentes/PanelSector.tsx?raw'
+import tarjetaEspecie from './componentes/TarjetaEspecie.tsx?raw'
 
 // Los dos archivos del módulo: el mapa y la lista, y la hoja inferior con la barra de volver
 const estilosCss = `${estilosBase}
@@ -31,21 +31,39 @@ describe('estilos del mapa', () => {
   })
 
   it('la estrella usa solo tokens, sin colores literales', () => {
-    const reglas = estilosDestacados.match(/\.punto-arbol--destacado[^{]*\{[^}]*\}/g) ?? []
+    const reglas = estilosEspecie.match(/\.punto-arbol--especie[^{]*\{[^}]*\}/g) ?? []
     expect(reglas.length).toBeGreaterThan(0)
     expect(reglas.join('\n')).toContain('var(--punto-destacado)')
     expect(reglas.join('\n')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
   })
 
-  it('la estrella es ámbar fija: sin destello, sin brillo, sin animación', () => {
-    expect(estilosDestacados).not.toContain('@keyframes')
-    expect(estilosDestacados).not.toContain('brillo')
-    expect(estilosDestacados).not.toContain('brightness')
-    expect(estilosDestacados).not.toMatch(/animation\s*:/)
+  it('la estrella es fija: sin destello, sin brillo, sin animación', () => {
+    expect(estilosEspecie).not.toContain('@keyframes')
+    expect(estilosEspecie).not.toContain('brillo')
+    expect(estilosEspecie).not.toContain('brightness')
+    expect(estilosEspecie).not.toMatch(/animation\s*:/)
+  })
+
+  it('la estrella se distingue por forma y tamaño, no solo por color: lleva borde y crece', () => {
+    const reglas = estilosEspecie.match(/\.punto-arbol--especie[^{]*\{[^}]*\}/g)?.join('\n') ?? ''
+    expect(reglas).toContain('stroke: var(--punto-destacado-borde)')
+    expect(estilosEspecie).toContain('var(--punto-destacado-escala)')
+  })
+
+  it('la tarjeta de especie elegida se marca con más que el color y tiene foco visible', () => {
+    expect(estilosEspecie).toMatch(/\.tarjeta-especie--elegida[^{]*\{[^}]*border-width/)
+    expect(estilosEspecie).toContain('.tarjeta-especie:focus-visible')
+    expect(estilosEspecie).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i)
+  })
+
+  it('ya no quedan estilos del selector de especies ni de la fila por árbol con código', () => {
+    expect(estilosEspecie).not.toContain('selector-especies')
+    expect(estilosCss).not.toContain('.mapa-fila__codigo')
+    expect(estilosCss).not.toContain('.mapa-fila__datos')
   })
 
   it('la estrella tiene foco visible por teclado', () => {
-    expect(estilosDestacados).toContain('.punto-arbol--destacado:focus-visible')
+    expect(estilosEspecie).toContain('.punto-arbol--especie:focus-visible')
   })
 })
 
@@ -164,25 +182,27 @@ describe('cascada de puntos al entrar a un sector', () => {
   })
 })
 
-describe('fila del sector a 360 px', () => {
+describe('tarjeta de especie a 360 px', () => {
   it('no se corta: min-width 0, texto que parte palabras largas y objetivo de 44 px', () => {
-    expect(estilosCss).toMatch(/\.mapa-fila\s*\{[^}]*min-block-size:\s*var\(--tamano-control\)/)
-    expect(estilosCss).toMatch(/\.mapa-fila__texto\s*\{[^}]*min-inline-size:\s*0/)
-    expect(estilosCss).toMatch(/\.mapa-fila__texto\s*\{[^}]*overflow-wrap:\s*anywhere/)
-    expect(estilosCss).toMatch(/\.mapa-fila__datos\s*\{[^}]*flex-wrap:\s*wrap/)
+    expect(estilosCss).toMatch(
+      /\.tarjeta-especie\s*\{[^}]*min-block-size:\s*var\(--tamano-control\)/,
+    )
+    expect(estilosCss).toMatch(/\.tarjeta-especie__texto\s*\{[^}]*min-inline-size:\s*0/)
+    expect(estilosCss).toMatch(/\.tarjeta-especie__texto\s*\{[^}]*overflow-wrap:\s*anywhere/)
+    expect(estilosCss).toMatch(/\.tarjeta-especie\s*\{[^}]*inline-size:\s*100%/)
   })
 })
 
 describe('movimiento del mapa', () => {
   it('ninguna hoja del mapa usa ease-in ni las duraciones y escalas antiguas', () => {
-    for (const css of [estilosCss, estilosDestacados]) {
+    for (const css of [estilosCss, estilosEspecie]) {
       expect(css).not.toMatch(/(^|[\s:,])ease-in(?![\w-])/)
       expect(css).not.toMatch(/--duracion-media|--duracion-rapida|--escala-presion/)
     }
   })
 
   it('lo que se presiona escala con --escala-activo', () => {
-    expect(estilosCss).toMatch(/\.mapa-fila:active\s*\{[^}]*scale\(var\(--escala-activo\)\)/)
+    expect(estilosCss).toMatch(/\.tarjeta-especie:active\s*\{[^}]*scale\(var\(--escala-activo\)\)/)
     expect(estilosCss).toContain('var(--duracion-presion)')
   })
 
@@ -196,9 +216,9 @@ describe('movimiento del mapa', () => {
   })
 })
 
-describe('filas vivas del panel', () => {
-  it('la fila del panel es elevable', () => {
-    expect(panelSector).toContain('elevable')
+describe('tarjetas vivas del panel', () => {
+  it('la tarjeta de especie es elevable', () => {
+    expect(tarjetaEspecie).toContain('elevable')
   })
 })
 

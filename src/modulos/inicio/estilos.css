@@ -5,6 +5,7 @@
 @import './cifras.estilos.css';
 @import './especies.estilos.css';
 @import './arbol.estilos.css';
+@import './colaboradores.estilos.css';
 @import './portada.estilos.css';
 .inicio {
   min-inline-size: 0;
@@ -120,12 +121,11 @@
 }
 
 .inicio-leyenda__muestra--definido {
-  background: var(--mapa-inicio-relleno);
+  border: var(--grosor-foco-ui) solid var(--franja-contraste-texto);
 }
 
 .inicio-leyenda__muestra--provisional {
-  border: var(--grosor-foco-ui) dashed var(--mapa-inicio-borde);
-  background: var(--mapa-inicio-relleno);
+  border: var(--grosor-foco-ui) dashed var(--franja-contraste-texto);
 }
 
 /* ---------- Movimiento reducido ---------- */

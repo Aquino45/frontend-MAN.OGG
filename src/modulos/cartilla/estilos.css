@@ -1,5 +1,5 @@
-/* Estilos del módulo de la cartilla del árbol: franja, foto y encabezado.
-   Los indicadores, el bloque de CO₂, los estados y el pie están en indicadores.estilos.css.
+/* Estilos del módulo de la cartilla de la especie: franja, foto y encabezado.
+   Las alturas, el bloque de CO₂ y los textos están en especie.estilos.css.
    A 360 px todo hijo de flex o grid puede encogerse y los textos largos se parten. */
 
 .vista-cartilla__volver {
@@ -10,7 +10,6 @@
 }
 
 .cartilla {
-  /* Las burbujas de las cápsulas «?» se anclan a la cartilla y pueden sobresalir de cada bloque */
   position: relative;
   display: flex;
   flex-direction: column;
@@ -51,7 +50,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Foto y fila del chip de estado; van pegadas a la franja del código, como en el diseño. */
+/* La foto va pegada a la franja, como en el diseño. */
 .foto-bloque {
   margin-block-start: calc(-1 * var(--espacio-3));
   min-inline-size: 0;
@@ -69,6 +68,14 @@
   background: var(--color-superficie);
 }
 
+@media (min-width: 56rem) {
+  .foto-arbol {
+    /* Sin el ancho fijo, la proporción 4:5 angostaría el marco al toparse con el alto */
+    inline-size: 100%;
+    max-block-size: var(--foto-alto-maximo);
+  }
+}
+
 .foto-arbol__imagen {
   position: absolute;
   inset: 0;
@@ -76,6 +83,11 @@
   block-size: 100%;
   object-fit: cover;
   transition: opacity var(--duracion-entrada) var(--curva-salida);
+}
+
+/* En el marco vertical, una foto apaisada perdería casi todo al recortarla: se muestra entera */
+.foto-arbol__imagen--apaisada {
+  object-fit: contain;
 }
 
 .foto-arbol__imagen--pendiente {
@@ -98,45 +110,11 @@
   font-size: var(--texto-cartilla-dato);
 }
 
-/* El chip de estado va en su propia fila bajo la foto: nunca tapa el texto ni el árbol. */
-.foto-arbol__estado {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espacio-2);
-  min-inline-size: 0;
+.foto-bloque__credito {
+  margin: var(--espacio-1) 0 0;
   padding-inline: var(--espacio-3);
-}
-
-.chip-estado {
-  display: inline-block;
-  max-inline-size: 100%;
-  padding: var(--espacio-1) var(--espacio-3);
-  border: var(--grosor-borde-ui) solid currentColor;
-  border-radius: var(--radio-chip);
-  font-size: var(--texto-cartilla-dato);
-  font-weight: 800;
-  overflow-wrap: anywhere;
-}
-
-.chip-estado--bueno {
-  background: var(--estado-bueno-fondo);
-  color: var(--estado-bueno-texto);
-}
-
-.chip-estado--regular {
-  background: var(--estado-regular-fondo);
-  color: var(--estado-regular-texto);
-}
-
-.chip-estado--malo {
-  background: var(--estado-malo-fondo);
-  color: var(--estado-malo-texto);
-}
-
-.chip-estado--otro {
-  background: var(--estado-otro-fondo);
-  color: var(--estado-otro-texto);
+  font-size: var(--texto-cartilla-etiqueta);
+  color: var(--color-texto-suave);
 }
 
 .encabezado-arbol {
@@ -166,24 +144,6 @@
   font-size: var(--texto-subtitulo);
   font-style: italic;
   color: var(--color-texto-suave);
-  overflow-wrap: anywhere;
-}
-
-.encabezado-arbol__chips {
-  margin: var(--espacio-1) 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--espacio-2);
-}
-
-.chip {
-  min-inline-size: 0;
-  padding: var(--espacio-1) var(--espacio-2);
-  border-radius: var(--radio-chip);
-  background: var(--color-superficie);
-  font-size: var(--texto-cartilla-menor);
   overflow-wrap: anywhere;
 }
 

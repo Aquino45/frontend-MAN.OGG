@@ -1,0 +1,47 @@
+/* Franja de colaboradores al final de Inicio: sobria, sobre el fondo de la página, con un filo arriba.
+   Los logos son los de la página Colaboradores (sus estilos viven en `modulos/colaboradores`); aquí solo
+   se compacta la cuadrícula. Una columna a 360 px. Solo tokens. */
+.franja-colaboradores {
+  border-block-start: var(--grosor-borde-ui) solid var(--color-borde);
+  min-inline-size: 0;
+}
+
+.franja-colaboradores__contenido {
+  max-inline-size: var(--inicio-ancho-maximo);
+  margin-inline: auto;
+  padding: var(--espacio-6) var(--espacio-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+  min-inline-size: 0;
+}
+
+.franja-colaboradores__titulo {
+  margin: 0;
+  font-family: var(--fuente-display);
+  font-weight: 800;
+  font-size: var(--texto-cabecera);
+  line-height: var(--interlinea-titulo);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+/* Más compacta que la página: logos más chicos y menos aire entre niveles */
+.franja-colaboradores__niveles {
+  gap: var(--espacio-3);
+}
+
+.franja-colaboradores__niveles .colaboradores__logos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--espacio-2);
+}
+
+.franja-colaboradores__enlace {
+  align-self: flex-start;
+}
+
+.franja-colaboradores__enlace:focus-visible {
+  outline: var(--grosor-foco-ui) solid var(--color-texto);
+  outline-offset: var(--separacion-foco);
+}
