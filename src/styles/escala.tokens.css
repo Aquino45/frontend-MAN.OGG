@@ -68,6 +68,13 @@
   --marca-celda: 1px;
 }
 
+/* La UPeU baja un poco en el celular para caber junto al logo del censo hasta en 320 px */
+@media (width < 32rem) {
+  :root {
+    --upeu-alto: 1.75rem;
+  }
+}
+
 @media (min-width: 40rem) {
   :root {
     --arbol-celda: 8px;

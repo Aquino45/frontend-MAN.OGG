@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { NOMBRE_PRODUCTO, RUTAS, TEXTOS_ARMAZON, TEXTOS_MARCA } from '@/config/constantes'
 import marcaCss from '@/compartido/marca/marca.estilos.css?raw'
 import escalaTokens from '@/styles/escala.tokens.css?raw'
+import tokensCss from '@/styles/tokens.css?raw'
 import estilosCss from '../estilos.css?raw'
 import { Cabecera } from './Cabecera'
 
@@ -293,7 +294,7 @@ describe('Cabecera: estilos', () => {
       /@media \(width < 32rem\)\s*\{\s*:root\s*\{[^}]*--upeu-alto:\s*1\.75rem/,
     )
     // La hoja del mapa descuenta las dos filas
-    expect(escalaTokens).toMatch(/@media \(width < 32rem\)\s*\{\s*:root\s*\{[^}]*--alto-cabecera:/)
+    expect(tokensCss).toMatch(/@media \(width < 32rem\)\s*\{\s*:root\s*\{[^}]*--alto-cabecera:/)
     expect(estilosCss).not.toMatch(/text-overflow:\s*ellipsis/)
     expect(estilosCss).toMatch(
       /\.armazon-cabecera\s*\{[^}]*min-block-size:\s*var\(--alto-cabecera\)/,

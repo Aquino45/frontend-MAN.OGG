@@ -289,3 +289,10 @@
   --grafico-barra-alto: 0.75rem;
   --grafico-trama-ancho: 4px;
 }
+
+/* En el celular la cabecera tiene dos filas (logos y botones): la hoja del mapa descuenta las dos */
+@media (width < 32rem) {
+  :root {
+    --alto-cabecera: calc(2 * var(--tamano-control) + 3 * var(--espacio-3));
+  }
+}

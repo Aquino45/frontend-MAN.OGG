@@ -71,14 +71,12 @@
 
 .armazon-cabecera__acciones {
   flex: none;
-  order: 2;
   display: flex;
   align-items: center;
   gap: var(--espacio-2);
 }
 
 .armazon-cabecera__nav {
-  order: 1;
   min-inline-size: 0;
 }
 
@@ -230,4 +228,16 @@
   max-inline-size: var(--medida-cuerpo);
   font-size: var(--texto-frase);
   color: var(--color-texto-suave);
+}
+
+/* En el celular los dos logos no caben junto a los botones: van en su propia fila, y «Menú» y el
+   tema debajo, a la derecha */
+@media (width < 32rem) {
+  .armazon-cabecera__identidad {
+    flex-basis: 100%;
+  }
+
+  .armazon-cabecera__menu {
+    margin-inline-start: auto;
+  }
 }

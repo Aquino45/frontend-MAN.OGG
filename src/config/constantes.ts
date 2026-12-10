@@ -610,10 +610,10 @@ export const TEXTOS_INICIO = {
   ciudad: 'Lima',
   sectorSingular: 'sector',
   sectorPlural: 'sectores',
-  tituloPortada: 'Cada árbol del campus, ',
-  tituloPortadaAcento: 'con nombre y medida.',
+  tituloPortada: 'Biblioteca de ',
+  tituloPortadaAcento: 'árboles',
   frasePortada:
-    'Recorre el campus por sectores, entra a cualquier árbol y abre su cartilla: especie, altura, diámetro, estado y foto.',
+    'Explora la biblioteca viva de los árboles del campus: cada uno con su especie, altura, diámetro, estado y foto.',
   explorarMapa: 'Explorar el mapa',
   verEspecies: 'Ver especies por zona',
   tituloFranja: 'El campus, árbol por árbol.',
