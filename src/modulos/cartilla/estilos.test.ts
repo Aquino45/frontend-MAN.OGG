@@ -1,5 +1,6 @@
 import tokensBase from '@/styles/tokens.css?raw'
 import estilosFoto from './estilos.css?raw'
+import estilosEstados from '@/compartido/estados.estilos.css?raw'
 import { describe, expect, it } from 'vitest'
 import estilosBase from './estilos.css?raw'
 import estilosEspecie from './especie.estilos.css?raw'
@@ -97,5 +98,19 @@ describe('Cartilla: encuadre de la foto', () => {
   it('el marco es 4:5 y la foto apaisada se muestra entera', () => {
     expect(tokensBase).toMatch(/--foto-proporcion:\s*4 \/ 5;/)
     expect(estilosFoto).toMatch(/\.foto-arbol__imagen--apaisada\s*\{[^}]*object-fit:\s*contain/)
+  })
+})
+
+describe('Cartilla: alto de la foto en escritorio', () => {
+  const escritorio =
+    /@media \(min-width: 56rem\)\s*\{[\s\S]*?max-block-size:\s*var\(--foto-alto-maximo\)/
+
+  it('tiene un tope de 40vh para que el nombre de la especie quede a la vista', () => {
+    expect(tokensBase).toMatch(/--foto-alto-maximo:\s*40vh;/)
+    expect(estilosFoto).toMatch(escritorio)
+  })
+
+  it('el esqueleto de carga usa el mismo tope, así la cartilla no salta al llegar', () => {
+    expect(estilosEstados).toMatch(escritorio)
   })
 })
