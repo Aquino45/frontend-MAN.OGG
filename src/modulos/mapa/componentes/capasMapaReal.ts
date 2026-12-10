@@ -1,59 +1,30 @@
-// Capas del mapa sobre la geografía real (calles o satélite): la base, los sectores y sus colores.
+// Capas del mapa sobre la geografía real (calles o satélite): los sectores y sus colores (la imagen
+// de fondo está en `lib/estiloBase.ts`).
 // Igual que el mapa ilustrado: límite continuo si el sector es real y punteado si es provisional.
 // Los árboles no son capas: son marcadores HTML con el mismo punto del mapa ilustrado.
-import type {
-  ExpressionSpecification,
-  FilterSpecification,
-  Map as MapaMapLibre,
-  StyleSpecification,
-} from 'maplibre-gl'
+import type { ExpressionSpecification, FilterSpecification, Map as MapaMapLibre } from 'maplibre-gl'
 import {
   SATELITE_CAPA_BORDE,
   SATELITE_CAPA_BORDE_PROVISIONAL,
   SATELITE_CAPA_CONTORNO,
-  SATELITE_CAPA_IMAGEN,
   SATELITE_CAPA_RELLENO,
-  SATELITE_FUENTE_IMAGEN,
   SATELITE_FUENTE_SECTORES,
   SATELITE_GROSOR_BORDE_ACTIVO,
   SATELITE_GROSOR_BORDE_SECTOR,
   SATELITE_GROSOR_CONTORNO_EXTRA,
   SATELITE_OPACIDAD_RELLENO_ACTIVO,
   SATELITE_OPACIDAD_RELLENO_SECTOR,
-  SATELITE_TAMANO_TESELA_PX,
   SATELITE_TRAZO_PROVISIONAL,
-  SATELITE_ZOOM_MAXIMO,
 } from '@/config/satelite'
 import {
   leerColoresSatelite,
   lectorDeTokensDelDocumento,
   type ColoresSatelite,
 } from '../lib/coloresSatelite'
-import { coleccionSectores, urlTeselasConClave } from '../lib/geojsonSatelite'
+import { coleccionSectores } from '../lib/geojsonSatelite'
 
 const ES_PROVISIONAL: FilterSpecification = ['==', ['get', 'provisional'], true]
 const NO_ES_PROVISIONAL: FilterSpecification = ['!=', ['get', 'provisional'], true]
-
-// `clave` es null en las calles (no la piden): la dirección va tal cual
-export function estiloDeLaBase(config: {
-  clave: string | null
-  urlTeselas: string
-}): StyleSpecification {
-  return {
-    version: 8,
-    sources: {
-      [SATELITE_FUENTE_IMAGEN]: {
-        type: 'raster',
-        tiles: [
-          config.clave ? urlTeselasConClave(config.urlTeselas, config.clave) : config.urlTeselas,
-        ],
-        tileSize: SATELITE_TAMANO_TESELA_PX,
-        maxzoom: SATELITE_ZOOM_MAXIMO,
-      },
-    },
-    layers: [{ id: SATELITE_CAPA_IMAGEN, type: 'raster', source: SATELITE_FUENTE_IMAGEN }],
-  }
-}
 
 // Color de cada sector: busca en la paleta resuelta la posición que trae el sector (`indiceColor`)
 function colorPorSector(paleta: string[]): ExpressionSpecification {

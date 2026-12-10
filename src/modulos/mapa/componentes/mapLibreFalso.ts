@@ -24,6 +24,7 @@ export class MapaFalso {
   datos: Record<string, unknown> = {}
   camara: string[] = []
   consultas: Record<string, unknown[]> = {}
+  recargas: string[][] = []
   removido = false
   constructor(opciones: Record<string, unknown>) {
     if (MapaFalso.fallarAlCrear) throw new Error('sin WebGL')
@@ -34,8 +35,16 @@ export class MapaFalso {
   on(evento: string, manejador: Manejador) {
     this.manejadores.set(evento, [...(this.manejadores.get(evento) ?? []), manejador])
   }
+  off(evento: string, manejador: Manejador) {
+    const restantes = (this.manejadores.get(evento) ?? []).filter((otro) => otro !== manejador)
+    this.manejadores.set(evento, restantes)
+  }
   disparar(evento: string, carga: unknown = {}) {
     this.manejadores.get(evento)?.forEach((manejador) => manejador(carga))
+  }
+  // Cuántas escuchas tiene registradas el mapa para un evento
+  escuchas(evento: string) {
+    return this.manejadores.get(evento)?.length ?? 0
   }
   addSource(id: string) {
     this.fuentes.push(id)
@@ -49,7 +58,11 @@ export class MapaFalso {
     this.imagenes.push(id)
   }
   getSource(id: string) {
-    return { setData: (datos: unknown) => (this.datos[id] = datos) }
+    return {
+      setData: (datos: unknown) => (this.datos[id] = datos),
+      // Volver a poner las teselas de una fuente es la forma de pedir de nuevo las que fallaron
+      setTiles: (teselas: string[]) => this.recargas.push(teselas),
+    }
   }
   setPaintProperty(capa: string, propiedad: string, valor: unknown) {
     this.pintura[`${capa}.${propiedad}`] = valor
@@ -126,3 +139,6 @@ export function reiniciarMapLibreFalso() {
 }
 
 export const ultimoMapa = () => MapaFalso.instancias[MapaFalso.instancias.length - 1]
+
+// Los mapas creados que todavía no se quitaron
+export const mapasVivos = () => MapaFalso.instancias.filter((mapa) => !mapa.removido)
