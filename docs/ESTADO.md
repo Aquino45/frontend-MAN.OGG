@@ -23,10 +23,10 @@ Actualizado: 09/12/2026 (ticket FE-042, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-043, en revisión, solo local).
 Actualizado: 09/12/2026 (ticket FE-044, en revisión, solo local).
 Actualizado: 10/12/2026 (ticket FE-058, en revisión, solo local).
-Actualizado: 10/12/2026 (tickets FE-059 y FE-060, en revisión, solo local).
+Actualizado: 10/12/2026 (tickets FE-060 y FE-061, en revisión, solo local).
 
 ## Dónde estamos
-- FE-059 — los gráficos por especie de Cifras muestran 10 filas con botón «Ver las N especies»; las tablas siguen completas. Resumen en `docs/tickets/FE-059.md`.
+- FE-061 — los gráficos por especie de Cifras son un Top 10 por árboles, altura promedio y CO₂ (solo especies con dato), sin botón; reemplaza a FE-059. Resumen en `docs/tickets/FE-061.md`.
 - FE-060 — los tests del mapa ya no dependen de un `.env` local: `npm test` pasa como en el CI. Resumen en `docs/tickets/FE-060.md`.
 - FE-058 — rediseño de Cifras (rama `ticket/FE-041-conteos-una-linea`, solo local): tarjetas con conteo de 800 ms, dona de vivos y muertos, barras apiladas por sector, barras y alturas por especie, «CO₂ almacenado (total)», tabla desplegable en cada gráfico y esqueleto. Mismas fuentes y cálculos. Resumen en `docs/tickets/FE-058.md`.
 - **Sin páginas en blanco (FE-057):** el cliente rechaza un 200 con formato fuera de contrato (las vistas muestran su error), hay un límite de error por ruta y el vigilante de Vite espera a que termine la escritura (`awaitWriteFinish`), que era la causa de las páginas en blanco en desarrollo.
