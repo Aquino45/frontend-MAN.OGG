@@ -43,7 +43,7 @@ censo-arboreo-frontend/
 │   │   └── cliente.ts         ← obtenerSectores(), obtenerArbolesDeSector(id), obtenerArbol(codigo)
 │   ├── assets/                ← imágenes y audio del sitio que se importan desde el código (hoy `fondo-upeu.jpeg`, el banner de la portada, y `arbol-pixelado.gif` y `el-hombre-olvidado.mp3`, del easter egg)
 │   ├── mocks/                 ← mocks con la forma del contrato (0.9.0 en la ficha de especie) (el resumen del árbol trae DAP, altura y origen; solo el sector 1 trae árboles); se eligen con VITE_USAR_MOCKS
-│   ├── compartido/            ← lo que usan 2 módulos o más: SinDato, la marca (`marca/`: sprites pixel por especie, símbolo y wordmark del logo y la co-marca con la UPeU), los estados de carga, vacío y error, los hooks del campus con su caché (`cacheCampus`, `useSectoresDelCampus`, `useArbolesDelCampus`) y el movimiento común: `modalidadEntrada` (con el teclado no se anima), `usePideMenosMovimiento`, `transicion` (transiciones del navegador), `ProveedorTransicionDePagina` y `useEnlaceConTransicion` (cambio de página con transición)
+│   ├── compartido/            ← lo que usan 2 módulos o más: SinDato, la marca (`marca/`: sprites pixel por especie, símbolo y wordmark del logo y la co-marca con la UPeU), los estados de carga, vacío y error, los hooks del campus con su caché (`cacheCampus`, `useSectoresDelCampus`, `useArbolesDelCampus`, `useConteosDelCampus`), los conteos de `/conteos` (`conteos.ts`: solo suma filas; `textosConteos.ts`; `LineasDeConteo`) y el movimiento común: `modalidadEntrada` (con el teclado no se anima), `usePideMenosMovimiento`, `transicion` (transiciones del navegador), `ProveedorTransicionDePagina` y `useEnlaceConTransicion` (cambio de página con transición)
 │   ├── lib/                   ← funciones puras que usan 2 módulos o más (formatear unidades, elegirVariante)
 │   ├── test/                  ← setup.ts de Vitest
 │   └── modulos/               ← una carpeta por funcionalidad
@@ -76,7 +76,7 @@ Cada módulo usa solo las subcarpetas que necesita (`componentes/`, `hooks/`, `v
 | `api/cliente.ts` | `config/entorno.ts`, `schema.d.ts`, `mocks/` | guardar estado de UI, importar de `modulos/` |
 | `lib/` (raíz o de un módulo) | nada de React | efectos secundarios |
 
-- **Caché del campus:** `compartido/cacheCampus.ts` guarda en memoria la petición de sectores y la de árboles del campus (una sola llamada aunque la pidan Inicio, el pie, Explorar y Cifras). Un error no se guarda, lo guardado vence pasado `TIEMPO_VIDA_CACHE_CAMPUS_MS` y «Reintentar» invalida esa parte y avisa a los hooks montados para que vuelvan a pedir.
+- **Caché del campus:** `compartido/cacheCampus.ts` guarda en memoria la petición de sectores, la de árboles y la de conteos (`/conteos`) del campus (una sola llamada aunque la pidan Inicio, el pie, Explorar y Cifras). Un error no se guarda, lo guardado vence pasado `TIEMPO_VIDA_CACHE_CAMPUS_MS` y «Reintentar» invalida esa parte y avisa a los hooks montados para que vuelvan a pedir.
 - Ningún color, tamaño ni duración escrito a mano: siempre `var(--token)`. Lo vigila `npm run verificar:colores`.
 - Un campo sin dato se muestra «Sin dato».
 - Los tests van junto al archivo (`*.test.ts(x)`). Un archivo de más de ~300 líneas se parte.

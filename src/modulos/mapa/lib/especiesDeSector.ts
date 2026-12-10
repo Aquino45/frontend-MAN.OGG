@@ -1,6 +1,9 @@
-// Las especies de un sector abierto con su conteo, para la lista del panel (la «sin identificar» al final). Agrupa con la misma clave que
-// Inicio y Especies (`claveDeEspecie`). Cuenta todos los ejemplares de la lista, tengan ubicación o no.
-import type { ArbolFeature } from '@/api/cliente'
+// Las especies de un sector abierto para la lista del panel: salen de las filas de /conteos de ese sector (una
+// tarjeta por especie, la «sin identificar» al final). Los números son los de /conteos: «ejemplares» son los
+// vivos (publicados más sin ubicar) y los muertos van aparte. De la lista de árboles solo sale el árbol que abre
+// la cartilla de la especie; una especie sin ningún árbol publicado no tiene ese código y no se puede abrir.
+import type { ArbolFeature, ConteoFila } from '@/api/cliente'
+import { especiesConConteo, type Conteo } from '@/compartido/conteos'
 import { claveDeEspecie } from '@/compartido/especiesPorZona'
 import { esSinIdentificar } from '@/compartido/especieSinIdentificar'
 import { REGION_INTERFAZ } from '@/config/constantes'
@@ -10,12 +13,13 @@ export interface EspecieDelSector {
   clave: string
   nombreComun: string | null
   nombreCientifico: string | null
+  // Ejemplares: los vivos de /conteos (publicados más sin ubicar)
   cantidad: number
-  // Árbol que abre la cartilla de la especie (el código solo va en la URL)
-  codigoRepresentativo: string
+  muertos: number
+  conteo: Conteo
+  // Árbol publicado que abre la cartilla de la especie (el código solo va en la URL); null si no hay ninguno
+  codigoRepresentativo: string | null
 }
-
-const limpio = (texto: string | null) => texto?.trim() || null
 
 // Cómo se llama la especie en pantalla: el nombre común y, si falta, el científico
 export function nombreDeEspecie(
@@ -26,33 +30,27 @@ export function nombreDeEspecie(
 
 type Propiedades = ArbolFeature['properties']
 
-export function especiesDelSector(arboles: readonly ArbolFeature[]): EspecieDelSector[] {
-  const porClave = new Map<string, { especie: EspecieDelSector; miembros: Propiedades[] }>()
+// `filasDelSector` son las filas de /conteos de ese sector; `arboles`, los árboles publicados del sector.
+export function especiesDelSector(
+  arboles: readonly ArbolFeature[],
+  filasDelSector: readonly ConteoFila[],
+): EspecieDelSector[] {
+  const arbolesPorClave = new Map<string, Propiedades[]>()
   for (const { properties } of arboles) {
     const clave = claveDeEspecie(properties)
     if (clave === null) continue
-    const existente = porClave.get(clave)
-    if (existente) {
-      existente.especie.cantidad += 1
-      existente.especie.nombreComun ??= limpio(properties.nombre_comun)
-      existente.miembros.push(properties)
-    } else {
-      porClave.set(clave, {
-        especie: {
-          clave,
-          nombreComun: limpio(properties.nombre_comun),
-          nombreCientifico: limpio(properties.nombre_cientifico),
-          cantidad: 1,
-          codigoRepresentativo: properties.codigo,
-        },
-        miembros: [properties],
-      })
-    }
+    arbolesPorClave.set(clave, [...(arbolesPorClave.get(clave) ?? []), properties])
   }
-  return [...porClave.values()]
-    .map(({ especie, miembros }) => ({
-      ...especie,
-      codigoRepresentativo: codigoRepresentativo(miembros) ?? especie.codigoRepresentativo,
+  return especiesConConteo(filasDelSector)
+    .filter(({ conteo }) => conteo.vivos > 0 || conteo.muertos > 0)
+    .map(({ clave, nombreComun, nombreCientifico, conteo }) => ({
+      clave,
+      nombreComun,
+      nombreCientifico,
+      cantidad: conteo.vivos,
+      muertos: conteo.muertos,
+      conteo,
+      codigoRepresentativo: codigoRepresentativo(arbolesPorClave.get(clave) ?? []),
     }))
     .sort(
       (a, b) =>

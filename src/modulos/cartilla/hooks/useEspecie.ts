@@ -1,15 +1,24 @@
-// Pide lo que necesita la cartilla de una especie y expone su estado, con reintento: los árboles de todos los
+// Pide lo que necesita la cartilla de una especie y expone su estado, con reintento: los conteos de /conteos (de donde
+// salen los ejemplares y las líneas de vivos y muertos), los árboles de todos los
 // sectores (con la caché del campus, de donde salen los números) y el detalle del árbol pedido (de donde salen la
 // ficha y la foto completa). Si el detalle falla o no existe, la cartilla se arma igual sin ficha ni foto grande.
 import { useMemo } from 'react'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
+import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
+import { estadoConteosDeEspecie, type EstadoConteosDeEspecie } from '../lib/conteosDeEspecie'
 import { datosDeEspecie, type DatosEspecie } from '../lib/datosDeEspecie'
 import { useArbol } from './useArbol'
 
 export type EstadoEspecie =
   | { estado: 'cargando' }
-  | { estado: 'listo'; especie: DatosEspecie }
+  // `conteos` (de /conteos) va aparte: si fallan, la cartilla se ve igual y solo ese bloque dice el error
+  | {
+      estado: 'listo'
+      especie: DatosEspecie
+      conteos: EstadoConteosDeEspecie
+      reintentarConteos: () => void
+    }
   | { estado: 'noEncontrado' }
   | { estado: 'error'; error: Error }
 
@@ -19,6 +28,7 @@ export function useEspecie(codigo: string): EstadoEspecie & { reintentar: () => 
     sectores.estado === 'listo' ? sectores.sectores.map((sector) => sector.id) : null,
   )
   const detalle = useArbol(codigo)
+  const conteos = useConteosDelCampus()
   const arbolesListos = arboles.estado === 'listo' ? arboles.arboles : null
   const arbolDelDetalle = detalle.estado === 'listo' ? detalle.arbol : null
   const especie = useMemo(
@@ -38,5 +48,11 @@ export function useEspecie(codigo: string): EstadoEspecie & { reintentar: () => 
     return { estado: 'cargando', reintentar }
   }
   if (especie === null) return { estado: 'noEncontrado', reintentar }
-  return { estado: 'listo', especie, reintentar }
+  return {
+    estado: 'listo',
+    especie,
+    conteos: estadoConteosDeEspecie(conteos, especie.clave),
+    reintentarConteos: conteos.reintentar,
+    reintentar,
+  }
 }

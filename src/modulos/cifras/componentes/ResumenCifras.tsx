@@ -1,19 +1,23 @@
-// El resumen: total de árboles, de especies y de sectores, tal como los cuenta «El censo hoy» de Inicio.
+// El resumen: total de árboles (los vivos de /conteos, con sus sin ubicar, muertos y en revisión), de especies y de
+// sectores. Las especies y los sectores se cuentan como «El censo hoy» de Inicio.
 import { useId } from 'react'
+import type { Conteo } from '@/compartido/conteos'
+import { LineasDeConteo } from '@/compartido/LineasDeConteo'
 import { TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
 import { formatearEntero } from '../lib/formatos'
 
 interface PropsResumenCifras {
-  arboles: number
+  // Los conteos de todo el campus: el total de árboles son los vivos
+  conteo: Conteo
   especies: number
   sectores: number
 }
 
-export function ResumenCifras({ arboles, especies, sectores }: PropsResumenCifras) {
+export function ResumenCifras({ conteo, especies, sectores }: PropsResumenCifras) {
   const idTitulo = useId()
   const textos = TEXTOS_BLOQUES_CIFRAS.resumen
   const datos = [
-    [textos.arboles, arboles],
+    [textos.arboles, conteo.vivos],
     [textos.especies, especies],
     [textos.sectores, sectores],
   ] as const
@@ -27,6 +31,7 @@ export function ResumenCifras({ arboles, especies, sectores }: PropsResumenCifra
           <div key={etiqueta} className="cifras-resumen__dato" role="group" aria-label={etiqueta}>
             <span className="cifras-resumen__valor">{formatearEntero(valor)}</span>
             <span className="cifras-resumen__etiqueta">{etiqueta}</span>
+            {etiqueta === textos.arboles && <LineasDeConteo conteo={conteo} />}
           </div>
         ))}
       </div>

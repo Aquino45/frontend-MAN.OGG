@@ -1,4 +1,4 @@
-// Por especie: ejemplares, altura (promedio con mínimo y máximo) y CO₂ total. Un valor sin dato se
+// Por especie: ejemplares (vivos, con sus sin ubicar, muertos y en revisión de /conteos), altura (promedio con mínimo y máximo) y CO₂ total. Un valor sin dato se
 // dice con texto. El CO₂ no distingue si la API lo marca como simulado.
 import { useId } from 'react'
 import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
@@ -20,7 +20,12 @@ function filasDeEjemplares(filas: readonly FilaEspecieCifras[]): FilaBarras[] {
     etiqueta: fila.etiqueta,
     valor: fila.ejemplares,
     texto: formatearEntero(fila.ejemplares),
-    celdas: [formatearEntero(fila.ejemplares)],
+    celdas: [
+      formatearEntero(fila.ejemplares),
+      formatearEntero(fila.conteo.sinUbicar),
+      formatearEntero(fila.conteo.muertos),
+      formatearEntero(fila.conteo.enRevision),
+    ],
   }))
 }
 
@@ -79,7 +84,13 @@ export function BloquesPorEspecie({ filas, sinEspecie, sinDatoCo2 }: PropsBloque
         <BloqueBarras
           titulo={textos.ejemplares.titulo}
           descripcion={textos.ejemplares.descripcion}
-          columnas={[textos.ejemplares.columna, textos.ejemplares.valor]}
+          columnas={[
+            textos.ejemplares.columna,
+            textos.ejemplares.valor,
+            textos.ejemplares.sinUbicar,
+            textos.ejemplares.muertos,
+            textos.ejemplares.enRevision,
+          ]}
           filas={filasDeEjemplares(filas)}
           nota={notaSinEspecie}
         />

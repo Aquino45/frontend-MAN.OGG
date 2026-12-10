@@ -303,6 +303,21 @@ export const TEXTOS_ESPECIE = {
   sinResaltado: 'Sin especie resaltada',
   resaltandoSingular: 'Resaltando 1 árbol de',
   resaltandoPlural: 'árboles de',
+  // Tarjeta de una especie que no tiene ningún árbol publicado en el mapa: no se puede abrir su cartilla
+  sinArbolesEnElMapa: 'Sin árboles publicados en el mapa',
+} as const
+
+// TEXTOS DE LOS CONTEOS DE ÁRBOLES (vienen de /conteos): vivos, sin ubicar, muertos y en revisión
+export const TEXTOS_CONTEOS = {
+  grupo: 'Conteo de árboles',
+  vivo: 'vivo',
+  vivos: 'vivos',
+  deEllosSinUbicar: 'de ellos {n} sin ubicar',
+  muerto: 'muerto',
+  muertos: 'muertos',
+  enRevision: 'en revisión',
+  error: 'No pudimos cargar los conteos de árboles.',
+  cargando: 'Cargando los conteos de árboles…',
 } as const
 
 // ANCHO DE PANTALLA, EN REM, DESDE EL CUAL EL PANEL VA A UN COSTADO (debajo, hoja inferior)

@@ -77,7 +77,6 @@
   line-height: 1.2;
 }
 
-.panel-sector__total,
 .panel-sector__nota {
   margin: 0;
   font-size: var(--texto-pequeno);
@@ -166,9 +165,23 @@
   font-weight: 600;
 }
 
-.tarjeta-especie__ejemplares {
+.tarjeta-especie__ejemplares,
+.tarjeta-especie__muertos {
   font-size: var(--texto-cartilla-menor);
   color: var(--color-texto-tenue);
+}
+
+/* Una especie sin árbol publicado: tarjeta con sus conteos, sin botón; el aviso va escrito */
+.tarjeta-especie--sin-mapa {
+  border-style: dashed;
+  border-color: var(--color-texto-tenue);
+  cursor: default;
+}
+
+.tarjeta-especie__aviso {
+  font-size: var(--texto-cartilla-menor);
+  font-style: italic;
+  color: var(--color-texto-suave);
 }
 
 .tarjeta-especie__cientifico {

@@ -1,4 +1,4 @@
-// La lista de especies del sector abierto: una tarjeta por especie, de más a menos ejemplares. Elegir
+// La lista de especies del sector abierto: una tarjeta por especie, de más a menos ejemplares (la sin identificar al final). Elegir
 // una la resalta en el mapa y abre su cartilla (lo decide quien la usa); el cambio se anuncia en una
 // región de estado. No pide datos.
 import { useState } from 'react'
@@ -22,7 +22,7 @@ export function ListaEspecies({ especies, claveSeleccionada, onElegir }: PropsLi
     setAnuncio(
       eraLaElegida
         ? anuncioDeEspecie(null, 0)
-        : anuncioDeEspecie(nombreDeEspecie(especie), especie.cantidad),
+        : anuncioDeEspecie(nombreDeEspecie(especie), especie.conteo.vivosPublicados),
     )
     onElegir(especie)
   }

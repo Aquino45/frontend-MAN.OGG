@@ -7,6 +7,7 @@ import { EstadoCarga } from '@/compartido/EstadoCarga'
 import { EstadoError } from '@/compartido/EstadoError'
 import { EstadoVacio } from '@/compartido/EstadoVacio'
 import { useArbolesDelCampus } from '@/compartido/useArbolesDelCampus'
+import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { DURACION_ENTRADA_GRAFICOS_MS, TEXTOS_CIFRAS } from '@/config/constantes'
 import { BLOQUES_ESQUELETO_TABLERO, TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
@@ -29,16 +30,27 @@ export function VistaCifras() {
   )
   const arboles = useArbolesDelCampus(idsDeSectores)
   const arbolesListos = arboles.estado === 'listo' ? arboles.arboles : null
+  const conteos = useConteosDelCampus()
+  const filasListas = conteos.estado === 'listo' ? conteos.filas : null
 
   const cifras = useMemo(
     () =>
-      sectoresListos && arbolesListos ? calcularCifrasCenso(sectoresListos, arbolesListos) : null,
-    [sectoresListos, arbolesListos],
+      sectoresListos && arbolesListos && filasListas
+        ? calcularCifrasCenso(sectoresListos, arbolesListos, filasListas)
+        : null,
+    [sectoresListos, arbolesListos, filasListas],
   )
 
-  const hayError = sectores.estado === 'error' || arboles.estado === 'error'
-  const reintentar = sectores.estado === 'error' ? sectores.reintentar : arboles.reintentar
-  const sinArboles = arbolesListos !== null && arbolesListos.length === 0
+  const hayError =
+    sectores.estado === 'error' || arboles.estado === 'error' || conteos.estado === 'error'
+  // «Reintentar» vuelve a pedir solo lo que falló
+  const reintentar =
+    sectores.estado === 'error'
+      ? sectores.reintentar
+      : arboles.estado === 'error'
+        ? arboles.reintentar
+        : conteos.reintentar
+  const sinArboles = filasListas !== null && filasListas.length === 0
 
   return (
     <section className="cifras" style={ESTILO_ENTRADA}>
@@ -56,7 +68,7 @@ export function VistaCifras() {
         <>
           <p className="cifras__nota">{TEXTOS_BLOQUES_CIFRAS.intro}</p>
           <ResumenCifras
-            arboles={cifras.totalArboles}
+            conteo={cifras.conteo}
             especies={cifras.especies}
             sectores={cifras.sectores}
           />

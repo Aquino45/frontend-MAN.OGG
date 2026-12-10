@@ -61,7 +61,8 @@ describe('VistaMapa: recorrido sector → árbol', () => {
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(window.location.search).toBe('?sector=1'))
-    expect(await screen.findAllByRole('listitem')).toHaveLength(3)
+    const lista = await screen.findByRole('list', { name: TEXTOS_ESPECIE.grupo })
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(3)
 
     fireEvent.keyDown(window, { key: 'Escape' })
     await waitFor(() => expect(window.location.search).toBe(''))
@@ -218,7 +219,7 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     irA('/?sector=1&arbol=S01-A001')
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     expect(await screen.findByRole('heading', { name: 'Molle' })).toBeInTheDocument()
-    expect(screen.getByText(/1 ejemplar · /)).toBeInTheDocument()
+    expect(screen.getByText(/3 ejemplares · /)).toBeInTheDocument()
   })
 
   it('un código que no existe en el campus dice «No encontramos el árbol» y se puede volver', async () => {

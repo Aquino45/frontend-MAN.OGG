@@ -1,0 +1,16 @@
+/* Las líneas de un conteo (vivos, muertos, en revisión): una debajo de otra, con texto, en claro y oscuro. */
+.lineas-conteo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-inline-size: 0;
+}
+
+.lineas-conteo__linea {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}

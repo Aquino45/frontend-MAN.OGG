@@ -124,9 +124,9 @@ describe('especiesDelSector: árbol representativo', () => {
 
   it('una especie sin ningún árbol publicado no tiene código: no se puede abrir', () => {
     const [molle, huarango] = especiesDelSector([arbolDePrueba('Y-1', ...HUARANGO)], filas)
-    expect(huarango.nombreComun).toBe('Molle')
-    expect(huarango.codigoRepresentativo).toBeNull()
-    expect(molle.codigoRepresentativo).toBe('Y-1')
+    expect(molle.nombreComun).toBe('Molle')
+    expect(molle.codigoRepresentativo).toBeNull()
+    expect(huarango.codigoRepresentativo).toBe('Y-1')
   })
 })
 

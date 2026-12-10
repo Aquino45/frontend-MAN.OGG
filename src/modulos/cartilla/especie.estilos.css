@@ -109,6 +109,12 @@
   font-weight: 600;
 }
 
+/* Conteos de la especie (vivos, muertos, en revisión) */
+.conteos-especie {
+  min-inline-size: 0;
+  margin-inline: var(--espacio-3);
+}
+
 /* Historia y datos curiosos */
 .texto-especie {
   min-inline-size: 0;

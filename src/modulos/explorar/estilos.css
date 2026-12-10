@@ -164,3 +164,10 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* Los muertos van aparte, escritos con su palabra */
+.explorar-especie__muertos {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+  font-variant-numeric: tabular-nums;
+}

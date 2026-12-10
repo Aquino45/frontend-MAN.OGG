@@ -1,7 +1,10 @@
-// Cifras de la página Cifras: generales y por especie, calculadas de lo que entrega la API (nada
-// escrito a mano). Nada es por árbol: solo conteos, promedios y sumas de grupos. Función pura.
-import type { ArbolFeature, SectorFeature } from '@/api/cliente'
+// Cifras de la página Cifras: generales y por especie, de lo que entrega la API (nada escrito a mano). Los
+// conteos (vivos, sin ubicar, muertos, en revisión; totales y por especie) son sumas de las filas de /conteos; los
+// promedios de altura y la suma de CO₂ salen de los árboles de la lista. Nada es por árbol. Función pura.
+import type { ArbolFeature, ConteoFila, SectorFeature } from '@/api/cliente'
 import { REGION_INTERFAZ } from '@/config/constantes'
+import { conteoDeSector, especiesConConteo, sumarConteos, type Conteo } from '@/compartido/conteos'
+import { esSinIdentificar } from '@/compartido/especieSinIdentificar'
 import { claveDeEspecie, contarEspecies } from '@/compartido/especiesPorZona'
 import {
   estadisticasDeEspecie,
@@ -23,13 +26,18 @@ export interface FilaEspecieCifras {
   etiqueta: string
   nombreComun: string | null
   nombreCientifico: string | null
+  // Ejemplares: los vivos de /conteos
   ejemplares: number
+  conteo: Conteo
   altura: AlturasDeEspecie
   co2: Co2DeEspecie
 }
 
 export interface CifrasCenso {
+  // El total de árboles: la suma de los vivos de /conteos
   totalArboles: number
+  // Los conteos de todo el campus (vivos, sin ubicar, muertos y en revisión)
+  conteo: Conteo
   especies: number
   sectores: number
   // Árboles sin ningún nombre: no entran a las filas por especie
@@ -42,52 +50,66 @@ export interface CifrasCenso {
 
 type Propiedades = ArbolFeature['properties']
 
-const limpio = (texto: string | null | undefined) => texto?.trim() || null
-
 function etiquetaDe(comun: string | null, cientifico: string | null): string {
   if (comun !== null && cientifico !== null) return `${comun} (${cientifico})`
   return comun ?? cientifico ?? ''
 }
 
-function filasPorEspecie(arboles: readonly ArbolFeature[]): FilaEspecieCifras[] {
-  const grupos = new Map<string, Propiedades[]>()
+function filasPorEspecie(
+  arboles: readonly ArbolFeature[],
+  filas: readonly ConteoFila[],
+): FilaEspecieCifras[] {
+  const arbolesPorClave = new Map<string, Propiedades[]>()
   for (const { properties } of arboles) {
     const clave = claveDeEspecie(properties)
     if (clave === null) continue
-    grupos.set(clave, [...(grupos.get(clave) ?? []), properties])
+    arbolesPorClave.set(clave, [...(arbolesPorClave.get(clave) ?? []), properties])
   }
-  const filas = [...grupos].map(([clave, miembros]) => {
-    const nombreComun = miembros.map((m) => limpio(m.nombre_comun)).find((n) => n !== null) ?? null
-    const nombreCientifico =
-      miembros.map((m) => limpio(m.nombre_cientifico)).find((n) => n !== null) ?? null
-    const estadisticas = estadisticasDeEspecie(miembros)
-    return {
-      clave,
-      etiqueta: etiquetaDe(nombreComun, nombreCientifico),
-      nombreComun,
-      nombreCientifico,
-      ejemplares: estadisticas.ejemplares,
-      altura: estadisticas.altura,
-      co2: estadisticas.co2,
-    }
-  })
+  const resultado = especiesConConteo(filas).map(
+    ({ clave, nombreComun, nombreCientifico, conteo }) => {
+      // La altura y el CO₂ salen de los árboles de la lista; una especie sin ninguno queda «sin dato»
+      const estadisticas = estadisticasDeEspecie(arbolesPorClave.get(clave) ?? [])
+      return {
+        clave,
+        etiqueta: etiquetaDe(nombreComun, nombreCientifico),
+        nombreComun,
+        nombreCientifico,
+        ejemplares: conteo.vivos,
+        conteo,
+        altura: estadisticas.altura,
+        co2: estadisticas.co2,
+      }
+    },
+  )
   const orden = (fila: FilaEspecieCifras) => fila.nombreCientifico ?? fila.nombreComun ?? ''
-  return filas.sort(
-    (a, b) => b.ejemplares - a.ejemplares || orden(a).localeCompare(orden(b), REGION_INTERFAZ),
+  return resultado.sort(
+    (a, b) =>
+      // La especie sin identificar al final, como en las listas de especies
+      Number(esSinIdentificar(a)) - Number(esSinIdentificar(b)) ||
+      b.ejemplares - a.ejemplares ||
+      orden(a).localeCompare(orden(b), REGION_INTERFAZ),
   )
 }
 
 export function calcularCifrasCenso(
   sectores: readonly SectorFeature[],
   arboles: readonly ArbolFeature[],
+  filas: readonly ConteoFila[],
 ): CifrasCenso {
-  const porEspecie = filasPorEspecie(arboles)
+  const porEspecie = filasPorEspecie(arboles, filas)
+  const conteo = sumarConteos(filas)
   const porSector = listarSectores(sectores, arboles).map(({ clave, etiqueta }) => {
     const deLaZona = arboles.filter(({ properties }) => String(properties.sector) === clave)
-    return { clave, etiqueta, arboles: deLaZona.length, especies: contarEspecies(deLaZona) }
+    return {
+      clave,
+      etiqueta,
+      arboles: conteoDeSector(filas, Number(clave)).vivos,
+      especies: contarEspecies(deLaZona),
+    }
   })
   return {
-    totalArboles: arboles.length,
+    totalArboles: conteo.vivos,
+    conteo,
     especies: contarEspecies(arboles),
     sectores: sectores.length,
     sinEspecie: arboles.filter(({ properties }) => claveDeEspecie(properties) === null).length,

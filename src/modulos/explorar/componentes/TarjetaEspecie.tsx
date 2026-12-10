@@ -1,8 +1,9 @@
-// Una tarjeta de la lista: una especie en un sector. No es un enlace y no lleva
-// códigos de árbol: la información es por especie y sector.
+// Una tarjeta de la lista: una especie en un sector, con sus ejemplares (vivos) y, aparte, sus muertos. No es un
+// enlace y no lleva códigos de árbol: la información es por especie y sector.
 import { memo } from 'react'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
 import { SinDato } from '@/compartido/SinDato'
+import { textoMuertos } from '@/compartido/textosConteos'
 import { TEXTOS_EXPLORAR } from '@/config/constantes'
 import type { EspecieDeSector } from '../lib/especiesDeSector'
 
@@ -27,6 +28,9 @@ function TarjetaEspecieSinMemo({ especie }: PropsTarjetaEspecie) {
         <span className="explorar-especie__cantidad">
           {especie.cantidad} {unidad}
         </span>
+        {especie.muertos > 0 && (
+          <span className="explorar-especie__muertos">{textoMuertos(especie.muertos)}</span>
+        )}
       </span>
     </article>
   )

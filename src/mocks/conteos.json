@@ -2,7 +2,7 @@
   "filas": [
     {
       "sector": 1,
-      "nombre_cientifico": "Roystonea regia",
+      "nombre_cientifico": "Roystonea",
       "nombre_comun": "Palma real",
       "vivos_publicados": 1,
       "sin_ubicar": 0,
@@ -12,7 +12,7 @@
     },
     {
       "sector": 1,
-      "nombre_cientifico": "Schinus molle",
+      "nombre_cientifico": "Schinus",
       "nombre_comun": "Molle",
       "vivos_publicados": 1,
       "sin_ubicar": 0,
@@ -32,7 +32,7 @@
     },
     {
       "sector": 3,
-      "nombre_cientifico": "Schinus molle",
+      "nombre_cientifico": "Schinus",
       "nombre_comun": "Molle",
       "vivos_publicados": 0,
       "sin_ubicar": 2,

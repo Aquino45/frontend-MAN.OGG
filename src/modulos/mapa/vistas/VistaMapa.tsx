@@ -8,6 +8,7 @@ import '../satelite.estilos.css'
 import '../esqueleto.estilos.css'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { claveDeEspecie } from '@/compartido/especiesPorZona'
+import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { EstadoError } from '@/compartido/EstadoError'
 import { VistaCartilla } from '@/modulos/cartilla'
@@ -106,6 +107,8 @@ export function VistaMapa({
 
   const sectorAbierto = sectoresListos?.find((sector) => sector.id === seleccion.sectorId)
   const arboles = useArbolesDeSector(sectorAbierto?.id ?? null)
+  // Los conteos de /conteos: si fallan, solo el panel lo dice; el mapa y los sectores siguen
+  const conteos = useConteosDelCampus()
   // Si el sector abierto cambia o se cierra, la especie elegida se olvida (también al volver al mismo sector)
   if (especieElegida !== null && especieElegida.sectorId !== sectorAbierto?.id) {
     setEspecieElegida(null)
@@ -189,7 +192,8 @@ export function VistaMapa({
   // Una tarjeta de especie: si ya estaba resaltada se quita y no se abre nada; si no, se resalta y se
   // abre la cartilla con su árbol representativo (su código solo va en la URL).
   const elegirEspecie = (especie: EspecieDelSector) => {
-    if (!sectorAbierto) return
+    // Una especie sin árbol publicado no tiene cartilla que abrir
+    if (!sectorAbierto || especie.codigoRepresentativo === null) return
     if (especie.clave === claveEspecie) {
       setEspecieElegida(null)
       return
@@ -275,11 +279,13 @@ export function VistaMapa({
             <PanelSector
               sector={sectorAbierto.properties}
               arboles={arboles}
+              conteos={conteos}
               fraseCarga={fraseCarga}
               claveEspecie={claveEspecie}
               onElegirEspecie={elegirEspecie}
               onVolver={cerrarSector}
               onReintentar={arboles.reintentar}
+              onReintentarConteos={conteos.reintentar}
             />
           ) : (
             <VistaCartilla codigo={arbolCodigo} onVolver={cerrarArbol} />

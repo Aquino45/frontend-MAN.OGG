@@ -209,7 +209,7 @@ describe('App: rutas', () => {
     // La cabecera trae su propia lista de enlaces: se busca la del panel del sector.
     const panel = await screen.findByRole('heading', { level: 2, name: 'Sector 1' })
     const lista = await waitFor(() => {
-      const encontrada = panel.closest('.panel-sector')?.querySelector('ul')
+      const encontrada = panel.closest('.panel-sector')?.querySelector('ul:not(.lineas-conteo)')
       if (!encontrada) throw new Error('Aún no carga la lista de especies')
       return encontrada as HTMLElement
     })

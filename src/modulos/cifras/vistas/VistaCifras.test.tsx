@@ -8,7 +8,6 @@ import {
   bloque,
   esperarCifras,
   FILAS_DE_CONTEOS,
-  obtenerArbolesFalso,
   obtenerConteosFalso,
   obtenerSectoresFalso,
 } from './montajeCifras'

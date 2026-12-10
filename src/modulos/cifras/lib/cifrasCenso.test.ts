@@ -39,7 +39,7 @@ const FILAS = [
   filaDeConteo(1, 'Molle', 'Schinus molle', { vivosPublicados: 1, sinUbicar: 1, muertos: 2 }),
   filaDeConteo(1, 'Palma real', 'Roystonea regia', { vivosPublicados: 2 }),
   filaDeConteo(2, 'Molle', 'Schinus molle', { vivosPublicados: 1, enRevision: 1 }),
-  filaDeConteo(2, 'Huarango', 'Prosopis pallida', { vivosPublicados: 1, muertos: 3 }),
+  filaDeConteo(2, 'Huarango', null, { vivosPublicados: 1, muertos: 3 }),
   filaDeConteo(2, 'No identificado', 'Por verificar', { vivosPublicados: 1, muertos: 5 }),
 ]
 
@@ -79,7 +79,7 @@ describe('calcularCifrasCenso', () => {
     expect(cifras.porEspecie.map((fila) => [fila.clave, fila.ejemplares])).toEqual([
       [claveDeEspecie({ nombre_cientifico: 'Schinus molle', nombre_comun: null }), 3],
       [claveDeEspecie({ nombre_cientifico: 'Roystonea regia', nombre_comun: null }), 2],
-      [claveDeEspecie({ nombre_cientifico: 'Prosopis pallida', nombre_comun: null }), 1],
+      [claveDeEspecie({ nombre_cientifico: null, nombre_comun: 'Huarango' }), 1],
       [claveDeEspecie({ nombre_cientifico: 'Por verificar', nombre_comun: null }), 1],
     ])
   })

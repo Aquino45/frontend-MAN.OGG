@@ -5,6 +5,7 @@ import { SinDato } from '@/compartido/SinDato'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
 import { TEXTOS_ESPECIE, TEXTOS_PANEL } from '@/config/constantes'
 import type { EspecieDelSector } from '../lib/especiesDeSector'
+import { textoMuertos } from '@/compartido/textosConteos'
 import { textoEjemplares } from '../lib/textosEspecie'
 import { IconoEstrella } from './IconoEstrella'
 
@@ -15,15 +16,9 @@ interface PropsTarjetaEspecie {
 }
 
 export function TarjetaEspecie({ especie, elegida, onElegir }: PropsTarjetaEspecie) {
-  const { clave, nombreComun, nombreCientifico, cantidad } = especie
-  return (
-    <button
-      type="button"
-      className={`tarjeta-especie elevable${elegida ? ' tarjeta-especie--elegida' : ''}`}
-      data-especie={clave}
-      aria-pressed={elegida}
-      onClick={() => onElegir(especie)}
-    >
+  const { clave, nombreComun, nombreCientifico, cantidad, muertos, codigoRepresentativo } = especie
+  const contenido = (
+    <>
       <span className="tarjeta-especie__miniatura" aria-hidden="true">
         <SpriteArbol nombreCientifico={nombreCientifico} nombreComun={nombreComun} lado={32} />
       </span>
@@ -31,6 +26,10 @@ export function TarjetaEspecie({ especie, elegida, onElegir }: PropsTarjetaEspec
         <span className="tarjeta-especie__nombre">{nombreComun ?? TEXTOS_PANEL.sinDatoNombre}</span>
         <span className="tarjeta-especie__cientifico">{nombreCientifico ?? <SinDato />}</span>
         <span className="tarjeta-especie__ejemplares">{textoEjemplares(cantidad)}</span>
+        {muertos > 0 && <span className="tarjeta-especie__muertos">{textoMuertos(muertos)}</span>}
+        {codigoRepresentativo === null && (
+          <span className="tarjeta-especie__aviso">{TEXTOS_ESPECIE.sinArbolesEnElMapa}</span>
+        )}
         {elegida && (
           <span className="tarjeta-especie__seleccion">
             <span className="tarjeta-especie__marca" aria-hidden="true">
@@ -41,6 +40,25 @@ export function TarjetaEspecie({ especie, elegida, onElegir }: PropsTarjetaEspec
           </span>
         )}
       </span>
+    </>
+  )
+  // Sin ningún árbol publicado no hay cartilla que abrir: es una tarjeta con sus conteos, sin botón
+  if (codigoRepresentativo === null) {
+    return (
+      <div className="tarjeta-especie tarjeta-especie--sin-mapa" data-especie={clave}>
+        {contenido}
+      </div>
+    )
+  }
+  return (
+    <button
+      type="button"
+      className={`tarjeta-especie elevable${elegida ? ' tarjeta-especie--elegida' : ''}`}
+      data-especie={clave}
+      aria-pressed={elegida}
+      onClick={() => onElegir(especie)}
+    >
+      {contenido}
     </button>
   )
 }

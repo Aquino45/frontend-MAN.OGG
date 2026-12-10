@@ -81,13 +81,12 @@ describe('PanelSector: cabecera', () => {
 
   it('el total del sector es la suma de las filas de /conteos de ese sector: vivos, muertos y en revisión', () => {
     montar(LISTO)
-    const cabecera = cabecera()
-    const lineas = within(cabecera).getByRole('list', { name: TEXTOS_CONTEOS.grupo })
+    const lineas = within(cabecera()).getByRole('list', { name: TEXTOS_CONTEOS.grupo })
     expect(
       within(lineas)
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
-    ).toEqual(['10 vivos (de ellos 1 sin ubicar)', '13 muertos', '1 en revisión'])
+    ).toEqual(['11 vivos (de ellos 1 sin ubicar)', '13 muertos', '1 en revisión'])
   })
 
   it('no usa el total que trae el sector: solo /conteos', () => {

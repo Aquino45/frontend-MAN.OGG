@@ -47,7 +47,12 @@ export function VistaCartilla({ codigo, onVolver }: PropsVistaCartilla) {
         </div>
       )}
       {especie.estado === 'listo' && (
-        <CartillaEspecie especie={especie.especie} refTitulo={refTitulo} />
+        <CartillaEspecie
+          especie={especie.especie}
+          conteos={especie.conteos}
+          onReintentarConteos={especie.reintentarConteos}
+          refTitulo={refTitulo}
+        />
       )}
     </section>
   )

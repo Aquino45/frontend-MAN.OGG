@@ -11,8 +11,12 @@ export type ArbolFeature = components['schemas']['ArbolResumenFeature']
 export type ArbolResumen = components['schemas']['ArbolResumen']
 export type Arbol = components['schemas']['Arbol']
 
+export type Conteos = components['schemas']['Conteos']
+export type ConteoFila = components['schemas']['ConteoFila']
+
 // Rutas del contrato (relativas a VITE_API_URL)
 const RUTA_SECTORES = '/sectores'
+const RUTA_CONTEOS = '/conteos'
 const PLANTILLA_RUTA_ARBOLES_DE_SECTOR = (sectorId: number) => `/sectores/${sectorId}/arboles`
 const PLANTILLA_RUTA_ARBOL = (codigo: string) => `/arboles/${encodeURIComponent(codigo)}`
 
@@ -85,4 +89,13 @@ export async function obtenerArbol(
     return arbol
   }
   return pedirJson<Arbol>(ruta, { ...opciones, entorno })
+}
+
+export async function obtenerConteos(opciones: OpcionesPeticion = {}): Promise<Conteos> {
+  const entorno = opciones.entorno ?? obtenerEntorno()
+  if (entorno.usarMocks) {
+    const { conteosMock } = await import('@/mocks')
+    return conteosMock
+  }
+  return pedirJson<Conteos>(RUTA_CONTEOS, { ...opciones, entorno })
 }

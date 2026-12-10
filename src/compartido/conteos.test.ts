@@ -23,7 +23,7 @@ describe('sumarConteos', () => {
 
   it('suma cada columna de las filas, sin recontar nada', () => {
     expect(sumarConteos(filasDePrueba())).toEqual({
-      vivos: 6,
+      vivos: 8,
       vivosPublicados: 4,
       sinUbicar: 4,
       muertos: 13,
@@ -50,7 +50,7 @@ describe('conteo por sector y por campus', () => {
   })
 
   it('el campus suma todas las filas', () => {
-    expect(conteoDelCampus(filasDePrueba()).vivos).toBe(6)
+    expect(conteoDelCampus(filasDePrueba()).vivos).toBe(8)
   })
 })
 

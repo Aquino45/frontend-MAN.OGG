@@ -1,6 +1,9 @@
-// Las tarjetas de la página de Especies: una por especie y sector.
-// Reutiliza la agrupación de especies por zona de Inicio. No lleva códigos de árbol.
-import type { EspeciePrincipal, ZonaConEspecies } from '@/compartido/especiesPorZona'
+// Las tarjetas de la página de Especies: una por especie y sector, desde las filas de /conteos. «Ejemplares» son los
+// vivos (publicados más sin ubicar) y los muertos van aparte. No lleva códigos de árbol.
+import type { ConteoFila, SectorFeature } from '@/api/cliente'
+import { especiesConConteo } from '@/compartido/conteos'
+import { esSinIdentificar } from '@/compartido/especieSinIdentificar'
+import type { EspeciePrincipal } from '@/compartido/especiesPorZona'
 import { REGION_INTERFAZ } from '@/config/constantes'
 import { normalizarTexto, type FiltrosExplorar } from './filtros'
 
@@ -9,25 +12,37 @@ export interface EspecieDeSector extends EspeciePrincipal {
   id: string
   sectorId: number
   nombreSector: string
+  muertos: number
 }
 
-const etiquetaDe = (especie: EspeciePrincipal) =>
+const etiquetaDe = (especie: Pick<EspeciePrincipal, 'nombreCientifico' | 'nombreComun'>) =>
   especie.nombreCientifico ?? especie.nombreComun ?? ''
 
-// Orden estable: por sector (como vienen de la API), más ejemplares primero y luego por nombre.
-export function especiesDeSector(zonas: readonly ZonaConEspecies[]): EspecieDeSector[] {
-  return zonas.flatMap((zona) =>
-    [...zona.especies]
+// Orden estable: por sector (como vienen de la API), la especie sin identificar al final, más ejemplares
+// primero y luego por nombre. Una especie sin vivos ni muertos (solo en revisión) no tiene tarjeta.
+export function especiesDeSector(
+  sectores: readonly SectorFeature[],
+  filas: readonly ConteoFila[],
+): EspecieDeSector[] {
+  return sectores.flatMap((sector) =>
+    especiesConConteo(filas, sector.properties.id)
+      .filter(({ conteo }) => conteo.vivos > 0 || conteo.muertos > 0)
+      .map(({ clave, nombreComun, nombreCientifico, conteo }) => ({
+        clave,
+        nombreComun,
+        nombreCientifico,
+        cantidad: conteo.vivos,
+        muertos: conteo.muertos,
+        id: `${sector.properties.id}|${clave}`,
+        sectorId: sector.properties.id,
+        nombreSector: sector.properties.nombre,
+      }))
       .sort(
         (a, b) =>
-          b.cantidad - a.cantidad || etiquetaDe(a).localeCompare(etiquetaDe(b), REGION_INTERFAZ),
-      )
-      .map((especie) => ({
-        ...especie,
-        id: `${zona.sectorId}|${especie.clave}`,
-        sectorId: zona.sectorId,
-        nombreSector: zona.nombreSector,
-      })),
+          Number(esSinIdentificar(a)) - Number(esSinIdentificar(b)) ||
+          b.cantidad - a.cantidad ||
+          etiquetaDe(a).localeCompare(etiquetaDe(b), REGION_INTERFAZ),
+      ),
   )
 }
 

@@ -3,7 +3,8 @@
 // todos salen de la API.
 
 export const TEXTOS_BLOQUES_CIFRAS = {
-  intro: 'Cifras del campus y de cada especie, calculadas con los árboles de la API.',
+  intro:
+    'Cifras del campus y de cada especie: los conteos salen de la API y los promedios, de sus árboles.',
   resumen: {
     titulo: 'Resumen',
     arboles: 'Árboles',
@@ -14,9 +15,9 @@ export const TEXTOS_BLOQUES_CIFRAS = {
     titulo: 'Distribución por sector',
     arboles: {
       titulo: 'Árboles por sector',
-      descripcion: 'Árboles de cada sector',
+      descripcion: 'Árboles vivos de cada sector',
       columna: 'Sector',
-      valor: 'Árboles',
+      valor: 'Vivos',
     },
     especies: {
       titulo: 'Especies por sector',
@@ -29,9 +30,12 @@ export const TEXTOS_BLOQUES_CIFRAS = {
     titulo: 'Por especie',
     ejemplares: {
       titulo: 'Ejemplares por especie',
-      descripcion: 'Árboles de cada especie',
+      descripcion: 'Árboles vivos de cada especie',
       columna: 'Especie',
-      valor: 'Ejemplares',
+      valor: 'Vivos',
+      sinUbicar: 'Sin ubicar',
+      muertos: 'Muertos',
+      enRevision: 'En revisión',
       sinEspecie: '{n} árboles sin especie identificada no aparecen',
       sinEspecieUno: '1 árbol sin especie identificada no aparece',
     },
