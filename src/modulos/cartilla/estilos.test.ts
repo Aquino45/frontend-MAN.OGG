@@ -1,3 +1,5 @@
+import tokensBase from '@/styles/tokens.css?raw'
+import estilosFoto from './estilos.css?raw'
 import { describe, expect, it } from 'vitest'
 import estilosBase from './estilos.css?raw'
 import estilosEspecie from './especie.estilos.css?raw'
@@ -88,5 +90,12 @@ describe('cartilla: sistema de diseño', () => {
 
   it('en un panel angosto el bloque de CO₂ se envuelve', () => {
     expect(estilosCss).toMatch(/@container \(max-width: [\d.]+rem\)/)
+  })
+})
+
+describe('Cartilla: encuadre de la foto', () => {
+  it('el marco es 4:5 y la foto apaisada se muestra entera', () => {
+    expect(tokensBase).toMatch(/--foto-proporcion:\s*4 \/ 5;/)
+    expect(estilosFoto).toMatch(/\.foto-arbol__imagen--apaisada\s*\{[^}]*object-fit:\s*contain/)
   })
 })

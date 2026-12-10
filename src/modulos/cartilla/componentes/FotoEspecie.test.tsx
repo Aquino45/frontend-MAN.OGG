@@ -49,3 +49,82 @@ describe('FotoEspecie', () => {
     expect(container.querySelector('.chip-estado')).toBeNull()
   })
 })
+
+const COMPLETA = 'https://f.invalid/g.webp'
+const MINIATURA = 'https://f.invalid/m.webp'
+const FOTO = { url: COMPLETA, miniaturaUrl: MINIATURA }
+const imagen = (contenedor: HTMLElement, src: string) =>
+  contenedor.querySelector<HTMLImageElement>(`img[src="${src}"]`)!
+
+function medidas(nodo: HTMLImageElement, ancho: number, alto: number) {
+  Object.defineProperty(nodo, 'naturalWidth', { value: ancho })
+  Object.defineProperty(nodo, 'naturalHeight', { value: alto })
+}
+
+describe('FotoEspecie: carga, fallos, crédito y encuadre', () => {
+  it('las imágenes se cargan en diferido', () => {
+    const { container } = render(<FotoEspecie foto={FOTO} {...NOMBRES} />)
+    for (const nodo of container.querySelectorAll('img')) {
+      expect(nodo).toHaveAttribute('loading', 'lazy')
+      expect(nodo).toHaveAttribute('decoding', 'async')
+    }
+  })
+
+  it('un solo texto alternativo aunque haya miniatura y foto', () => {
+    render(<FotoEspecie foto={FOTO} {...NOMBRES} />)
+    expect(screen.getAllByRole('img', { name: /Molle/ })).toHaveLength(1)
+  })
+
+  it('el crédito sale solo cuando hay foto', () => {
+    const { rerender } = render(<FotoEspecie foto={FOTO} {...NOMBRES} />)
+    expect(screen.getByText('Foto: Equipo del censo')).toBeInTheDocument()
+    rerender(<FotoEspecie foto={null} {...NOMBRES} />)
+    expect(screen.queryByText('Foto: Equipo del censo')).toBeNull()
+  })
+
+  it('si falla la foto grande queda la miniatura, con el texto alternativo', () => {
+    const { container } = render(<FotoEspecie foto={FOTO} {...NOMBRES} />)
+    fireEvent.error(imagen(container, COMPLETA))
+    expect(container.querySelectorAll('img')).toHaveLength(1)
+    expect(screen.getByRole('img', { name: /Molle/ })).toHaveAttribute('src', MINIATURA)
+  })
+
+  it('si fallan las dos vuelve «Foto pendiente», sin crédito', () => {
+    const { container } = render(<FotoEspecie foto={FOTO} {...NOMBRES} />)
+    fireEvent.error(imagen(container, COMPLETA))
+    fireEvent.error(imagen(container, MINIATURA))
+    expect(screen.getByText(TEXTOS_CARTILLA.fotoPendiente)).toBeInTheDocument()
+    expect(container.querySelector('img')).toBeNull()
+    expect(screen.queryByText(TEXTOS_CARTILLA.creditoFoto)).toBeNull()
+  })
+
+  it('al cambiar de foto no arrastra los fallos de la anterior', () => {
+    const { container, rerender } = render(
+      <FotoEspecie foto={{ url: COMPLETA, miniaturaUrl: null }} {...NOMBRES} />,
+    )
+    fireEvent.error(imagen(container, COMPLETA))
+    rerender(
+      <FotoEspecie
+        foto={{ url: 'https://f.invalid/otra.webp', miniaturaUrl: null }}
+        {...NOMBRES}
+      />,
+    )
+    expect(screen.getByRole('img')).toHaveAttribute('src', 'https://f.invalid/otra.webp')
+  })
+
+  it('una foto apaisada se ve entera; una vertical llena el marco', () => {
+    const { container } = render(
+      <FotoEspecie foto={{ url: COMPLETA, miniaturaUrl: null }} {...NOMBRES} />,
+    )
+    const nodo = imagen(container, COMPLETA)
+    medidas(nodo, 640, 288)
+    fireEvent.load(nodo)
+    expect(nodo).toHaveClass('foto-arbol__imagen--apaisada')
+
+    const otra = render(<FotoEspecie foto={{ url: MINIATURA, miniaturaUrl: null }} {...NOMBRES} />)
+    const vertical = imagen(otra.container, MINIATURA)
+    medidas(vertical, 900, 1200)
+    fireEvent.load(vertical)
+    expect(vertical).not.toHaveClass('foto-arbol__imagen--apaisada')
+  })
+})

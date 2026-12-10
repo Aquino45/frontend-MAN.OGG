@@ -85,3 +85,35 @@ describe('datosDeEspecie', () => {
     expect(datosDeEspecie(todos, 'T-PV', null)?.sinIdentificar).toBe(true)
   })
 })
+
+describe('datosDeEspecie: de qué árbol sale la foto grande', () => {
+  const conFoto = (codigo: string, miniatura: string | null) => ({
+    ...TODOS[0],
+    id: codigo,
+    properties: { ...TODOS[0].properties, codigo, foto_miniatura_url: miniatura },
+  })
+  const arboles = [
+    conFoto('S01-A001', null),
+    conFoto('S01-A010', 'https://f.invalid/10-mini.webp'),
+    conFoto('S01-A002', 'https://f.invalid/2-mini.webp'),
+  ]
+
+  it('si el árbol abierto no tiene, es el primero de la especie por código que la tenga', () => {
+    const datos = datosDeEspecie(arboles, 'S01-A001', null)
+    expect(datos?.codigoDeFoto).toBe('S01-A002')
+    expect(datos?.foto).toEqual({ url: null, miniaturaUrl: 'https://f.invalid/2-mini.webp' })
+  })
+
+  it('si el árbol abierto tiene foto, no hace falta otro', () => {
+    const detalle = {
+      ...arbolCompletoMock,
+      foto_url: 'https://f.invalid/10.webp',
+      foto_miniatura_url: 'https://f.invalid/10-mini.webp',
+    }
+    expect(datosDeEspecie(arboles, 'S01-A010', detalle)?.codigoDeFoto).toBeNull()
+  })
+
+  it('si nadie tiene foto, no se pide ninguna', () => {
+    expect(datosDeEspecie([conFoto('S01-A001', null)], 'S01-A001', null)?.codigoDeFoto).toBeNull()
+  })
+})
