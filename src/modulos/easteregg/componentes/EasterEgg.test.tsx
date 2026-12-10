@@ -386,3 +386,71 @@ describe('EasterEgg: versículo', () => {
     expect(screen.queryByText(EASTER_EGG_VERSICULO.texto)).not.toBeInTheDocument()
   })
 })
+
+describe('EasterEgg: hojas que caen', () => {
+  beforeEach(() => {
+    AudioFalso.creados = []
+    AudioFalso.rechazos = 0
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  const reducirMovimiento = () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    vi.stubGlobal('matchMedia', (consulta: string) => ({
+      matches: consulta.includes('reduce'),
+      media: consulta,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+  }
+
+  it('hay entre 8 y 14 hojas, en una capa decorativa con aria-hidden y sin nada pulsable', async () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    const dialogo = await screen.findByRole('dialog')
+    const capa = dialogo.querySelector('.easteregg__hojas')
+    expect(capa).toHaveAttribute('aria-hidden', 'true')
+    const hojas = capa!.querySelectorAll('.easteregg__hoja')
+    expect(hojas.length).toBeGreaterThanOrEqual(8)
+    expect(hojas.length).toBeLessThanOrEqual(14)
+    expect(capa!.textContent).toBe('')
+    expect(capa!.querySelectorAll('a, button, input, [tabindex]')).toHaveLength(0)
+    for (const hoja of hojas)
+      expect(hoja.querySelector('svg')).toHaveAttribute('focusable', 'false')
+  })
+
+  it('con las hojas, el versículo sigue presente y la capa conserva su nombre y sus botones (ninguno)', async () => {
+    montar(() => 0)
+    ir('ir al mapa')
+    const dialogo = await screen.findByRole('dialog')
+    expect(within(dialogo).getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
+    expect(within(dialogo).getByRole('status')).toHaveTextContent(EASTER_EGG_VERSICULO.cita)
+    // Las hojas están fuera de la región que se anuncia
+    expect(within(dialogo).getByRole('status').querySelector('.easteregg__hoja')).toBeNull()
+  })
+
+  it('«reducir movimiento» las desactiva: solo el texto sobre el fondo estático', async () => {
+    reducirMovimiento()
+    montar(() => 0)
+    ir('ir al mapa')
+    const dialogo = await screen.findByRole('dialog')
+    expect(dialogo).toHaveAttribute('data-movimiento', 'reducido')
+    expect(dialogo.querySelectorAll('.easteregg__hoja')).toHaveLength(0)
+    expect(within(dialogo).getByText(EASTER_EGG_VERSICULO.texto)).toBeInTheDocument()
+  })
+
+  it('las hojas se van con la capa a los 10000 ms', () => {
+    vi.useFakeTimers()
+    montar(() => 0)
+    ir('ir al mapa')
+    expect(document.querySelectorAll('.easteregg__hoja').length).toBeGreaterThan(0)
+    act(() => void vi.advanceTimersByTime(9999))
+    expect(document.querySelectorAll('.easteregg__hoja').length).toBeGreaterThan(0)
+    act(() => void vi.advanceTimersByTime(1))
+    expect(document.querySelectorAll('.easteregg__hoja')).toHaveLength(0)
+    vi.useRealTimers()
+  })
+})

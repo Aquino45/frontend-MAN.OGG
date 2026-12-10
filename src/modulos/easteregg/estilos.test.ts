@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contraste, tokensDeTema } from '@/test/contraste'
+import escala from '@/styles/escala.tokens.css?raw'
 import colores from '@/styles/tokens.css?raw'
 import css from './estilos.css?raw'
 
@@ -24,16 +25,75 @@ describe('estilos del easter egg', () => {
     }
   })
 
-  it('el versículo va centrado, con tamaño cómodo y sin desbordar', () => {
-    const regla = css.slice(
-      css.indexOf('.easteregg__versiculo {'),
-      css.indexOf('}', css.indexOf('.easteregg__versiculo {')),
-    )
-    expect(regla).toMatch(/text-align:\s*center/)
-    expect(regla).toMatch(/font-size:\s*var\(--texto-cuerpo\)/)
-    expect(regla).toMatch(/line-height:\s*var\(--interlinea-cuerpo\)/)
-    expect(regla).toMatch(/max-inline-size:/)
-    expect(regla).toMatch(/overflow-wrap:\s*(anywhere|break-word)/)
+  const regla = (selector: string) =>
+    css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)))
+
+  it('el versículo va centrado y sin desbordar', () => {
+    expect(regla('.easteregg__versiculo')).toMatch(/text-align:\s*center/)
+    expect(regla('.easteregg__versiculo')).toMatch(/max-inline-size:/)
+    expect(regla('.easteregg__versiculo')).toMatch(/overflow-wrap:\s*(anywhere|break-word)/)
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(/)
+  })
+
+  it('el versículo va en una serif de cita, en cursiva grande, con tamaño fluido (clamp) de tokens', () => {
+    const texto = regla('.easteregg__versiculo-texto')
+    expect(texto).toMatch(/font-family:\s*var\(--fuente-cita\)/)
+    expect(texto).toMatch(/font-style:\s*italic/)
+    expect(texto).toMatch(/font-size:\s*var\(--texto-versiculo\)/)
+    expect(escala).toMatch(/--fuente-cita:\s*'Cormorant Garamond',[^;]*serif/)
+    expect(escala).toMatch(/--texto-versiculo:\s*clamp\(/)
+    expect(escala).toMatch(/--texto-versiculo-cita:\s*clamp\(/)
+  })
+
+  it('la cita «— Josué 1:9» es más pequeña que el versículo y va debajo', () => {
+    const cita = regla('.easteregg__versiculo-cita')
+    expect(cita).toMatch(/font-family:\s*var\(--fuente-cita\)/)
+    expect(cita).toMatch(/font-size:\s*var\(--texto-versiculo-cita\)/)
+  })
+
+  it('el versículo se lee sobre las hojas: va por encima y con una sombra del color del fondo', () => {
+    expect(regla('.easteregg__versiculo')).toMatch(/position:\s*relative/)
+    expect(regla('.easteregg__versiculo')).toMatch(/text-shadow:[^;]*var\(--tronco-noche\)/)
+  })
+
+  describe('hojas que caen', () => {
+    it('la capa de hojas no captura clics ni tapa nada: absoluta, sin eventos y recortada', () => {
+      const capa = regla('.easteregg__hojas')
+      expect(capa).toMatch(/position:\s*absolute/)
+      expect(capa).toMatch(/pointer-events:\s*none/)
+      expect(capa).toMatch(/overflow:\s*hidden/)
+    })
+
+    it('las hojas solo animan transform y opacity (con will-change acotado)', () => {
+      const claves = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?\n\})/g)]
+      expect(claves.length).toBeGreaterThanOrEqual(2)
+      for (const [, nombre, cuerpo] of claves) {
+        const propiedades = [...cuerpo.matchAll(/([a-z-]+)\s*:/g)].map((m) => m[1])
+        for (const propiedad of propiedades) {
+          expect(['transform', 'opacity'], `${nombre} anima ${propiedad}`).toContain(propiedad)
+        }
+      }
+      expect(regla('.easteregg__hoja')).toMatch(/will-change:\s*transform/)
+      expect(regla('.easteregg__hoja')).toMatch(/animation:/)
+    })
+
+    it('las hojas caen una sola vez (no se repiten) y el balanceo se mueve sin parar mientras caen', () => {
+      expect(regla('.easteregg__hoja')).toMatch(/animation:[^;]*\bboth\b/)
+      expect(regla('.easteregg__hoja-forma')).toMatch(/animation:[^;]*infinite/)
+    })
+
+    it('los tonos salen de los tokens del tema (verdes y ocres), sin colores literales', () => {
+      for (const tono of ['verde', 'oliva', 'ocre', 'ambar']) {
+        expect(css).toMatch(
+          new RegExp(`\\.easteregg__hoja--${tono}\\s*\\{[^}]*var\\(--(follaje|corteza|upeu)-`),
+        )
+      }
+    })
+
+    it('con «reducir movimiento» las hojas no se animan ni se ven', () => {
+      expect(css).toMatch(
+        /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.easteregg__hoja[^}]*\{[^}]*(animation:\s*none|display:\s*none)/,
+      )
+    })
   })
 })
