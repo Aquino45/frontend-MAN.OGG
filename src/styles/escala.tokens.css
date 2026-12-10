@@ -16,11 +16,16 @@
   --fuente-mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
   --fuente-display: 'Bricolage Grotesque', var(--fuente-base);
   --fuente-pixel: 'Silkscreen', var(--fuente-mono);
+  /* Citas y dedicatorias (el versículo del easter egg): serif humanista, autohospedada */
+  --fuente-cita: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   /* Etiquetas y rótulos pequeños del sitio: la pila de títulos en peso 600, mayúsculas y espaciado */
   --fuente-etiqueta: var(--fuente-display);
   --etiqueta-peso: 600;
   --etiqueta-espaciado: var(--tracking-etiqueta);
   /* Escala tipográfica (~1.25). 0.75rem es el mínimo absoluto y solo para etiquetas en mayúsculas. */
+  /* El versículo del easter egg: fluido, para que se lea entero a 360 px y crezca en pantallas grandes */
+  --texto-versiculo: clamp(1.375rem, 1rem + 2vw, 2.25rem);
+  --texto-versiculo-cita: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
   --texto-xs: 0.75rem;
   --texto-sm: 0.875rem;
   --texto-md: 1rem;

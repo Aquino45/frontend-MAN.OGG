@@ -64,7 +64,7 @@ describe('estilos del easter egg', () => {
       expect(capa).toMatch(/overflow:\s*hidden/)
     })
 
-    it('las hojas solo animan transform y opacity (con will-change acotado)', () => {
+    it('las hojas solo animan transform y opacity (sin will-change: lo prohíbe el repo)', () => {
       const claves = [...css.matchAll(/@keyframes\s+([\w-]+)\s*\{([\s\S]*?\n\})/g)]
       expect(claves.length).toBeGreaterThanOrEqual(2)
       for (const [, nombre, cuerpo] of claves) {
@@ -73,7 +73,7 @@ describe('estilos del easter egg', () => {
           expect(['transform', 'opacity'], `${nombre} anima ${propiedad}`).toContain(propiedad)
         }
       }
-      expect(regla('.easteregg__hoja')).toMatch(/will-change:\s*transform/)
+      expect(css).not.toMatch(/will-change/)
       expect(regla('.easteregg__hoja')).toMatch(/animation:/)
     })
 

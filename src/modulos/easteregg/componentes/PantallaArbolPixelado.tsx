@@ -4,6 +4,10 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { EASTER_EGG, EASTER_EGG_VERSICULO } from '@/config/easteregg'
 import { usePideMenosMovimiento } from '@/compartido/usePideMenosMovimiento'
 import arbolPixelado from '@/assets/arbol-pixelado.gif'
+// La fuente del versículo, solo los 2 pesos que se usan; la descarga el navegador cuando el easter egg la usa
+import '@fontsource/cormorant-garamond/latin-500-italic.css'
+import '@fontsource/cormorant-garamond/latin-600.css'
+import { HojasCayendo } from './HojasCayendo'
 
 // Dibuja el primer cuadro del GIF en un lienzo; si no se puede, se usa la imagen tal cual
 function useCuadroQuieto(activo: boolean) {
@@ -53,6 +57,7 @@ export function PantallaArbolPixelado() {
     >
       {quieto && <canvas ref={refLienzo} className="easteregg__imagen" hidden={!dibujado} />}
       {(!quieto || !dibujado) && <img className="easteregg__imagen" src={arbolPixelado} alt="" />}
+      {!quieto && <HojasCayendo />}
       <div
         className="easteregg__versiculo"
         role="status"

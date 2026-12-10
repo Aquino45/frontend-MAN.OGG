@@ -27,22 +27,109 @@
   image-rendering: pixelated;
 }
 
-/* El versículo: centrado bajo el árbol, claro sobre el fondo oscuro (contraste AA en los dos temas) */
+/* El versículo: centrado bajo el árbol, claro sobre el fondo oscuro (contraste AA en los dos temas), en una serif de
+   cita; la sombra del color del fondo lo mantiene legible si una hoja pasa por detrás. */
 .easteregg__versiculo {
+  position: relative;
   max-inline-size: min(var(--medida-cuerpo), 100%);
   color: var(--texto-lectura);
-  font-size: var(--texto-cuerpo);
   line-height: var(--interlinea-cuerpo);
   text-align: center;
+  text-shadow:
+    0 0 0.5rem var(--tronco-noche),
+    0 0 0.25rem var(--tronco-noche);
   overflow-wrap: break-word;
 }
 
-.easteregg__versiculo-texto,
-.easteregg__versiculo-cita {
+.easteregg__versiculo-texto {
   margin: 0;
+  font-family: var(--fuente-cita);
+  font-size: var(--texto-versiculo);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.35;
 }
 
 .easteregg__versiculo-cita {
-  margin-block-start: var(--espacio-2);
-  font-weight: 700;
+  margin: var(--espacio-2) 0 0;
+  font-family: var(--fuente-cita);
+  font-size: var(--texto-versiculo-cita);
+  font-weight: 600;
+}
+
+/* ---------- Hojas que caen (adorno) ---------- */
+.easteregg__hojas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* La caída diagonal: una sola vez, de arriba a abajo, y desaparece al final */
+.easteregg__hoja {
+  position: absolute;
+  top: 0;
+  left: var(--hoja-x);
+  inline-size: var(--hoja-tamano);
+  block-size: var(--hoja-tamano);
+  opacity: 0;
+  animation: easteregg-caida var(--hoja-duracion) linear var(--hoja-retardo) both;
+}
+
+.easteregg__hoja--verde {
+  color: var(--follaje-medio);
+}
+
+.easteregg__hoja--oliva {
+  color: var(--follaje-huarango-medio);
+}
+
+.easteregg__hoja--ocre {
+  color: var(--corteza-luz);
+}
+
+.easteregg__hoja--ambar {
+  color: var(--upeu-ambar);
+}
+
+/* El balanceo y el giro de lado a lado, sin parar mientras cae */
+.easteregg__hoja-forma {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  animation: easteregg-balanceo 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes easteregg-caida {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.85;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--hoja-deriva), 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes easteregg-balanceo {
+  from {
+    transform: translateX(calc(var(--hoja-balanceo) * -1)) rotate(calc(var(--hoja-giro) * -1));
+  }
+  to {
+    transform: translateX(var(--hoja-balanceo)) rotate(var(--hoja-giro));
+  }
+}
+
+/* Con «reducir movimiento»: sin hojas, solo el texto sobre el fondo quieto */
+@media (prefers-reduced-motion: reduce) {
+  .easteregg__hoja {
+    animation: none;
+    display: none;
+  }
 }
