@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import tokensCss from './tokens.css?raw'
+import tokensCss from './piramide.tokens.css?raw'
 
 // Anchos de cada nivel de la pirámide de logos institucionales (% del ancho de la pirámide)
 const PORCENTAJES = (prefijo: string, texto: string) =>

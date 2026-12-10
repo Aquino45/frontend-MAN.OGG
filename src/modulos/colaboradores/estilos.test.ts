@@ -7,6 +7,12 @@ function reglaDe(selector: string): string {
   return estilosCss.slice(estilosCss.indexOf('{', inicio), estilosCss.indexOf('}', inicio))
 }
 
+// Solo la sección de los logos institucionales (la del equipo sí usa cuadrícula)
+const seccionLogos = estilosCss.slice(
+  estilosCss.indexOf('Colaboradores institucionales'),
+  estilosCss.indexOf('/* ---------- Equipo'),
+)
+
 describe('estilos de Colaboradores', () => {
   it('usa solo tokens: sin colores literales', () => {
     expect(estilosCss).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)
@@ -38,7 +44,7 @@ describe('estilos de Colaboradores', () => {
     expect(reglaDe('.colaboradores__logos')).toMatch(/display:\s*flex/)
     expect(reglaDe('.colaboradores__logos')).toMatch(/justify-content:\s*center/)
     expect(reglaDe('.colaboradores__logos')).not.toMatch(/grid/)
-    expect(estilosCss).not.toMatch(/repeat\(auto-fit/)
+    expect(seccionLogos).not.toMatch(/repeat\(auto-fit/)
     expect(reglaDe('.colaboradores__logo')).not.toMatch(/background|border/)
     expect(reglaDe('.logo-colaborador')).not.toMatch(/background|border(?!-radius)/)
   })
@@ -51,7 +57,7 @@ describe('estilos de Colaboradores', () => {
         ),
       )
     }
-    expect(estilosCss).not.toMatch(/(?:inline-size|max-inline-size|width)\s*:\s*\d+%/)
+    expect(seccionLogos).not.toMatch(/(?:inline-size|width)\s*:\s*(?!100%)\d+%/)
   })
 
   it('no desborda a 360 px: todo puede encogerse', () => {

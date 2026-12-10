@@ -1,0 +1,27 @@
+/* Anchos de la pirámide de logos institucionales (página Colaboradores y franja de Inicio). Solo medidas. */
+:root {
+  /* Pirámide de logos institucionales: ancho de cada nivel (% de la pirámide), de arriba (mayor) a abajo */
+  --piramide-ancho-maximo: 30rem;
+  --piramide-ancho-1: 100%;
+  --piramide-ancho-2: 85%;
+  --piramide-ancho-3: 70%;
+  --piramide-ancho-4: 55%;
+  --piramide-alto-logo: 7rem;
+  /* Variante compacta (franja de Inicio): más angosta y con los escalones más juntos */
+  --piramide-compacta-ancho-maximo: 20rem;
+  --piramide-compacta-ancho-1: 100%;
+  --piramide-compacta-ancho-2: 90%;
+  --piramide-compacta-ancho-3: 80%;
+  --piramide-compacta-ancho-4: 70%;
+  --piramide-compacta-alto-logo: 4rem;
+}
+
+/* A 360 px el escalón entre niveles es más suave, para que el último logo siga legible */
+@media (max-width: 37rem) {
+  :root {
+    --piramide-ancho-1: 100%;
+    --piramide-ancho-2: 88%;
+    --piramide-ancho-3: 76%;
+    --piramide-ancho-4: 64%;
+  }
+}
