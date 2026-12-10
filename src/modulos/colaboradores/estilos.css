@@ -125,13 +125,19 @@
   padding: var(--espacio-3);
   border-radius: var(--radio-tarjeta);
   color: inherit;
+  overflow: hidden;
 }
 
 .logo-colaborador__imagen {
   display: none;
   inline-size: min(100%, 16rem);
+  /* Un hijo flex no baja de su ancho natural: sin esto el PNG ensancha la tarjeta y se sale por la derecha */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline: auto;
   block-size: 5rem;
   object-fit: contain;
+  object-position: center;
 }
 
 .logo-colaborador__imagen--oscuro {
