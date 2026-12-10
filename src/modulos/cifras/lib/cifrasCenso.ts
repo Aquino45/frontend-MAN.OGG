@@ -22,7 +22,9 @@ import { listarSectores } from './sectores'
 export interface FilaSectorCifras {
   clave: string
   etiqueta: string
+  // Árboles del sector: vivos + muertos de /conteos
   arboles: number
+  muertos: number
   especies: number
 }
 
@@ -32,7 +34,9 @@ export interface FilaEspecieCifras {
   etiqueta: string
   nombreComun: string | null
   nombreCientifico: string | null
-  // Ejemplares: los vivos de /conteos
+  // Árboles de la especie: vivos + muertos de /conteos (lo que muestran las barras y la tabla)
+  total: number
+  // Ejemplares: solo los vivos de /conteos
   ejemplares: number
   conteo: Conteo
   altura: AlturasDeEspecie
@@ -80,6 +84,7 @@ function filasPorEspecie(
         etiqueta: etiquetaDe(nombreComun, nombreCientifico),
         nombreComun,
         nombreCientifico,
+        total: totalDeArboles(conteo),
         ejemplares: conteo.vivos,
         conteo,
         altura: estadisticas.altura,
@@ -92,7 +97,7 @@ function filasPorEspecie(
     (a, b) =>
       // La especie sin identificar al final, como en las listas de especies
       Number(esSinIdentificar(a)) - Number(esSinIdentificar(b)) ||
-      b.ejemplares - a.ejemplares ||
+      b.total - a.total ||
       orden(a).localeCompare(orden(b), REGION_INTERFAZ),
   )
 }
@@ -106,10 +111,12 @@ export function calcularCifrasCenso(
   const conteo = sumarConteos(filas)
   const porSector = listarSectores(sectores, arboles).map(({ clave, etiqueta }) => {
     const deLaZona = arboles.filter(({ properties }) => String(properties.sector) === clave)
+    const delSector = conteoDeSector(filas, Number(clave))
     return {
       clave,
       etiqueta,
-      arboles: conteoDeSector(filas, Number(clave)).vivos,
+      arboles: totalDeArboles(delSector),
+      muertos: delSector.muertos,
       especies: contarEspecies(deLaZona),
     }
   })

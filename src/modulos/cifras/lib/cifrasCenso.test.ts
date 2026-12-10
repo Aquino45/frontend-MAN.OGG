@@ -135,10 +135,11 @@ describe('calcularCifrasCenso', () => {
       ARBOLES,
       FILAS.map((fila) => ({ ...fila, muertos: 0, sin_ubicar: 0, en_revision: 0 })),
     )
-    expect(sinMuertos.porEspecie.map((f) => f.altura)).toEqual(
-      cifras.porEspecie.map((f) => f.altura),
-    )
-    expect(sinMuertos.porEspecie.map((f) => f.co2)).toEqual(cifras.porEspecie.map((f) => f.co2))
+    // Sin muertos las filas se ordenan distinto: se comparan por especie, no por posición
+    const porClave = (filas: typeof cifras.porEspecie, campo: 'altura' | 'co2') =>
+      Object.fromEntries(filas.map((fila) => [fila.clave, fila[campo]]))
+    expect(porClave(sinMuertos.porEspecie, 'altura')).toEqual(porClave(cifras.porEspecie, 'altura'))
+    expect(porClave(sinMuertos.porEspecie, 'co2')).toEqual(porClave(cifras.porEspecie, 'co2'))
   })
 
   it('el CO₂ de cada especie es la suma de la API; los árboles sin dato van aparte', () => {

@@ -15,9 +15,9 @@ export const TEXTOS_BLOQUES_CIFRAS = {
     titulo: 'Distribución por sector',
     arboles: {
       titulo: 'Árboles por sector',
-      descripcion: 'Árboles vivos de cada sector',
+      descripcion: 'Árboles de cada sector: vivos y, entre paréntesis, los muertos',
       columna: 'Sector',
-      valor: 'Vivos',
+      valor: 'Árboles',
     },
     especies: {
       titulo: 'Especies por sector',
@@ -29,11 +29,10 @@ export const TEXTOS_BLOQUES_CIFRAS = {
   especie: {
     titulo: 'Por especie',
     ejemplares: {
-      titulo: 'Ejemplares por especie',
-      descripcion: 'Árboles vivos de cada especie',
+      titulo: 'Árboles por especie',
+      descripcion: 'Árboles de cada especie: vivos y, entre paréntesis, los muertos',
       columna: 'Especie',
-      valor: 'Vivos',
-      muertos: 'Muertos',
+      valor: 'Árboles',
       enRevision: 'En revisión',
       sinEspecie: '{n} árboles sin especie identificada no aparecen',
       sinEspecieUno: '1 árbol sin especie identificada no aparece',

@@ -3,8 +3,6 @@
 const plural = (cantidad: number, singular: string, varios: string) =>
   `${cantidad} ${cantidad === 1 ? singular : varios}`
 
-export const textoEjemplares = (cantidad: number) => plural(cantidad, 'ejemplar', 'ejemplares')
-
 export const textoMedidos = (cantidad: number) =>
   `Medido en ${plural(cantidad, 'árbol', 'árboles')}`
 
