@@ -96,4 +96,32 @@ describe('estilos del easter egg', () => {
       )
     })
   })
+
+  describe('música (YouTube)', () => {
+    it('el video queda oculto y diminuto, sin capturar clics', () => {
+      const video = regla('.easteregg__musica-video')
+      expect(video).toMatch(/position:\s*absolute/)
+      expect(video).toMatch(/inline-size:\s*1px/)
+      expect(video).toMatch(/block-size:\s*1px/)
+      expect(video).toMatch(/opacity:\s*0/)
+      expect(video).toMatch(/pointer-events:\s*none/)
+    })
+
+    it('el crédito es un texto pequeño y legible, con color de token y enlace subrayado', () => {
+      const credito = regla('.easteregg__credito')
+      expect(credito).toMatch(/font-size:\s*var\(--texto-sm\)/)
+      expect(credito).toMatch(/color:\s*var\(--texto-lectura\)/)
+      expect(css).toMatch(/\.easteregg__credito a\s*\{[^}]*text-decoration:\s*underline/)
+      expect(css).toMatch(/\.easteregg__credito a:focus-visible\s*\{[^}]*outline:/)
+    })
+
+    it('el botón «Reproducir música» es claro: borde y texto de tokens, objetivo táctil cómodo y foco visible', () => {
+      const boton = regla('.easteregg__boton-musica')
+      expect(boton).toMatch(/color:\s*var\(--texto-lectura\)/)
+      expect(boton).toMatch(/min-block-size:\s*(2\.75rem|44px|var\()/)
+      expect(boton).toMatch(/border:[^;]*var\(--texto-lectura\)/)
+      expect(css).toMatch(/\.easteregg__boton-musica:focus-visible\s*\{[^}]*outline:/)
+      expect(css).not.toMatch(/outline:\s*none[^}]*\.easteregg__boton-musica/)
+    })
+  })
 })

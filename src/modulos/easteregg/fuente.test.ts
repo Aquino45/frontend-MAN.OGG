@@ -53,4 +53,12 @@ describe('fuente del versículo', () => {
     expect(licencias).toMatch(/SIL Open Font License,? (Version )?1\.1|OFL-1\.1/)
     expect(licencias).toMatch(/@fontsource\/cormorant-garamond/)
   })
+
+  it('los créditos registran el contenido de YouTube: solo se carga cuando aparece el easter egg', () => {
+    expect(licencias).toMatch(/YouTube/)
+    expect(licencias).toMatch(/youtube-nocookie\.com/)
+    expect(licencias).toMatch(/k22qHUma93k/)
+    expect(licencias).toMatch(/solo cuando aparece el easter egg/i)
+    expect(licencias).toMatch(/no se guarda ning[uú]n archivo de audio/i)
+  })
 })

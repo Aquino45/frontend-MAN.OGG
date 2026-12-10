@@ -9,29 +9,6 @@ import {
 } from '@/config/easteregg'
 import { EasterEgg } from './EasterEgg'
 
-class AudioFalso {
-  static creados: AudioFalso[] = []
-  // Cuántos play() seguidos rechaza el «navegador» antes de dejar sonar
-  static rechazos = 0
-  volume = 1
-  loop = false
-  paused = true
-  play = vi.fn(() => {
-    if (AudioFalso.rechazos > 0) {
-      AudioFalso.rechazos -= 1
-      return Promise.reject(new DOMException('bloqueado', 'NotAllowedError'))
-    }
-    this.paused = false
-    return Promise.resolve()
-  })
-  pause = vi.fn(() => {
-    this.paused = true
-  })
-  constructor(public src: string) {
-    AudioFalso.creados.push(this)
-  }
-}
-
 function Navegador() {
   const navegar = useNavigate()
   return (
@@ -44,11 +21,10 @@ function Navegador() {
 }
 
 function montar(aleatorio: () => number, inicial = '/') {
-  const crearAudio = (url: string) => new AudioFalso(url) as unknown as HTMLAudioElement
   render(
     <MemoryRouter initialEntries={[inicial]}>
       <Navegador />
-      <EasterEgg aleatorio={aleatorio} crearAudio={crearAudio} />
+      <EasterEgg aleatorio={aleatorio} />
     </MemoryRouter>,
   )
 }
@@ -57,10 +33,7 @@ const ir = (nombre: string) => fireEvent.click(screen.getByRole('button', { name
 const capa = () => screen.queryByRole('dialog')
 
 describe('EasterEgg', () => {
-  beforeEach(() => {
-    AudioFalso.creados = []
-    AudioFalso.rechazos = 0
-  })
+  beforeEach(() => {})
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
@@ -71,7 +44,6 @@ describe('EasterEgg', () => {
     montar(azar)
     expect(azar).not.toHaveBeenCalled()
     expect(capa()).not.toBeInTheDocument()
-    expect(AudioFalso.creados).toHaveLength(0)
   })
 
   it('al cambiar de página con suerte muestra el árbol, sin conversación', async () => {
@@ -83,13 +55,12 @@ describe('EasterEgg', () => {
     expect(dialogo.querySelectorAll('button')).toHaveLength(0)
   })
 
-  it('al cambiar de página sin suerte no pasa nada y ni se crea la música', () => {
+  it('al cambiar de página sin suerte no pasa nada', () => {
     const azar = vi.fn(() => 0.5)
     montar(azar)
     ir('ir al mapa')
     expect(azar).toHaveBeenCalledTimes(1)
     expect(capa()).not.toBeInTheDocument()
-    expect(AudioFalso.creados).toHaveLength(0)
   })
 
   it('un cambio solo de la consulta (?sector=) no cuenta como cambiar de página', () => {
@@ -100,34 +71,6 @@ describe('EasterEgg', () => {
     azar.mockClear()
     ir('cambiar consulta')
     expect(azar).not.toHaveBeenCalled()
-  })
-
-  it('la música es el mp3, en bucle, con volumen razonable, y suena al aparecer', async () => {
-    montar(() => 0)
-    ir('ir al mapa')
-    await screen.findByRole('dialog')
-    expect(AudioFalso.creados).toHaveLength(1)
-    const [audio] = AudioFalso.creados
-    expect(audio.src).toContain('.mp3')
-    expect(audio.loop).toBe(true)
-    expect(audio.volume).toBe(EASTER_EGG.volumen)
-    expect(audio.play).toHaveBeenCalledTimes(1)
-  })
-
-  it('si el navegador rechaza el audio, arranca con el siguiente gesto y sin errores', async () => {
-    AudioFalso.rechazos = 1
-    montar(() => 0)
-    ir('ir al mapa')
-    await screen.findByRole('dialog')
-    const [audio] = AudioFalso.creados
-    await act(async () => {})
-    expect(audio.play).toHaveBeenCalledTimes(1)
-    fireEvent.pointerDown(window)
-    await act(async () => {})
-    expect(audio.play).toHaveBeenCalledTimes(2)
-    // Un segundo gesto ya no vuelve a empezar la pista
-    fireEvent.pointerDown(window)
-    expect(audio.play).toHaveBeenCalledTimes(2)
   })
 
   it('con «reducir movimiento» el árbol sale quieto', async () => {
@@ -148,22 +91,6 @@ describe('EasterEgg', () => {
     montar(() => 0)
     ir('ir al mapa')
     expect(await screen.findByRole('dialog')).toHaveAttribute('data-movimiento', 'normal')
-  })
-
-  it('al desmontarse pausa la música', async () => {
-    const { unmount } = render(
-      <MemoryRouter>
-        <Navegador />
-        <EasterEgg
-          aleatorio={() => 0}
-          crearAudio={(url) => new AudioFalso(url) as unknown as HTMLAudioElement}
-        />
-      </MemoryRouter>,
-    )
-    ir('ir al mapa')
-    await screen.findByRole('dialog')
-    unmount()
-    expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
   })
 })
 
@@ -188,8 +115,6 @@ describe('EasterEgg: tamaño del árbol', () => {
 
 describe('EasterEgg: duración fija', () => {
   beforeEach(() => {
-    AudioFalso.creados = []
-    AudioFalso.rechazos = 0
     vi.useFakeTimers()
   })
   afterEach(() => {
@@ -223,11 +148,10 @@ describe('EasterEgg: duración fija', () => {
     expect(capa()).not.toBeInTheDocument()
   })
 
-  it('al cerrarse se pausa la música y no queda ningún temporizador', () => {
+  it('al cerrarse no queda ningún temporizador', () => {
     montar(() => 0)
     ir('ir al mapa')
     avanzar(EASTER_EGG_DURACION_MS)
-    expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
     expect(sinPendientes()).toBe(0)
   })
 
@@ -254,7 +178,6 @@ describe('EasterEgg: duración fija', () => {
     avanzar(1000)
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(capa()).not.toBeInTheDocument()
-    expect(AudioFalso.creados[0].pause).toHaveBeenCalled()
     expect(sinPendientes()).toBe(0)
   })
 
@@ -282,10 +205,7 @@ describe('EasterEgg: duración fija', () => {
     const { unmount } = render(
       <MemoryRouter>
         <Navegador />
-        <EasterEgg
-          aleatorio={() => 0}
-          crearAudio={(url) => new AudioFalso(url) as unknown as HTMLAudioElement}
-        />
+        <EasterEgg aleatorio={() => 0} />
       </MemoryRouter>,
     )
     ir('ir al mapa')
@@ -314,10 +234,7 @@ describe('EasterEgg: duración fija', () => {
 })
 
 describe('EasterEgg: versículo', () => {
-  beforeEach(() => {
-    AudioFalso.creados = []
-    AudioFalso.rechazos = 0
-  })
+  beforeEach(() => {})
   afterEach(() => {
     vi.useRealTimers()
     vi.unstubAllGlobals()
@@ -388,10 +305,7 @@ describe('EasterEgg: versículo', () => {
 })
 
 describe('EasterEgg: hojas que caen', () => {
-  beforeEach(() => {
-    AudioFalso.creados = []
-    AudioFalso.rechazos = 0
-  })
+  beforeEach(() => {})
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
