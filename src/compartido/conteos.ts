@@ -39,6 +39,9 @@ export function sumarConteos(filas: readonly ConteoFila[]): Conteo {
 
 export const conteoDelCampus = sumarConteos
 
+// El total de árboles de un conteo: vivos (publicados y sin ubicar) más muertos. Los en revisión no cuentan.
+export const totalDeArboles = (conteo: Conteo): number => conteo.vivos + conteo.muertos
+
 export function conteoDeSector(filas: readonly ConteoFila[], sectorId: number): Conteo {
   return sumarConteos(filas.filter((fila) => fila.sector === sectorId))
 }

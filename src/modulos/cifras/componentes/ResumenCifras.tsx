@@ -1,7 +1,7 @@
 // El resumen: total de árboles (los vivos de /conteos, con sus sin ubicar, muertos y en revisión), de especies y de
 // sectores. Las especies y los sectores se cuentan como «El censo hoy» de Inicio.
 import { useId } from 'react'
-import type { Conteo } from '@/compartido/conteos'
+import { totalDeArboles, type Conteo } from '@/compartido/conteos'
 import { LineasDeConteo } from '@/compartido/LineasDeConteo'
 import { TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
 import { formatearEntero } from '../lib/formatos'
@@ -17,7 +17,7 @@ export function ResumenCifras({ conteo, especies, sectores }: PropsResumenCifras
   const idTitulo = useId()
   const textos = TEXTOS_BLOQUES_CIFRAS.resumen
   const datos = [
-    [textos.arboles, conteo.vivos],
+    [textos.arboles, totalDeArboles(conteo)],
     [textos.especies, especies],
     [textos.sectores, sectores],
   ] as const

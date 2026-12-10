@@ -5,8 +5,7 @@ import { SinDato } from '@/compartido/SinDato'
 import { SpriteArbol } from '@/compartido/marca/SpriteArbol'
 import { TEXTOS_ESPECIE, TEXTOS_PANEL } from '@/config/constantes'
 import type { EspecieDelSector } from '../lib/especiesDeSector'
-import { textoMuertos } from '@/compartido/textosConteos'
-import { textoEjemplares } from '../lib/textosEspecie'
+import { textoEjemplaresConMuertos } from '@/compartido/textosConteos'
 import { IconoEstrella } from './IconoEstrella'
 
 interface PropsTarjetaEspecie {
@@ -25,8 +24,9 @@ export function TarjetaEspecie({ especie, elegida, onElegir }: PropsTarjetaEspec
       <span className="tarjeta-especie__texto">
         <span className="tarjeta-especie__nombre">{nombreComun ?? TEXTOS_PANEL.sinDatoNombre}</span>
         <span className="tarjeta-especie__cientifico">{nombreCientifico ?? <SinDato />}</span>
-        <span className="tarjeta-especie__ejemplares">{textoEjemplares(cantidad)}</span>
-        {muertos > 0 && <span className="tarjeta-especie__muertos">{textoMuertos(muertos)}</span>}
+        <span className="tarjeta-especie__ejemplares">
+          {textoEjemplaresConMuertos(cantidad, muertos)}
+        </span>
         {codigoRepresentativo === null && (
           <span className="tarjeta-especie__aviso">{TEXTOS_ESPECIE.sinArbolesEnElMapa}</span>
         )}

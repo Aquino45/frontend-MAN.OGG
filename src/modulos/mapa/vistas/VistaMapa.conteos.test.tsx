@@ -42,7 +42,7 @@ describe('VistaMapa: conteos de /conteos', () => {
       within(lineas)
         .getAllByRole('listitem')
         .map((linea) => linea.textContent),
-    ).toEqual(['4 vivos (de ellos 1 sin ubicar)', '4 muertos', '1 en revisión'])
+    ).toEqual(['8 árboles (4 muertos)', '1 en revisión'])
     const huarango = within(lista).getByText('Huarango').closest('li') as HTMLElement
     expect(huarango).toHaveTextContent('2 ejemplares (3 muertos)')
   })

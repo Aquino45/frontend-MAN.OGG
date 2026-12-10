@@ -310,9 +310,8 @@ export const TEXTOS_ESPECIE = {
 // TEXTOS DE LOS CONTEOS DE ÁRBOLES (vienen de /conteos): vivos, sin ubicar, muertos y en revisión
 export const TEXTOS_CONTEOS = {
   grupo: 'Conteo de árboles',
-  vivo: 'vivo',
-  vivos: 'vivos',
-  deEllosSinUbicar: 'de ellos {n} sin ubicar',
+  arbol: 'árbol',
+  arboles: 'árboles',
   muerto: 'muerto',
   muertos: 'muertos',
   enRevision: 'en revisión',

@@ -3,7 +3,13 @@
 // promedios de altura y la suma de CO₂ salen de los árboles de la lista. Nada es por árbol. Función pura.
 import type { ArbolFeature, ConteoFila, SectorFeature } from '@/api/cliente'
 import { REGION_INTERFAZ } from '@/config/constantes'
-import { conteoDeSector, especiesConConteo, sumarConteos, type Conteo } from '@/compartido/conteos'
+import {
+  conteoDeSector,
+  especiesConConteo,
+  sumarConteos,
+  totalDeArboles,
+  type Conteo,
+} from '@/compartido/conteos'
 import { esSinIdentificar } from '@/compartido/especieSinIdentificar'
 import { claveDeEspecie, contarEspecies } from '@/compartido/especiesPorZona'
 import {
@@ -34,7 +40,7 @@ export interface FilaEspecieCifras {
 }
 
 export interface CifrasCenso {
-  // El total de árboles: la suma de los vivos de /conteos
+  // El total de árboles: vivos + muertos de /conteos
   totalArboles: number
   // Los conteos de todo el campus (vivos, sin ubicar, muertos y en revisión)
   conteo: Conteo
@@ -108,7 +114,7 @@ export function calcularCifrasCenso(
     }
   })
   return {
-    totalArboles: conteo.vivos,
+    totalArboles: totalDeArboles(conteo),
     conteo,
     especies: contarEspecies(arboles),
     sectores: sectores.length,

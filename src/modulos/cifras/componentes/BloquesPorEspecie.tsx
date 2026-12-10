@@ -22,7 +22,6 @@ function filasDeEjemplares(filas: readonly FilaEspecieCifras[]): FilaBarras[] {
     texto: formatearEntero(fila.ejemplares),
     celdas: [
       formatearEntero(fila.ejemplares),
-      formatearEntero(fila.conteo.sinUbicar),
       formatearEntero(fila.conteo.muertos),
       formatearEntero(fila.conteo.enRevision),
     ],
@@ -87,7 +86,6 @@ export function BloquesPorEspecie({ filas, sinEspecie, sinDatoCo2 }: PropsBloque
           columnas={[
             textos.ejemplares.columna,
             textos.ejemplares.valor,
-            textos.ejemplares.sinUbicar,
             textos.ejemplares.muertos,
             textos.ejemplares.enRevision,
           ]}

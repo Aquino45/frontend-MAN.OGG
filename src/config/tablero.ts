@@ -33,7 +33,6 @@ export const TEXTOS_BLOQUES_CIFRAS = {
       descripcion: 'Árboles vivos de cada especie',
       columna: 'Especie',
       valor: 'Vivos',
-      sinUbicar: 'Sin ubicar',
       muertos: 'Muertos',
       enRevision: 'En revisión',
       sinEspecie: '{n} árboles sin especie identificada no aparecen',
