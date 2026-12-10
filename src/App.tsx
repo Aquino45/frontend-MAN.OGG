@@ -14,15 +14,12 @@ import { precargarVistaCifras, VistaCifras } from '@/modulos/cifras'
 import { VistaColaboradores } from '@/modulos/colaboradores'
 import { ProveedorEntradaAlterna, VistaEntrada } from '@/modulos/entrada'
 import { precargarVistaExplorar, RedireccionAEspecies, VistaExplorar } from '@/modulos/explorar'
-import { EasterEgg } from '@/modulos/easteregg'
 import { VistaInicio } from '@/modulos/inicio'
 import { precargarVistaMapa, PROPORCION_MAPA, tieneSeleccion, VistaMapa } from '@/modulos/mapa'
 
 interface PropsApp {
   // Fuente de azar del sorteo de la entrada; se inyecta en los tests.
   aleatorioEntrada?: () => number
-  // Fuente de azar del easter egg del árbol pixelado; se inyecta en los tests.
-  aleatorioEasterEgg?: () => number
 }
 
 // En Inicio, un enlace viejo con sector o árbol en la consulta pasa al mapa con la misma consulta.
@@ -60,9 +57,9 @@ function RutaMapa() {
 function usePrecargaDePaginas() {
   useEffect(() => {
     const precargar = () => {
-      void precargarVistaMapa()
-      void precargarVistaExplorar()
-      void precargarVistaCifras()
+      void Promise.resolve(precargarVistaMapa()).catch(() => {})
+      void Promise.resolve(precargarVistaExplorar()).catch(() => {})
+      void Promise.resolve(precargarVistaCifras()).catch(() => {})
     }
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(precargar)
@@ -78,7 +75,7 @@ const conLimite = (ruta: string, vista: ReactNode) => (
   <LimiteDeError key={ruta}>{vista}</LimiteDeError>
 )
 
-function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
+function Armazon({ aleatorioEntrada }: PropsApp) {
   const ubicacion = useLocation()
   usePrecargaDePaginas()
   // La entrada animada sale solo si la página se abre en Inicio; no cambia al navegar después.
@@ -106,7 +103,6 @@ function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
         </Suspense>
       </main>
       <Pie />
-      <EasterEgg aleatorio={aleatorioEasterEgg} />
     </div>
   )
 
@@ -118,13 +114,13 @@ function Armazon({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
   )
 }
 
-export default function App({ aleatorioEntrada, aleatorioEasterEgg }: PropsApp) {
+export default function App({ aleatorioEntrada }: PropsApp) {
   return (
     <BrowserRouter>
       {/* El último recurso: si falla algo fuera de las vistas (cabecera, pie), tampoco queda en blanco */}
       <LimiteDeError>
         <ProveedorTransicionDePagina>
-          <Armazon aleatorioEntrada={aleatorioEntrada} aleatorioEasterEgg={aleatorioEasterEgg} />
+          <Armazon aleatorioEntrada={aleatorioEntrada} />
         </ProveedorTransicionDePagina>
       </LimiteDeError>
     </BrowserRouter>

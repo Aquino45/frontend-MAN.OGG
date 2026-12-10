@@ -25,7 +25,7 @@ function simularBack(estadoConteos: number, conteos: unknown) {
 
 function abrir(url: string) {
   window.history.replaceState(null, '', url)
-  render(<App aleatorioEntrada={() => 0} aleatorioEasterEgg={() => 0.5} />)
+  render(<App aleatorioEntrada={() => 0} />)
 }
 
 const CASOS = [

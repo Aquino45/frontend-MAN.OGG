@@ -17,16 +17,9 @@ const SIEMPRE_ESTANDAR = () => 0
 // Valor alto del sorteo de la entrada: sirve para probar que, fuera de Inicio, la entrada no se monta
 const SORTEO_ALTO = () => 0.9999
 
-// El easter egg nunca sale en los tests que no lo piden
-const NUNCA_EASTER_EGG = () => 0.5
-
-function abrir(
-  url: string,
-  aleatorioEntrada: () => number = SIEMPRE_ESTANDAR,
-  aleatorioEasterEgg: () => number = NUNCA_EASTER_EGG,
-) {
+function abrir(url: string, aleatorioEntrada: () => number = SIEMPRE_ESTANDAR) {
   window.history.replaceState(null, '', url)
-  return render(<App aleatorioEntrada={aleatorioEntrada} aleatorioEasterEgg={aleatorioEasterEgg} />)
+  return render(<App aleatorioEntrada={aleatorioEntrada} />)
 }
 
 // Mapa, Especies y Cifras son chunks aparte: la primera vez tardan en llegar
@@ -224,15 +217,5 @@ describe('App: rutas', () => {
     )
     expect(screen.getByRole('heading', { level: 2, name: 'Sector 1' })).toBeInTheDocument()
     expect(window.location.pathname).toBe(RUTAS.mapa)
-  })
-
-  it('el easter egg no sale al abrir el sitio aunque el azar lo permita, y sale al cambiar de página', async () => {
-    const siempreSale = vi.fn(() => 0)
-    abrir('/especies', SIEMPRE_ESTANDAR, siempreSale)
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(siempreSale).not.toHaveBeenCalled()
-    const navegacion = screen.getByRole('navigation', { name: TEXTOS_ARMAZON.navegacionPrincipal })
-    fireEvent.click(within(navegacion).getByRole('link', { name: TEXTOS_ARMAZON.cifras }))
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
   })
 })

@@ -29,7 +29,7 @@ describe('App: límite de error por ruta', () => {
 
   it('muestra el error en la ruta rota, conserva la cabecera y al ir a otra ruta se recupera', async () => {
     window.history.replaceState(null, '', RUTAS.colaboradores)
-    render(<App aleatorioEntrada={() => 0} aleatorioEasterEgg={() => 0.5} />)
+    render(<App aleatorioEntrada={() => 0} />)
     const principal = screen.getByRole('main')
     expect(within(principal).getByRole('alert')).toHaveTextContent(TEXTOS_ESTADOS.errorDePagina)
     const cabecera = screen.getByRole('banner')

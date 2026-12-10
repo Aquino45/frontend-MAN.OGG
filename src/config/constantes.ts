@@ -642,7 +642,10 @@ export const TEXTOS_INICIO = {
   cargandoCifras: 'Cargando las cifras del censo…',
   errorCifras: 'No pudimos cargar las cifras del censo.',
   cifras: {
-    totalArboles: { etiqueta: 'Árboles registrados', nota: 'los que devuelve la API' },
+    totalArboles: {
+      etiqueta: 'Árboles publicados en el mapa',
+      nota: 'georreferenciados y visibles (ver Cifras para el total con muertos y en revisión)',
+    },
     sectores: { etiqueta: 'Sectores del campus', nota: 'los que muestra el mapa' },
     especiesIdentificadas: {
       etiqueta: 'Especies identificadas',
