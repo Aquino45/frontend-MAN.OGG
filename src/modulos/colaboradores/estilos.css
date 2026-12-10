@@ -75,41 +75,18 @@
 .colaboradores__niveles {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--espacio-4);
-  inline-size: 100%;
-  max-inline-size: var(--piramide-ancho-maximo);
-  margin-inline: auto;
   min-inline-size: 0;
 }
 
-/* Cada nivel es una fila centrada, más angosta que la anterior (el ancho sale de tokens) */
 .colaboradores__nivel {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
   gap: var(--espacio-3);
-  inline-size: var(--piramide-ancho-4);
   min-inline-size: 0;
 }
 
-.colaboradores__nivel[data-escalon='1'] {
-  inline-size: var(--piramide-ancho-1);
-}
-
-.colaboradores__nivel[data-escalon='2'] {
-  inline-size: var(--piramide-ancho-2);
-}
-
-.colaboradores__nivel[data-escalon='3'] {
-  inline-size: var(--piramide-ancho-3);
-}
-
-.colaboradores__nivel[data-escalon='4'] {
-  inline-size: var(--piramide-ancho-4);
-}
-
+/* Un nivel provisional lleva borde punteado, no solo color */
 .colaboradores__nivel[data-provisional='true'] {
   padding: var(--espacio-3);
   border: var(--grosor-borde-ui) dashed var(--color-texto-tenue);
@@ -119,7 +96,6 @@
 .colaboradores__nivel-cabecera {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
   gap: var(--espacio-2);
 }
@@ -128,19 +104,16 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  inline-size: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
   gap: var(--espacio-3);
 }
 
-/* Los logos de un mismo nivel comparten la fila y miden lo mismo; sin recuadro */
 .colaboradores__logo {
-  flex: 1 1 0;
-  min-inline-size: min(100%, 6rem);
+  min-inline-size: 0;
   display: flex;
+  background: var(--color-tarjeta);
+  border-radius: var(--radio-tarjeta);
 }
 
 .logo-colaborador {
@@ -149,16 +122,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--espacio-1);
+  padding: var(--espacio-3);
   border-radius: var(--radio-tarjeta);
   color: inherit;
 }
 
 .logo-colaborador__imagen {
   display: none;
-  inline-size: 100%;
-  block-size: auto;
-  max-block-size: var(--piramide-alto-logo);
+  inline-size: min(100%, 16rem);
+  block-size: 5rem;
   object-fit: contain;
 }
 

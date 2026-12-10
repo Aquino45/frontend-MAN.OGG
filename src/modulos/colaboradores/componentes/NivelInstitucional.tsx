@@ -1,24 +1,21 @@
-// Un nivel de colaboradores institucionales: su subtítulo, la marca «Provisional» si toca y sus logos en una fila centrada.
+// Un nivel de colaboradores institucionales: su subtítulo, la marca «Provisional» si toca y la cuadrícula de logos.
 import { useId } from 'react'
-import { PIRAMIDE_ESCALONES, TEXTOS_COLABORADORES } from '@/config/constantes'
+import { TEXTOS_COLABORADORES } from '@/config/constantes'
 import type { Institucion, NivelInstitucional as Nivel } from '@/config/colaboradores'
 import { LogoColaborador } from './LogoColaborador'
 
 interface PropsNivelInstitucional {
   nivel: Nivel
   instituciones: readonly Institucion[]
-  // Posición del nivel en la pirámide (1 = el de arriba, el más ancho); pasado el último escalón repite su ancho
-  posicion: number
 }
 
-export function NivelInstitucional({ nivel, instituciones, posicion }: PropsNivelInstitucional) {
+export function NivelInstitucional({ nivel, instituciones }: PropsNivelInstitucional) {
   const idTitulo = useId()
   return (
     <section
       className="colaboradores__nivel"
       aria-labelledby={idTitulo}
       data-provisional={nivel.provisional}
-      data-escalon={Math.min(posicion, PIRAMIDE_ESCALONES)}
     >
       <div className="colaboradores__nivel-cabecera">
         <h3 id={idTitulo} className="colaboradores__subtitulo">

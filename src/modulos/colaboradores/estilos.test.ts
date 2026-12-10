@@ -7,12 +7,6 @@ function reglaDe(selector: string): string {
   return estilosCss.slice(estilosCss.indexOf('{', inicio), estilosCss.indexOf('}', inicio))
 }
 
-// Solo la sección de los logos institucionales (la del equipo sí usa cuadrícula)
-const seccionLogos = estilosCss.slice(
-  estilosCss.indexOf('Colaboradores institucionales'),
-  estilosCss.indexOf('/* ---------- Equipo'),
-)
-
 describe('estilos de Colaboradores', () => {
   it('usa solo tokens: sin colores literales', () => {
     expect(estilosCss).not.toMatch(/#[0-9a-fA-F]{3,8}|rgba?\(|hsla?\(/)
@@ -39,31 +33,9 @@ describe('estilos de Colaboradores', () => {
     )
   })
 
-  it('es una pirámide: filas centradas con flex, sin cuadrícula ni recuadros', () => {
-    expect(reglaDe('.colaboradores__niveles')).toMatch(/align-items:\s*center/)
-    expect(reglaDe('.colaboradores__logos')).toMatch(/display:\s*flex/)
-    expect(reglaDe('.colaboradores__logos')).toMatch(/justify-content:\s*center/)
-    expect(reglaDe('.colaboradores__logos')).not.toMatch(/grid/)
-    expect(seccionLogos).not.toMatch(/repeat\(auto-fit/)
-    expect(reglaDe('.colaboradores__logo')).not.toMatch(/background|border/)
-    expect(reglaDe('.logo-colaborador')).not.toMatch(/background|border(?!-radius)/)
-  })
-
-  it('cada escalón usa su ancho de token, sin porcentajes fijos', () => {
-    for (let escalon = 1; escalon <= 4; escalon++) {
-      expect(estilosCss).toMatch(
-        new RegExp(
-          `\\.colaboradores__nivel\\[data-escalon='${escalon}'\\]\\s*\\{[^}]*var\\(--piramide-ancho-${escalon}\\)`,
-        ),
-      )
-    }
-    expect(seccionLogos).not.toMatch(/(?:inline-size|width)\s*:\s*(?!100%)\d+%/)
-  })
-
-  it('no desborda a 360 px: todo puede encogerse', () => {
+  it('una columna a 360 px y varias en pantallas anchas, sin desbordar', () => {
+    expect(reglaDe('.colaboradores__logos')).toMatch(/repeat\(auto-fit, minmax\(min\(100%,/)
     expect(reglaDe('.colaboradores')).toMatch(/min-inline-size:\s*0/)
-    expect(reglaDe('.colaboradores__nivel')).toMatch(/min-inline-size:\s*0/)
-    expect(reglaDe('.logo-colaborador__imagen')).toMatch(/inline-size:\s*100%/)
   })
 
   it('el nivel provisional lleva borde punteado, no solo color', () => {

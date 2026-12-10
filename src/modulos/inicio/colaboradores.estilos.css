@@ -1,6 +1,6 @@
 /* Franja de colaboradores al final de Inicio: sobria, sobre el fondo de la página, con un filo arriba.
    Los logos son los de la página Colaboradores (sus estilos viven en `modulos/colaboradores`); aquí solo
-   se compacta la pirámide. Centrada y apilada a 360 px. Solo tokens. */
+   se compacta la cuadrícula. Una columna a 360 px. Solo tokens. */
 .franja-colaboradores {
   border-block-start: var(--grosor-borde-ui) solid var(--color-borde);
   min-inline-size: 0;
@@ -27,34 +27,18 @@
   overflow-wrap: anywhere;
 }
 
-/* Pirámide compacta: más angosta, con los escalones más juntos y logos más bajos */
+/* Más compacta que la página: logos más chicos y menos aire entre niveles */
 .franja-colaboradores__niveles {
   gap: var(--espacio-3);
-  max-inline-size: var(--piramide-compacta-ancho-maximo);
 }
 
-.franja-colaboradores__niveles .colaboradores__nivel[data-escalon='1'] {
-  inline-size: var(--piramide-compacta-ancho-1);
-}
-
-.franja-colaboradores__niveles .colaboradores__nivel[data-escalon='2'] {
-  inline-size: var(--piramide-compacta-ancho-2);
-}
-
-.franja-colaboradores__niveles .colaboradores__nivel[data-escalon='3'] {
-  inline-size: var(--piramide-compacta-ancho-3);
-}
-
-.franja-colaboradores__niveles .colaboradores__nivel[data-escalon='4'] {
-  inline-size: var(--piramide-compacta-ancho-4);
-}
-
-.franja-colaboradores__niveles .logo-colaborador__imagen {
-  max-block-size: var(--piramide-compacta-alto-logo);
+.franja-colaboradores__niveles .colaboradores__logos {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--espacio-2);
 }
 
 .franja-colaboradores__enlace {
-  align-self: center;
+  align-self: flex-start;
 }
 
 .franja-colaboradores__enlace:focus-visible {
