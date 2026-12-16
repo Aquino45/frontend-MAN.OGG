@@ -76,3 +76,4 @@ rocas metamórficas (completas). Desde FE-026, las palabras nuevas son personaje
 | 10/12/2026 | FE-066 | Hathy | ORQ-RISC | — |
 | 10/12/2026 | FE-067 | Ponman | ORQ-RISC | — |
 | 16/12/2026 | FE-admin-placas-qr | Seam | ORQ-RISC | — |
+| 16/12/2026 | FE-admin-placas-login | Tenna | ORQ-RISC | — |

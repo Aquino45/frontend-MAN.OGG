@@ -64,7 +64,7 @@ export function obtenerUrlSitio(): string | null {
 }
 
 // El generador de placas es de la administración: apagado (lo normal), el sitio no tiene su ruta.
-// No es un control de acceso: el proyecto todavía no tiene cuentas de administrador en el front.
+// El acceso lo controla el back: la pantalla pide una cuenta del panel.
 export const PLACAS_ACTIVAS: boolean = import.meta.env.VITE_PLACAS_ACTIVAS === 'true'
 
 export interface ConfigMapaReal {

@@ -4,6 +4,7 @@ import type { components } from '@/api/schema'
 import arbolCompletoJson from './arbol-completo.json'
 import arbolRealJson from './arbol-real.json'
 import conteosJson from './conteos.json'
+import placasAdminJson from './placas-admin.json'
 import sector1ArbolesJson from './sector-1-arboles.json'
 import sectoresJson from './sectores.json'
 
@@ -48,4 +49,23 @@ export const arbolesMockPorCodigo: Record<string, Esquemas['Arbol']> = {
 
 export const arbolesMockPorSector: Record<number, ArbolColeccion> = {
   1: arbolesSector1Mock,
+}
+
+// Administración (contrato 0.11.0): sesión y listado para placas, solo de prueba
+export const arbolesParaPlacasMock = placasAdminJson satisfies ComoJson<
+  Esquemas['ArbolesParaPlacas']
+> as Esquemas['ArbolesParaPlacas']
+
+const DURACION_TOKEN_MOCK_MS = 60 * 60 * 1000
+const USUARIO_MOCK = 'admin-de-prueba'
+
+export const tokenDeAdminMock = (): Esquemas['TokenDeAdmin'] => ({
+  token: 'token-de-prueba',
+  expira_en: new Date(Date.now() + DURACION_TOKEN_MOCK_MS).toISOString(),
+  usuario: USUARIO_MOCK,
+})
+
+export const sesionDeAdminMock: Esquemas['SesionDeAdmin'] = {
+  es_admin: true,
+  usuario: USUARIO_MOCK,
 }

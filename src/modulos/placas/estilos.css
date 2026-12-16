@@ -66,3 +66,19 @@
   max-inline-size: 100%;
   block-size: auto;
 }
+
+.placas__sesion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-3);
+}
+
+.placas__acceso {
+  max-inline-size: 24rem;
+}
+
+.placas__sector {
+  display: grid;
+  gap: var(--espacio-4);
+}

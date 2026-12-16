@@ -92,10 +92,89 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/admin/sesion': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Si la sesión es de admin
+     * @description Nunca falla por el token; sin token, con uno vencido o que no vale, responde `es_admin` en falso.
+     */
+    get: operations['obtenerSesionDeAdmin']
+    put?: never
+    /**
+     * Entrar con una cuenta del panel y recibir un token que vence
+     * @description Son las mismas cuentas del panel (Administrador, Editor o superusuario) y el mismo bloqueo por intentos fallidos. El token deja de valer al vencer, al cambiar la clave o al desactivar la cuenta. Cerrar sesión es descartarlo en el front.
+     */
+    post: operations['iniciarSesionDeAdmin']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/admin/sectores/{sector_id}/arboles': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /**
+     * Los árboles de un sector para imprimir sus placas, también los no publicados
+     * @description Trae los árboles del sector cuyo código empieza por `S<sector>-`, ordenados por `codigo`, publicados o en revisión, con o sin ubicación. No salen los muertos ni los de la papelera. Con `desde` y `hasta` (van juntos y con la misma letra, o sin letra) solo salen los códigos de ese rango; los códigos del rango que no existen no vienen. Un árbol que no está publicado todavía no tiene cartilla pública: `/arboles/{codigo}` responde 404.
+     */
+    get: operations['listarArbolesParaPlacas']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
 }
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    Credenciales: {
+      usuario: string
+      /** Format: password */
+      clave: string
+    }
+    TokenDeAdmin: {
+      /** @description Texto opaco; el front no lo interpreta. */
+      token: string
+      /** Format: date-time */
+      expira_en: string
+      usuario: string
+    }
+    SesionDeAdmin: {
+      es_admin: boolean
+      /** @description `null` si `es_admin` es falso. */
+      usuario: string | null
+    }
+    /** @description Un extremo del rango de códigos sin el sector: letra opcional y hasta 3 dígitos (`A034`, `262`). */
+    ExtremoDeRango: string
+    ArbolParaPlaca: {
+      codigo: components['schemas']['CodigoArbol']
+      /** @description El de la especie vinculada o */
+      nombre_comun: string | null
+      /**
+       * @description Estado del registro.
+       * @enum {string}
+       */
+      estado: 'publicado' | 'en_revision'
+      /** @description `true` si no tiene coordenadas y no sale en el mapa. */
+      sin_ubicacion: boolean
+    }
+    ArbolesParaPlacas: {
+      sector: number
+      arboles: components['schemas']['ArbolParaPlaca'][]
+    }
     Salud: {
       /** @enum {string} */
       estado: 'ok' | 'error'
@@ -304,6 +383,42 @@ export interface components {
     }
   }
   responses: {
+    /** @description Faltan datos o están mal escritos. */
+    PedidoInvalido: {
+      headers: {
+        [name: string]: unknown
+      }
+      content: {
+        'application/json': components['schemas']['Error']
+      }
+    }
+    /** @description Credenciales incorrectas, o falta el token, venció o no vale. */
+    SinSesion: {
+      headers: {
+        [name: string]: unknown
+      }
+      content: {
+        'application/json': components['schemas']['Error']
+      }
+    }
+    /** @description La cuenta existe pero no tiene acceso de administración. */
+    SinPermiso: {
+      headers: {
+        [name: string]: unknown
+      }
+      content: {
+        'application/json': components['schemas']['Error']
+      }
+    }
+    /** @description Demasiados intentos; hay que esperar. */
+    DemasiadosPedidos: {
+      headers: {
+        [name: string]: unknown
+      }
+      content: {
+        'application/json': components['schemas']['Error']
+      }
+    }
     /** @description No existe un recurso con ese identificador. */
     NoEncontrado: {
       headers: {
@@ -455,6 +570,109 @@ export interface operations {
           'application/json': components['schemas']['Arbol']
         }
       }
+      404: components['responses']['NoEncontrado']
+    }
+  }
+  obtenerSesionDeAdmin: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description El estado de la sesión. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          /**
+           * @example {
+           *       "es_admin": false,
+           *       "usuario": null
+           *     }
+           */
+          'application/json': components['schemas']['SesionDeAdmin']
+        }
+      }
+    }
+  }
+  iniciarSesionDeAdmin: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['Credenciales']
+      }
+    }
+    responses: {
+      /** @description Credenciales correctas. */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TokenDeAdmin']
+        }
+      }
+      400: components['responses']['PedidoInvalido']
+      401: components['responses']['SinSesion']
+      403: components['responses']['SinPermiso']
+      429: components['responses']['DemasiadosPedidos']
+    }
+  }
+  listarArbolesParaPlacas: {
+    parameters: {
+      query?: {
+        desde?: components['schemas']['ExtremoDeRango']
+        hasta?: components['schemas']['ExtremoDeRango']
+      }
+      header?: never
+      path: {
+        /** @description El `id` del sector (1, 2, 3…). No hay un máximo fijo; agregar sectores no cambia el contrato. */
+        sector_id: components['parameters']['SectorId']
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Los árboles (puede ser una lista vacía). */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          /**
+           * @example {
+           *       "sector": 1,
+           *       "arboles": [
+           *         {
+           *           "codigo": "S01-A001",
+           *           "nombre_comun": "Molle",
+           *           "estado": "publicado",
+           *           "sin_ubicacion": false
+           *         },
+           *         {
+           *           "codigo": "S01-A002",
+           *           "nombre_comun": null,
+           *           "estado": "en_revision",
+           *           "sin_ubicacion": true
+           *         }
+           *       ]
+           *     }
+           */
+          'application/json': components['schemas']['ArbolesParaPlacas']
+        }
+      }
+      400: components['responses']['PedidoInvalido']
+      401: components['responses']['SinSesion']
+      403: components['responses']['SinPermiso']
       404: components['responses']['NoEncontrado']
     }
   }

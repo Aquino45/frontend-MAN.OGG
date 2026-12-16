@@ -36,13 +36,32 @@ export const PREFIJO_ARCHIVO_ZIP = 'Placas-'
 // Espera antes de liberar la URL de una descarga (ms)
 export const ESPERA_LIBERAR_DESCARGA_MS = 5000
 
+// La sesión de administración dura lo que la pestaña: solo sessionStorage
+export const CLAVE_SESION_ADMIN = 'censo.sesion-admin'
+// Largos máximos de las credenciales, los del contrato
+export const LARGO_MAXIMO_USUARIO = 150
+export const LARGO_MAXIMO_CLAVE = 128
+
 export const LARGO_MAXIMO_CODIGO = 40
 export const LARGO_MAXIMO_NOMBRE = 65
 export const FILAS_LISTA_ARBOLES = 8
 
 export const TEXTOS_PLACAS = {
   titulo: 'Placas de madera',
-  nota: 'Solo aparecen los árboles publicados en el mapa.',
+  nota: 'Aparecen los árboles publicados y en revisión de cada sector, ubicados o no. No salen los muertos ni los de la papelera.',
+  acceso: 'Entra con tu cuenta del panel de administración.',
+  usuario: 'Usuario',
+  clave: 'Contraseña',
+  entrar: 'Entrar',
+  entrando: 'Entrando…',
+  salir: 'Cerrar sesión',
+  sesionDe: 'Sesión de',
+  credencialesIncorrectas: 'Usuario o contraseña incorrectos.',
+  sinAcceso: 'Esta cuenta no tiene acceso de administración.',
+  demasiadosIntentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+  errorDeAcceso: 'No pudimos iniciar sesión. Vuelve a intentarlo.',
+  sesionVencida: 'La sesión venció. Vuelve a entrar.',
+  sesionRechazada: 'La sesión ya no es válida. Vuelve a entrar.',
   faltaUrlSitio:
     'Falta VITE_URL_SITIO (la dirección pública del sitio, con http o https). Sin ella no se puede armar el QR.',
   cargando: 'Cargando los árboles…',
@@ -56,7 +75,12 @@ export const TEXTOS_PLACAS = {
   sinCoincidencias: 'Ningún árbol coincide con la búsqueda.',
   codigo: 'Código del árbol',
   nombre: 'Nombre del árbol',
-  codigoSinFicha: 'Ese código no está publicado: el QR llevará a una ficha que no existe.',
+  codigoFueraDelListado:
+    'Ese código no está en el listado del sector: el QR puede llevar a una ficha que no existe.',
+  codigoEnRevision: 'Árbol en revisión: su QR dará 404 hasta que se publique.',
+  codigoSinUbicar: 'Árbol sin ubicar: no sale en el mapa.',
+  marcaEnRevision: 'en revisión',
+  marcaSinUbicar: 'sin ubicar',
   enlaceQr: 'El QR apunta a',
   vistaPrevia: 'Vista previa de la placa',
   descargarPng: 'Descargar PNG',
@@ -68,8 +92,10 @@ export const TEXTOS_PLACAS = {
   rangoLetras: 'Los dos extremos deben llevar la misma letra.',
   rangoInvertido: 'El primer código no puede ser mayor que el último.',
   placasPorGenerar: 'Placas por generar:',
-  faltantes:
-    'No existen en los datos publicados (en revisión, muertos, sin ubicar o sin registro):',
+  faltantes: 'No están en el listado del sector (sin registro, muertos o en la papelera):',
+  enRevision: 'En revisión (su QR dará 404 hasta que se publiquen):',
+  sinUbicar: 'Sin ubicar (no salen en el mapa):',
+  sectorSinArboles: 'Este sector no tiene árboles para placas.',
   sinNombre: 'Sin nombre común en los datos (la placa sale sin nombre):',
   generarZip: 'Generar y descargar .zip',
   progreso: 'Progreso de la generación',
