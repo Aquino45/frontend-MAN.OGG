@@ -50,3 +50,21 @@ export const esColeccionDeArboles = (cuerpo: unknown) =>
       typeof properties.codigo === 'string' &&
       typeof properties.sector === 'number',
   )
+
+export const esTokenDeAdmin = (cuerpo: unknown) =>
+  esObjeto(cuerpo) &&
+  ['token', 'expira_en', 'usuario'].every((campo) => typeof cuerpo[campo] === 'string')
+
+export const esSesionDeAdmin = (cuerpo: unknown) =>
+  esObjeto(cuerpo) && typeof cuerpo.es_admin === 'boolean'
+
+export const esArbolesParaPlacas = (cuerpo: unknown) =>
+  esObjeto(cuerpo) &&
+  esListaDe(
+    cuerpo.arboles,
+    (arbol) =>
+      typeof arbol.codigo === 'string' &&
+      typeof arbol.estado === 'string' &&
+      typeof arbol.sin_ubicacion === 'boolean' &&
+      sonTextosONulos(arbol, ['nombre_comun']),
+  )

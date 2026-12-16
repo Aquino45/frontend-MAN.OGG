@@ -1,5 +1,5 @@
 // Rango de códigos por sector: «S01» + de «A034» a «A234» → S01-A034 … S01-A234.
-import type { ArbolFeature } from '@/api/cliente'
+import type { ArbolParaPlaca } from '@/api/clienteAdmin'
 
 const PATRON_CODIGO = /^(S\d{2})-/
 const PATRON_EXTREMO = /^([A-Z]?)(\d{1,3})$/
@@ -9,12 +9,9 @@ export type ErrorDeRango = 'incompleto' | 'formato' | 'letras' | 'invertido'
 
 export type Rango = { codigos: string[] } | { error: ErrorDeRango }
 
-// Sectores que aparecen en los códigos cargados, en orden
-export function sectoresDeCodigos(arboles: readonly ArbolFeature[]): string[] {
-  const prefijos = arboles.flatMap(
-    (arbol) => PATRON_CODIGO.exec(arbol.properties.codigo)?.[1] ?? [],
-  )
-  return [...new Set(prefijos)].sort()
+// «S01», tomado de los códigos del listado (que es de un solo sector)
+export function prefijoDeSector(arboles: readonly ArbolParaPlaca[]): string {
+  return PATRON_CODIGO.exec(arboles[0]?.codigo ?? '')?.[1] ?? ''
 }
 
 // Admite «a34», «A034» o el código entero, si es del sector elegido
@@ -45,21 +42,28 @@ export interface DatosDePlaca {
   nombre: string
 }
 
-export function datosDePlaca(arbol: ArbolFeature): DatosDePlaca {
-  return { codigo: arbol.properties.codigo, nombre: arbol.properties.nombre_comun ?? '' }
+export function datosDePlaca(arbol: ArbolParaPlaca): DatosDePlaca {
+  return { codigo: arbol.codigo, nombre: arbol.nombre_comun ?? '' }
 }
 
 export function separarPorExistencia(
   codigos: readonly string[],
-  arboles: readonly ArbolFeature[],
-): { placas: DatosDePlaca[]; faltantes: string[] } {
-  const porCodigo = new Map(arboles.map((arbol) => [arbol.properties.codigo, arbol]))
+  arboles: readonly ArbolParaPlaca[],
+) {
+  const porCodigo = new Map(arboles.map((arbol) => [arbol.codigo, arbol]))
   const placas: DatosDePlaca[] = []
   const faltantes: string[] = []
+  const enRevision: string[] = []
+  const sinUbicar: string[] = []
   for (const codigo of codigos) {
     const arbol = porCodigo.get(codigo)
-    if (arbol) placas.push(datosDePlaca(arbol))
-    else faltantes.push(codigo)
+    if (!arbol) {
+      faltantes.push(codigo)
+      continue
+    }
+    placas.push(datosDePlaca(arbol))
+    if (arbol.estado === 'en_revision') enRevision.push(codigo)
+    if (arbol.sin_ubicacion) sinUbicar.push(codigo)
   }
-  return { placas, faltantes }
+  return { placas, faltantes, enRevision, sinUbicar }
 }

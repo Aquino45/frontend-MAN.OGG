@@ -1,12 +1,12 @@
-// Opción B: sector y rango de códigos; un PNG por árbol dentro de un .zip, con barra de progreso.
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import type { ArbolFeature } from '@/api/cliente'
+// Opción B: rango de códigos del sector elegido; un PNG por árbol dentro de un .zip, con barra de progreso.
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import type { ArbolParaPlaca } from '@/api/clienteAdmin'
 import { PREFIJO_ARCHIVO_ZIP, TEXTOS_PLACAS } from '@/config/placas'
 import { descargar, zipDePlacas } from '../lib/archivos'
 import { placaPng, type RecursosDePlaca } from '../lib/pintarPlaca'
 import {
   codigosDelRango,
-  sectoresDeCodigos,
+  prefijoDeSector,
   separarPorExistencia,
   type ErrorDeRango,
 } from '../lib/rango'
@@ -23,13 +23,13 @@ type Generacion =
   | { estado: 'generando'; hechas: number; total: number }
 
 interface PropsPlacasEnBloque {
-  arboles: readonly ArbolFeature[]
+  arboles: readonly ArbolParaPlaca[]
   recursos: RecursosDePlaca
+  // Para que no se cambie de sector (y se corte el .zip) a media generación
+  alGenerar: (generando: boolean) => void
 }
 
-export function PlacasEnBloque({ arboles, recursos }: PropsPlacasEnBloque) {
-  const sectores = useMemo(() => sectoresDeCodigos(arboles), [arboles])
-  const [sectorElegido, setSector] = useState('')
+export function PlacasEnBloque({ arboles, recursos, alGenerar }: PropsPlacasEnBloque) {
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
   const [generacion, setGeneracion] = useState<Generacion>({ estado: 'inactiva' })
@@ -37,11 +37,14 @@ export function PlacasEnBloque({ arboles, recursos }: PropsPlacasEnBloque) {
   const refCorte = useRef<AbortController | null>(null)
   useEffect(() => () => refCorte.current?.abort(), [])
 
-  const sector = sectorElegido || (sectores[0] ?? '')
-  const rango = codigosDelRango(sector, desde, hasta)
+  const rango = codigosDelRango(prefijoDeSector(arboles), desde, hasta)
   const resumen = 'codigos' in rango ? separarPorExistencia(rango.codigos, arboles) : null
   const sinNombre = resumen?.placas.filter((placa) => placa.nombre === '') ?? []
   const generando = generacion.estado === 'generando'
+  useEffect(() => {
+    alGenerar(generando)
+    return () => alGenerar(false)
+  }, [generando, alGenerar])
 
   const cambiar = (poner: (valor: string) => void) => (evento: { target: { value: string } }) => {
     poner(evento.target.value)
@@ -75,16 +78,6 @@ export function PlacasEnBloque({ arboles, recursos }: PropsPlacasEnBloque) {
       <h2 id="placas-bloque">{TEXTOS_PLACAS.bloque}</h2>
       <form className="placas__campos" onSubmit={generar}>
         <label>
-          {TEXTOS_PLACAS.sector}
-          <select value={sector} disabled={generando} onChange={cambiar(setSector)}>
-            {sectores.map((opcion) => (
-              <option key={opcion} value={opcion}>
-                {opcion}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
           {TEXTOS_PLACAS.desde}
           <input value={desde} disabled={generando} onChange={cambiar(setDesde)} />
         </label>
@@ -101,6 +94,16 @@ export function PlacasEnBloque({ arboles, recursos }: PropsPlacasEnBloque) {
         {resumen && resumen.faltantes.length > 0 && (
           <p className="placas__codigos">
             {TEXTOS_PLACAS.faltantes} {resumen.faltantes.join(', ')}
+          </p>
+        )}
+        {resumen && resumen.enRevision.length > 0 && (
+          <p className="placas__codigos">
+            {TEXTOS_PLACAS.enRevision} {resumen.enRevision.join(', ')}
+          </p>
+        )}
+        {resumen && resumen.sinUbicar.length > 0 && (
+          <p className="placas__codigos">
+            {TEXTOS_PLACAS.sinUbicar} {resumen.sinUbicar.join(', ')}
           </p>
         )}
         {sinNombre.length > 0 && (

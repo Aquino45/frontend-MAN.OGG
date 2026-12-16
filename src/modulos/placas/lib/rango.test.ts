@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { arbolesSector1Mock } from '@/mocks'
-import { codigosDelRango, sectoresDeCodigos, separarPorExistencia } from './rango'
+import { arbolesParaPlacasMock } from '@/mocks'
+import { codigosDelRango, prefijoDeSector, separarPorExistencia } from './rango'
 
-const arboles = arbolesSector1Mock.features
+const arboles = arbolesParaPlacasMock.arboles
 
 describe('codigosDelRango', () => {
   it('da todos los códigos entre los dos extremos, con tres dígitos', () => {
@@ -28,19 +28,23 @@ describe('codigosDelRango', () => {
 })
 
 describe('árboles del rango', () => {
-  it('saca los sectores de los códigos cargados', () => {
-    expect(sectoresDeCodigos(arboles)).toEqual(['S01'])
+  it('saca el prefijo del sector de los códigos cargados', () => {
+    expect(prefijoDeSector(arboles)).toBe('S01')
+    expect(prefijoDeSector([])).toBe('')
   })
 
-  it('separa los que existen, con su nombre común, de los que faltan', () => {
-    const { placas, faltantes } = separarPorExistencia(
-      ['S01-A001', 'S01-A003', 'S01-A015'],
-      arboles,
-    )
-    expect(placas).toEqual([
-      { codigo: 'S01-A001', nombre: 'Molle' },
-      { codigo: 'S01-A015', nombre: '' },
-    ])
-    expect(faltantes).toEqual(['S01-A003'])
+  it('separa los que existen de los que faltan y marca revisión y ubicación', () => {
+    const codigos = ['S01-A001', 'S01-A003', 'S01-A004', 'S01-A015', 'S01-A016']
+    expect(separarPorExistencia(codigos, arboles)).toEqual({
+      placas: [
+        { codigo: 'S01-A001', nombre: 'Molle' },
+        { codigo: 'S01-A004', nombre: 'Tara' },
+        { codigo: 'S01-A015', nombre: '' },
+        { codigo: 'S01-A016', nombre: 'Molle' },
+      ],
+      faltantes: ['S01-A003'],
+      enRevision: ['S01-A004', 'S01-A015'],
+      sinUbicar: ['S01-A004', 'S01-A016'],
+    })
   })
 })

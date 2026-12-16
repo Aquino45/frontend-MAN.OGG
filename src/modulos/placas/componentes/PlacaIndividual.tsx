@@ -1,6 +1,6 @@
 // Opción A: elegir un árbol con buscador, ajustar código y nombre, ver la placa y bajarla en PNG.
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { ArbolFeature } from '@/api/cliente'
+import type { ArbolParaPlaca } from '@/api/clienteAdmin'
 import {
   FILAS_LISTA_ARBOLES,
   LARGO_MAXIMO_CODIGO,
@@ -19,8 +19,17 @@ const sinTildes = (texto: string) =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase()
 
+const etiquetaDeArbol = (arbol: ArbolParaPlaca) => {
+  const marcas = [
+    arbol.estado === 'en_revision' && TEXTOS_PLACAS.marcaEnRevision,
+    arbol.sin_ubicacion && TEXTOS_PLACAS.marcaSinUbicar,
+  ].filter(Boolean)
+  const texto = [arbol.codigo, arbol.nombre_comun].filter(Boolean).join(' · ')
+  return marcas.length > 0 ? `${texto} (${marcas.join(', ')})` : texto
+}
+
 interface PropsPlacaIndividual {
-  arboles: readonly ArbolFeature[]
+  arboles: readonly ArbolParaPlaca[]
   recursos: RecursosDePlaca
 }
 
@@ -32,8 +41,8 @@ export function PlacaIndividual({ arboles, recursos }: PropsPlacaIndividual) {
 
   const coincidencias = useMemo(() => {
     const buscado = sinTildes(busqueda.trim())
-    return arboles.filter(({ properties }) =>
-      sinTildes(`${properties.codigo} ${properties.nombre_comun ?? ''}`).includes(buscado),
+    return arboles.filter(({ codigo, nombre_comun }) =>
+      sinTildes(`${codigo} ${nombre_comun ?? ''}`).includes(buscado),
     )
   }, [arboles, busqueda])
 
@@ -48,10 +57,10 @@ export function PlacaIndividual({ arboles, recursos }: PropsPlacaIndividual) {
   }, [placa, recursos])
 
   const codigo = placa.codigo.trim()
-  const publicado = arboles.some((arbol) => arbol.properties.codigo === codigo)
+  const listado = arboles.find((arbol) => arbol.codigo === codigo)
 
   const elegir = (elegido: string) => {
-    const arbol = arboles.find((candidato) => candidato.properties.codigo === elegido)
+    const arbol = arboles.find((candidato) => candidato.codigo === elegido)
     if (arbol) setPlaca(datosDePlaca(arbol))
   }
 
@@ -81,12 +90,12 @@ export function PlacaIndividual({ arboles, recursos }: PropsPlacaIndividual) {
             {TEXTOS_PLACAS.lista}
             <select
               size={FILAS_LISTA_ARBOLES}
-              value={publicado ? codigo : ''}
+              value={listado ? codigo : ''}
               onChange={(evento) => elegir(evento.target.value)}
             >
-              {coincidencias.map(({ properties }) => (
-                <option key={properties.codigo} value={properties.codigo}>
-                  {[properties.codigo, properties.nombre_comun].filter(Boolean).join(' · ')}
+              {coincidencias.map((arbol) => (
+                <option key={arbol.codigo} value={arbol.codigo}>
+                  {etiquetaDeArbol(arbol)}
                 </option>
               ))}
             </select>
@@ -113,7 +122,11 @@ export function PlacaIndividual({ arboles, recursos }: PropsPlacaIndividual) {
               {TEXTOS_PLACAS.enlaceQr} {urlDeFicha(recursos.urlSitio, codigo)}
             </p>
           )}
-          {codigo !== '' && !publicado && <p role="alert">{TEXTOS_PLACAS.codigoSinFicha}</p>}
+          {codigo !== '' && !listado && <p role="alert">{TEXTOS_PLACAS.codigoFueraDelListado}</p>}
+          {listado?.estado === 'en_revision' && (
+            <p role="alert">{TEXTOS_PLACAS.codigoEnRevision}</p>
+          )}
+          {listado?.sin_ubicacion && <p role="status">{TEXTOS_PLACAS.codigoSinUbicar}</p>}
           {fallo && <p role="alert">{TEXTOS_PLACAS.errorGenerar}</p>}
           <button type="button" className="boton" disabled={codigo === ''} onClick={bajar}>
             {TEXTOS_PLACAS.descargarPng}

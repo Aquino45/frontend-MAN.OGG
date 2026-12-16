@@ -1,0 +1,11 @@
+{
+  "sector": 1,
+  "arboles": [
+    { "codigo": "S01-A001", "nombre_comun": "Molle", "estado": "publicado", "sin_ubicacion": false },
+    { "codigo": "S01-A002", "nombre_comun": "Palma real", "estado": "publicado", "sin_ubicacion": false },
+    { "codigo": "S01-A004", "nombre_comun": "Tara", "estado": "en_revision", "sin_ubicacion": true },
+    { "codigo": "S01-A012", "nombre_comun": "Huarango", "estado": "publicado", "sin_ubicacion": false },
+    { "codigo": "S01-A015", "nombre_comun": null, "estado": "en_revision", "sin_ubicacion": false },
+    { "codigo": "S01-A016", "nombre_comun": "Molle", "estado": "publicado", "sin_ubicacion": true }
+  ]
+}
