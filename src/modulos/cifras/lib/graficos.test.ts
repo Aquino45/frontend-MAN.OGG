@@ -11,13 +11,18 @@ describe('porcentajeDe', () => {
 
 describe('porcentajesDeProporcion', () => {
   it('redondea y las dos partes siempre suman 100', () => {
-    expect(porcentajesDeProporcion(7, 10)).toEqual({ vivos: 41, muertos: 59 })
-    expect(porcentajesDeProporcion(1, 1)).toEqual({ vivos: 50, muertos: 50 })
-    expect(porcentajesDeProporcion(1, 2)).toEqual({ vivos: 33, muertos: 67 })
+    expect(porcentajesDeProporcion(7, 10)).toEqual({ vivos: 41, muertos: 59, enRevision: 0 })
+    expect(porcentajesDeProporcion(1, 1)).toEqual({ vivos: 50, muertos: 50, enRevision: 0 })
+    expect(porcentajesDeProporcion(1, 2)).toEqual({ vivos: 33, muertos: 67, enRevision: 0 })
   })
 
-  it('sin árboles las dos son 0', () => {
-    expect(porcentajesDeProporcion(0, 0)).toEqual({ vivos: 0, muertos: 0 })
+  it('con los en revisión las tres partes también suman 100', () => {
+    expect(porcentajesDeProporcion(7, 10, 1)).toEqual({ vivos: 39, muertos: 56, enRevision: 5 })
+    expect(porcentajesDeProporcion(1, 1, 1)).toEqual({ vivos: 34, muertos: 33, enRevision: 33 })
+  })
+
+  it('sin árboles todas son 0', () => {
+    expect(porcentajesDeProporcion(0, 0)).toEqual({ vivos: 0, muertos: 0, enRevision: 0 })
   })
 })
 

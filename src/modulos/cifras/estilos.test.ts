@@ -25,6 +25,10 @@ describe('estilos de Cifras', () => {
     expect(css).toMatch(/\.cifras-grafico__tramo--muertos[^{]*\{[^}]*repeating-linear-gradient/)
   })
 
+  it('los en revisión se distinguen por una trama de puntos, no solo por el color', () => {
+    expect(css).toMatch(/\.cifras-grafico__tramo--revision[^{]*\{[^}]*radial-gradient/)
+  })
+
   it('ningún archivo pasa de unas 300 líneas', () => {
     expect(base.split('\n').length).toBeLessThanOrEqual(300)
     expect(graficos.split('\n').length).toBeLessThanOrEqual(300)

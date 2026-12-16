@@ -37,6 +37,7 @@ const PARES_COMUNES: [string, string, number][] = [
   ['--grafico-vivos', '--color-tarjeta', 3],
   ['--grafico-muertos', '--color-tarjeta', 3],
   ['--grafico-relleno', '--color-tarjeta', 3],
+  ['--grafico-revision', '--color-tarjeta', 3],
 ]
 
 describe.each([

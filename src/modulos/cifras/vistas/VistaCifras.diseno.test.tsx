@@ -35,6 +35,7 @@ describe('VistaCifras: el diseño', () => {
     await esperarCifras()
     const titulos = [
       T.proporcion.titulo,
+      T.alturas.titulo,
       T.sector.arboles.titulo,
       T.sector.especies.titulo,
       T.especie.ejemplares.titulo,
@@ -48,12 +49,34 @@ describe('VistaCifras: el diseño', () => {
     }
   })
 
-  it('vivos y muertos: cantidades y porcentajes de /conteos', async () => {
+  it('estado: vivos, muertos y en revisión con cantidades y porcentajes de /conteos', async () => {
     ver()
     await esperarCifras()
     const region = bloque(T.proporcion.titulo)
-    expect(region).toHaveTextContent(`${T.proporcion.vivos}: 7 (41 %)`)
-    expect(region).toHaveTextContent(`${T.proporcion.muertos}: 10 (59 %)`)
+    expect(region).toHaveTextContent(`${T.proporcion.vivos}: 7 (39 %)`)
+    expect(region).toHaveTextContent(`${T.proporcion.muertos}: 10 (56 %)`)
+    expect(region).toHaveTextContent(`${T.proporcion.enRevision}: 1 (5 %)`)
+    // Avisa que los en revisión no entran en el total del resumen
+    expect(region).toHaveTextContent(T.proporcion.notaRevisionUno)
+  })
+
+  it('distribución de alturas: cuenta los árboles de la API por tramo y avisa los sin medida', async () => {
+    ver()
+    await esperarCifras()
+    const region = bloque(T.alturas.titulo)
+    const filas = within(within(region).getByRole('table'))
+      .getAllByRole('row')
+      .slice(1)
+      .map((fila) => fila.textContent)
+    expect(filas).toEqual([
+      'Menos de 3 m0',
+      '3 a menos de 6 m1',
+      '6 a menos de 9 m0',
+      '9 a menos de 12 m1',
+      '12 a menos de 15 m1',
+      '15 m o más0',
+    ])
+    expect(region).toHaveTextContent(T.alturas.sinMedida.replace('{n}', '3'))
   })
 
   it('por sector hay leyenda de vivos y muertos, y la tabla trae los vivos', async () => {
