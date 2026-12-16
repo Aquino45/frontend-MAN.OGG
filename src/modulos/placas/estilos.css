@@ -1,0 +1,68 @@
+/* Generador de placas: dos bloques de campos y la vista previa de la placa. */
+.placas {
+  display: grid;
+  gap: var(--espacio-4);
+  padding: var(--espacio-4) var(--espacio-3);
+}
+
+.placas__opcion {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4) var(--espacio-3);
+  border-radius: var(--radio-control);
+  background-color: var(--color-tarjeta);
+}
+
+.placas__individual {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--espacio-4);
+}
+
+.placas__campos {
+  display: grid;
+  flex: 1 1 18rem;
+  gap: var(--espacio-3);
+  min-inline-size: 0;
+}
+
+.placas__campos label {
+  display: grid;
+  gap: var(--espacio-1);
+  font-weight: 600;
+}
+
+.placas__campos input,
+.placas__campos select {
+  min-inline-size: 0;
+  padding: var(--espacio-2);
+  border: var(--grosor-borde-ui) solid var(--color-borde);
+  border-radius: var(--radio-control);
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+  font: inherit;
+}
+
+.placas__campos progress {
+  inline-size: 100%;
+  accent-color: var(--color-acento);
+}
+
+.placas__enlace,
+.placas__codigos {
+  overflow-wrap: anywhere;
+}
+
+.placas__codigos {
+  max-block-size: 8rem;
+  overflow-y: auto;
+}
+
+.placas__vista-previa {
+  flex: 0 1 20rem;
+  /* Sin esto un lienzo no baja de sus 980 px naturales */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  block-size: auto;
+}

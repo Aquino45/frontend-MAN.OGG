@@ -1,0 +1,133 @@
+// Opción A: elegir un árbol con buscador, ajustar código y nombre, ver la placa y bajarla en PNG.
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ArbolFeature } from '@/api/cliente'
+import {
+  FILAS_LISTA_ARBOLES,
+  LARGO_MAXIMO_CODIGO,
+  LARGO_MAXIMO_NOMBRE,
+  PLACA_LIENZO,
+  TEXTOS_PLACAS,
+} from '@/config/placas'
+import { descargar, nombreDeArchivo } from '../lib/archivos'
+import { pintarPlaca, placaPng, type RecursosDePlaca } from '../lib/pintarPlaca'
+import { datosDePlaca, type DatosDePlaca } from '../lib/rango'
+import { urlDeFicha } from '../lib/urlFicha'
+
+const sinTildes = (texto: string) =>
+  texto
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+
+interface PropsPlacaIndividual {
+  arboles: readonly ArbolFeature[]
+  recursos: RecursosDePlaca
+}
+
+export function PlacaIndividual({ arboles, recursos }: PropsPlacaIndividual) {
+  const [busqueda, setBusqueda] = useState('')
+  const [placa, setPlaca] = useState<DatosDePlaca>({ codigo: '', nombre: '' })
+  const [fallo, setFallo] = useState(false)
+  const refLienzo = useRef<HTMLCanvasElement>(null)
+
+  const coincidencias = useMemo(() => {
+    const buscado = sinTildes(busqueda.trim())
+    return arboles.filter(({ properties }) =>
+      sinTildes(`${properties.codigo} ${properties.nombre_comun ?? ''}`).includes(buscado),
+    )
+  }, [arboles, busqueda])
+
+  useEffect(() => {
+    const lienzo = refLienzo.current
+    if (!lienzo) return
+    let vigente = true
+    pintarPlaca(lienzo, placa, recursos, () => vigente).catch(() => vigente && setFallo(true))
+    return () => {
+      vigente = false
+    }
+  }, [placa, recursos])
+
+  const codigo = placa.codigo.trim()
+  const publicado = arboles.some((arbol) => arbol.properties.codigo === codigo)
+
+  const elegir = (elegido: string) => {
+    const arbol = arboles.find((candidato) => candidato.properties.codigo === elegido)
+    if (arbol) setPlaca(datosDePlaca(arbol))
+  }
+
+  const bajar = async () => {
+    setFallo(false)
+    try {
+      descargar(await placaPng(placa, recursos), nombreDeArchivo(codigo))
+    } catch {
+      setFallo(true)
+    }
+  }
+
+  return (
+    <section className="placas__opcion" aria-labelledby="placas-individual">
+      <h2 id="placas-individual">{TEXTOS_PLACAS.individual}</h2>
+      <div className="placas__individual">
+        <div className="placas__campos">
+          <label>
+            {TEXTOS_PLACAS.buscar}
+            <input
+              type="search"
+              value={busqueda}
+              onChange={(evento) => setBusqueda(evento.target.value)}
+            />
+          </label>
+          <label>
+            {TEXTOS_PLACAS.lista}
+            <select
+              size={FILAS_LISTA_ARBOLES}
+              value={publicado ? codigo : ''}
+              onChange={(evento) => elegir(evento.target.value)}
+            >
+              {coincidencias.map(({ properties }) => (
+                <option key={properties.codigo} value={properties.codigo}>
+                  {[properties.codigo, properties.nombre_comun].filter(Boolean).join(' · ')}
+                </option>
+              ))}
+            </select>
+          </label>
+          {coincidencias.length === 0 && <p role="status">{TEXTOS_PLACAS.sinCoincidencias}</p>}
+          <label>
+            {TEXTOS_PLACAS.codigo}
+            <input
+              value={placa.codigo}
+              maxLength={LARGO_MAXIMO_CODIGO}
+              onChange={(evento) => setPlaca({ ...placa, codigo: evento.target.value })}
+            />
+          </label>
+          <label>
+            {TEXTOS_PLACAS.nombre}
+            <input
+              value={placa.nombre}
+              maxLength={LARGO_MAXIMO_NOMBRE}
+              onChange={(evento) => setPlaca({ ...placa, nombre: evento.target.value })}
+            />
+          </label>
+          {codigo !== '' && (
+            <p className="placas__enlace">
+              {TEXTOS_PLACAS.enlaceQr} {urlDeFicha(recursos.urlSitio, codigo)}
+            </p>
+          )}
+          {codigo !== '' && !publicado && <p role="alert">{TEXTOS_PLACAS.codigoSinFicha}</p>}
+          {fallo && <p role="alert">{TEXTOS_PLACAS.errorGenerar}</p>}
+          <button type="button" className="boton" disabled={codigo === ''} onClick={bajar}>
+            {TEXTOS_PLACAS.descargarPng}
+          </button>
+        </div>
+        <canvas
+          ref={refLienzo}
+          className="placas__vista-previa"
+          width={PLACA_LIENZO.ancho}
+          height={PLACA_LIENZO.alto}
+          role="img"
+          aria-label={TEXTOS_PLACAS.vistaPrevia}
+        />
+      </div>
+    </section>
+  )
+}

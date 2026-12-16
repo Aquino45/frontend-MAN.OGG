@@ -27,6 +27,7 @@ Actualizado: 10/12/2026 (tickets FE-060, FE-061 y FE-062, en revisión, solo loc
 Actualizado: 10/12/2026 (ticket FE-063, en revisión, solo local).
 
 ## Dónde estamos
+- FE-admin-placas-qr (en revisión): generador de placas de madera con QR en `/administracion/placas` (solo con `VITE_PLACAS_ACTIVAS=true`) y ruta pública `/arbol/<código>`. Falta definir `VITE_URL_SITIO` antes de imprimir. Resumen en `docs/tickets/FE-admin-placas-qr.md`.
 - FE-067 (en revisión, solo local): fotos de especie en la cartilla. Depende de BE-047 y de cargar las fotos en la base local.
 - FE-066 — introducción de Colaboradores sin el nombre interno. Resumen en `docs/tickets/FE-066.md`.
 - FE-065 — un color por sector (azul, verde, ámbar, morado, coral) en el mapa de Inicio y el principal. Pendiente: el rótulo «Sector 4» cae sobre el Sector 5. Resumen en `docs/tickets/FE-065.md`.

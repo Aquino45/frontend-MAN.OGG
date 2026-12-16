@@ -7,6 +7,8 @@
   --upeu-amarillo: #ffdb0a;
   --upeu-ambar: #f7a800;
   --blanco: #ffffff;
+  --placa-tinta: #193815; /* placa de madera impresa: no cambia con el tema */
+  --placa-qr-fondo: var(--blanco);
   --celeste-hondo: color-mix(in srgb, var(--upeu-celeste) 45%, var(--upeu-azul));
   --celeste-profundo: color-mix(in srgb, var(--upeu-celeste) 55%, var(--upeu-azul));
   --fondo-claro: color-mix(in srgb, var(--upeu-celeste) 6%, var(--blanco));

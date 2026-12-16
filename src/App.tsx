@@ -15,7 +15,14 @@ import { VistaColaboradores } from '@/modulos/colaboradores'
 import { ProveedorEntradaAlterna, VistaEntrada } from '@/modulos/entrada'
 import { precargarVistaExplorar, RedireccionAEspecies, VistaExplorar } from '@/modulos/explorar'
 import { VistaInicio } from '@/modulos/inicio'
-import { precargarVistaMapa, PROPORCION_MAPA, tieneSeleccion, VistaMapa } from '@/modulos/mapa'
+import {
+  precargarVistaMapa,
+  PROPORCION_MAPA,
+  tieneSeleccion,
+  VistaFichaArbol,
+  VistaMapa,
+} from '@/modulos/mapa'
+import { VistaPlacas } from '@/modulos/placas'
 
 interface PropsApp {
   // Fuente de azar del sorteo de la entrada; se inyecta en los tests.
@@ -98,6 +105,10 @@ function Armazon({ aleatorioEntrada }: PropsApp) {
               path={RUTAS.colaboradores}
               element={conLimite('colaboradores', <VistaColaboradores />)}
             />
+            <Route path={RUTAS.ficha} element={conLimite('ficha', <VistaFichaArbol />)} />
+            {VistaPlacas && (
+              <Route path={RUTAS.placas} element={conLimite('placas', <VistaPlacas />)} />
+            )}
             <Route path="*" element={<VistaNoEncontrada />} />
           </Routes>
         </Suspense>
