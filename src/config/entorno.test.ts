@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { leerEntorno, leerUrlPanel, obtenerEntorno, obtenerUrlPanel } from './entorno'
+import { leerEntorno, leerUrlSitio, leerUrlPanel, obtenerEntorno, obtenerUrlPanel } from './entorno'
 
 const URL_PRUEBA = 'http://api.prueba.invalid/v1'
 
@@ -69,5 +69,16 @@ describe('leerUrlPanel', () => {
   it('lee import.meta.env', () => {
     vi.stubEnv('VITE_URL_PANEL', 'https://panel.prueba.invalid/admin/')
     expect(obtenerUrlPanel()).toBe('https://panel.prueba.invalid/admin/')
+  })
+})
+
+describe('dirección pública del sitio (placas)', () => {
+  it('quita la barra final y solo admite http o https', () => {
+    expect(leerUrlSitio({ VITE_URL_SITIO: ' https://censo.prueba.invalid/ ' })).toBe(
+      'https://censo.prueba.invalid',
+    )
+    for (const VITE_URL_SITIO of ['', 'censo.prueba.invalid', 'javascript:alert(1)', undefined]) {
+      expect(leerUrlSitio({ VITE_URL_SITIO })).toBeNull()
+    }
   })
 })

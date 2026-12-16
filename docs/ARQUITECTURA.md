@@ -52,6 +52,7 @@ censo-arboreo-frontend/
 │       │   ├── hooks/         ← useArbolesDeSector
 │       │   ├── vistas/        ← VistaMapa
 │       │   └── index.ts       ← API pública del módulo
+│       ├── placas/            ← generador de placas de madera (administración, `/administracion/placas`, solo con `VITE_PLACAS_ACTIVAS=true`): placa individual en PNG y placas en bloque en .zip; `lib/` (rango de códigos, dibujo en lienzo, QR con `qrcode`, zip con `jszip`), `recursos/placa-base.jpg`; medidas y textos en `config/placas.ts`. El QR apunta a `/arbol/<código>` (`modulos/mapa/vistas/VistaFichaArbol`, que abre la ficha en el mapa)
 │       ├── tema/              ← modo claro/oscuro: useTema + InterruptorTema
 │       ├── cartilla/          ← cartilla de la especie del árbol: componentes/ (CartillaEspecie, alturas, CO₂, historia y datos curiosos de la ficha, con «Pendiente de redactar» si faltan, y una línea de «Fuentes» con enlaces (`lib/fuentesDeFicha.ts`, nombres en `config/fuentes.ts`); sin ellos para «No identificado»), hooks/ (useArbol, useEspecie), lib/ (estadísticas y datos de la especie), vistas/, index.ts
 │       ├── entrada/           ← animación de entrada al mapa, con variantes; `hooks/contextoEntrada.ts` dice a quien está debajo si la entrada sigue en curso (lo usa el árbol de Inicio)

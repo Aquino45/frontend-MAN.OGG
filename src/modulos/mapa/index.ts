@@ -10,3 +10,8 @@ export { proyectarSectores, type Proyeccion, type SectorProyectado } from './lib
 export { lineasDeConteoSector, nombreAccesibleSector } from './lib/textosSector'
 export { escribirSeleccion, tieneSeleccion } from './lib/seleccionUrl'
 export { variableSolidaDeSector } from './lib/colorSector'
+
+// La ficha a la que llevan los QR de las placas (`/arbol/<código>`), en su propio chunk
+export const VistaFichaArbol = lazy(() =>
+  import('./vistas/VistaFichaArbol').then((modulo) => ({ default: modulo.VistaFichaArbol })),
+)

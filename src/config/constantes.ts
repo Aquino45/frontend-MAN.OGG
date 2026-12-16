@@ -507,6 +507,9 @@ export const RUTAS = {
   especies: '/especies',
   cifras: '/cifras',
   colaboradores: '/colaboradores',
+  // Ficha de un árbol (a donde apunta el QR de su placa) y generador de placas; no van en el menú
+  ficha: '/arbol/:codigo',
+  placas: '/administracion/placas',
 } as const
 
 // LICENCIA DE LOS DATOS DEL CONTORNO DEL CAMPUS (OpenStreetMap, ODbL)

@@ -36,8 +36,7 @@ const PROTOCOLOS_DE_PANEL = ['http:', 'https:']
 
 // URL del panel de administración (opcional). Solo vale una dirección absoluta http o https; sin
 // ella, o con cualquier otro valor, no hay panel al que ir.
-export function leerUrlPanel(variables: VariablesCrudas): string | null {
-  const valor = variables.VITE_URL_PANEL
+function leerUrlHttp(valor: unknown): string | null {
   if (typeof valor !== 'string' || valor.trim() === '') return null
   try {
     const direccion = new URL(valor.trim())
@@ -47,9 +46,26 @@ export function leerUrlPanel(variables: VariablesCrudas): string | null {
   }
 }
 
+export function leerUrlPanel(variables: VariablesCrudas): string | null {
+  return leerUrlHttp(variables.VITE_URL_PANEL)
+}
+
 export function obtenerUrlPanel(): string | null {
   return leerUrlPanel(import.meta.env)
 }
+
+// Dirección pública del sitio, la que va dentro de los QR de las placas; sin barra final.
+export function leerUrlSitio(variables: VariablesCrudas): string | null {
+  return leerUrlHttp(variables.VITE_URL_SITIO)?.replace(/\/+$/, '') ?? null
+}
+
+export function obtenerUrlSitio(): string | null {
+  return leerUrlSitio(import.meta.env)
+}
+
+// El generador de placas es de la administración: apagado (lo normal), el sitio no tiene su ruta.
+// No es un control de acceso: el proyecto todavía no tiene cuentas de administrador en el front.
+export const PLACAS_ACTIVAS: boolean = import.meta.env.VITE_PLACAS_ACTIVAS === 'true'
 
 export interface ConfigMapaReal {
   // Clave de Esri: sin ella no hay vista satelital (las calles no la necesitan)
