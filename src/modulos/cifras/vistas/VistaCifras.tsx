@@ -11,6 +11,7 @@ import { useConteosDelCampus } from '@/compartido/useConteosDelCampus'
 import { useSectoresDelCampus } from '@/compartido/useSectoresDelCampus'
 import { DURACION_ENTRADA_GRAFICOS_MS, TEXTOS_CIFRAS } from '@/config/constantes'
 import { TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
+import { BloqueAlturas } from '../componentes/BloqueAlturas'
 import { BloqueProporcion } from '../componentes/BloqueProporcion'
 import { BloquesPorEspecie } from '../componentes/BloquesPorEspecie'
 import { BloquesPorSector } from '../componentes/BloquesPorSector'
@@ -68,7 +69,10 @@ export function VistaCifras() {
             especies={cifras.especies}
             sectores={cifras.sectores}
           />
-          <BloqueProporcion conteo={cifras.conteo} />
+          <div className="cifras__bloques">
+            <BloqueProporcion conteo={cifras.conteo} />
+            <BloqueAlturas distribucion={cifras.alturas} />
+          </div>
           <BloquesPorSector filas={cifras.porSector} />
           <BloquesPorEspecie
             filas={cifras.porEspecie}

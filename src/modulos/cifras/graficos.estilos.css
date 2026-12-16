@@ -1,5 +1,5 @@
 /* Dibujos de Cifras (barras, dona y alturas) y su entrada al verse. Los colores salen de los tokens;
-   los muertos van además rayados. Solo se mueven transform y opacity. */
+   los muertos van además rayados y los en revisión, con puntos. Solo se mueven transform y opacity. */
 
 .cifras-grafico {
   margin: 0;
@@ -60,6 +60,11 @@
     var(--grafico-muertos) 0 var(--grafico-trama-ancho),
     var(--color-tarjeta) var(--grafico-trama-ancho) calc(var(--grafico-trama-ancho) * 1.75)
   );
+}
+
+.cifras-grafico__tramo--revision {
+  background: radial-gradient(circle, var(--grafico-revision) 0 45%, var(--color-tarjeta) 50%) 0 0 /
+    calc(var(--grafico-trama-ancho) * 1.5) calc(var(--grafico-trama-ancho) * 1.5);
 }
 
 .cifras-grafico__valores {
@@ -134,6 +139,10 @@
 
 .cifras-dona__trama-raya {
   fill: var(--grafico-muertos);
+}
+
+.cifras-dona__punto {
+  fill: var(--grafico-revision);
 }
 
 /* ---------- Alturas: línea del mínimo al máximo y punto en el promedio ---------- */

@@ -8,7 +8,7 @@ import { alternativaDe } from '../lib/graficos'
 import { formatearEntero } from '../lib/formatos'
 import { BarrasApiladas } from './BarrasApiladas'
 import { BarrasHorizontales } from './BarrasHorizontales'
-import { LeyendaVivosMuertos } from './DonaProporcion'
+import { LeyendaEstados } from './DonaProporcion'
 import { MarcoGrafico } from './MarcoGrafico'
 
 export function BloquesPorSector({ filas }: { filas: readonly FilaSectorCifras[] }) {
@@ -44,7 +44,7 @@ export function BloquesPorSector({ filas }: { filas: readonly FilaSectorCifras[]
             celdas: [fila.texto, formatearEntero(fila.vivos)],
           }))}
           alternativa={alternativaDe(textos.arboles.titulo, arboles)}
-          leyenda={<LeyendaVivosMuertos />}
+          leyenda={<LeyendaEstados />}
         >
           <BarrasApiladas filas={arboles} />
         </MarcoGrafico>

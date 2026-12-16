@@ -3,6 +3,7 @@
 // promedios de altura y la suma de CO₂ salen de los árboles de la lista. Nada es por árbol. Función pura.
 import type { ArbolFeature, ConteoFila, SectorFeature } from '@/api/cliente'
 import { REGION_INTERFAZ } from '@/config/constantes'
+import { LIMITES_TRAMOS_ALTURA_M } from '@/config/tablero'
 import {
   conteoDeSector,
   especiesConConteo,
@@ -17,6 +18,7 @@ import {
   type AlturasDeEspecie,
   type Co2DeEspecie,
 } from '@/compartido/estadisticasEspecie'
+import { distribucionDeAlturas, type DistribucionAlturas } from './distribucionAlturas'
 import { listarSectores } from './sectores'
 
 export interface FilaSectorCifras {
@@ -56,6 +58,8 @@ export interface CifrasCenso {
   porEspecie: FilaEspecieCifras[]
   // Árboles de las especies sin dato de CO₂: no entran a la suma
   sinDatoCo2: number
+  // Alturas de los árboles de la lista (los publicados), por tramos
+  alturas: DistribucionAlturas
 }
 
 type Propiedades = ArbolFeature['properties']
@@ -129,5 +133,9 @@ export function calcularCifrasCenso(
     porSector,
     porEspecie,
     sinDatoCo2: porEspecie.reduce((suma, fila) => suma + fila.co2.sinDato, 0),
+    alturas: distribucionDeAlturas(
+      arboles.map(({ properties }) => properties),
+      LIMITES_TRAMOS_ALTURA_M,
+    ),
   }
 }
