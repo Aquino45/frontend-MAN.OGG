@@ -50,6 +50,19 @@ describe('CartillaEspecie: encabezado', () => {
     ).toBeInTheDocument()
   })
 
+  it('con un árbol concreto muestra su código por ubicación justo debajo del nombre científico', () => {
+    const { container } = render(<CartillaEspecie especie={MOLLE} codigoArbol="S01-A001" />)
+    const cientifico = container.querySelector('.encabezado-arbol__cientifico') as HTMLElement
+    const codigo = screen.getByText('S01-A001')
+    expect(codigo).toHaveClass('encabezado-arbol__codigo')
+    expect(cientifico.nextElementSibling).toBe(codigo)
+  })
+
+  it('sin un árbol concreto (ficha solo de la especie) no muestra ningún código', () => {
+    const { container } = render(<CartillaEspecie especie={MOLLE} />)
+    expect(container.querySelector('.encabezado-arbol__codigo')).toBeNull()
+  })
+
   it('el título recibe el foco por programa (refTitulo) sin ser interactivo', () => {
     render(<CartillaEspecie especie={MOLLE} />)
     expect(screen.getByRole('heading', { name: 'Molle' })).toHaveAttribute('tabindex', '-1')
