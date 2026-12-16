@@ -92,7 +92,7 @@ export const GRUPOS_DEL_EQUIPO: GrupoDelEquipo[] = [
     id: 'asesoria',
     titulo: 'Asesoría',
     formato: 'tarjetas',
-    personas: [{ nombre: 'M.Sc. Nataly Carbo Bustinza', cargo: 'Docente' }],
+    personas: [{ nombre: 'M.Sc. Natalí Carbo Bustinza', cargo: 'Docente' }],
   },
   {
     id: 'desarrollo',

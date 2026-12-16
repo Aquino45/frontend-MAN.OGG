@@ -184,7 +184,7 @@ describe('VistaColaboradores: equipo', () => {
     expect(equipo).not.toHaveTextContent(/nombre por definir/i)
     expect(within(equipo).queryByText(TEXTOS_COLABORADORES.provisional)).toBeNull()
     expect(equipo.querySelector('.colaboradores__marca')).toBeNull()
-    expect(within(equipo).getByText('M.Sc. Nataly Carbo Bustinza')).toBeInTheDocument()
+    expect(within(equipo).getByText('M.Sc. Natalí Carbo Bustinza')).toBeInTheDocument()
     expect(within(equipo).getByText('Docente')).toBeInTheDocument()
     expect(within(equipo).getByText('Cristhian G. Aquino Hermosa')).toBeInTheDocument()
   })
