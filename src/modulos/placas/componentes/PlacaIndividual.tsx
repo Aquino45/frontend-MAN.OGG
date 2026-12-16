@@ -93,6 +93,8 @@ export function PlacaIndividual({ arboles, recursos }: PropsPlacaIndividual) {
               value={listado ? codigo : ''}
               onChange={(evento) => elegir(evento.target.value)}
             >
+              {/* Sin ella se marca solo el primer árbol y pulsarlo no lo elige */}
+              <option value="" hidden />
               {coincidencias.map((arbol) => (
                 <option key={arbol.codigo} value={arbol.codigo}>
                   {etiquetaDeArbol(arbol)}

@@ -35,8 +35,9 @@ Proteger el generador de placas con las cuentas del panel y elegir árboles y ra
 
 ## Resumen
 - Hecho: login, sesión en `sessionStorage`, listado de administración y tipos 0.11.0 (`src/modulos/placas/`, `src/api/clienteAdmin.ts`).
-- Evidencia: `npm test` (1638 pasan, 2 omitidos), `lint`, `tipos`, `formato:verificar`, `verificar:colores` y `build` en verde.
-- No probado contra el back real del PR #101 ni en navegador (sin verificar).
+- Evidencia: `npm test` (1639 pasan, 2 omitidos), `lint`, `tipos`, `formato:verificar`, `verificar:colores` y `build` en verde.
+- Probado en Edge contra el back del PR #101 (dd3b3e5): login 401/403/200, listado, rango, avisos, PNG y .zip con su QR, 404 en revisión, cierre, vencimiento (reloj simulado) y 401.
+- Corregido: la lista marcaba sola el primer árbol y no se podía elegir (venía del PR #54).
 - Hice fuera de lo pedido: botón «Cerrar sesión», confirmación de la sesión guardada con `GET /admin/sesion` y mocks de administración.
-- Consumo: 1 pasada; tokens sin medir.
+- Consumo: 2 pasadas; tokens sin medir.
 - Zapatito roto · FE-admin-placas-login · Tenna

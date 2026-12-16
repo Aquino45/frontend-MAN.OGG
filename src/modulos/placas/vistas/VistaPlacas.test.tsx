@@ -172,6 +172,15 @@ describe('placa individual', () => {
     )
   })
 
+  // Si el navegador marca sola la primera opción, al pulsarla no avisa ningún cambio
+  it('no deja marcado un árbol sin elegir, ni al buscar', async () => {
+    await abrirGenerador()
+    const lista = await screen.findByLabelText(TEXTOS_PLACAS.lista)
+    expect(lista).toHaveValue('')
+    escribir(TEXTOS_PLACAS.buscar, 'huar')
+    expect(lista).toHaveValue('')
+  })
+
   it('avisa del 404 solo en los que están en revisión', async () => {
     await abrirGenerador()
     escribir(TEXTOS_PLACAS.codigo, 'S01-A004')
