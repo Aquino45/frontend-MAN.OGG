@@ -1,12 +1,13 @@
-// Entrar, salir y cierre automático de la sesión de administración.
+// La sesión que entrega el panel: tomarla del enlace, salir y cierre automático al vencer.
 import { useCallback, useEffect, useState } from 'react'
-import { iniciarSesionAdmin, obtenerSesionAdmin, type Credenciales } from '@/api/clienteAdmin'
-import { borrarSesion, estaVigente, guardarSesion, leerSesion } from '../lib/sesion'
+import { obtenerSesionAdmin } from '@/api/clienteAdmin'
+import { borrarSesion, estaVigente, leerSesion, tomarSesionDelEnlace } from '../lib/sesion'
 
 export type MotivoDeCierre = 'vencida' | 'rechazada'
 
 export function useSesionAdmin() {
-  const [sesion, setSesion] = useState(() => leerSesion())
+  // Idempotente: si el modo estricto repite la lectura, la sesión ya quedó guardada
+  const [sesion, setSesion] = useState(() => tomarSesionDelEnlace() ?? leerSesion())
   const [motivo, setMotivo] = useState<MotivoDeCierre | null>(null)
   // La que venía guardada se confirma con el back: pudo cambiar la clave o el acceso
   const [restaurada] = useState(sesion)
@@ -43,12 +44,5 @@ export function useSesionAdmin() {
     return () => controlador.abort()
   }, [restaurada, cerrar])
 
-  const entrar = useCallback(async (credenciales: Credenciales) => {
-    const nueva = await iniciarSesionAdmin(credenciales)
-    guardarSesion(nueva)
-    setMotivo(null)
-    setSesion(nueva)
-  }, [])
-
-  return { sesion, motivo, entrar, cerrar }
+  return { sesion, motivo, cerrar }
 }

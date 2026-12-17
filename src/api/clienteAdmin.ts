@@ -1,10 +1,10 @@
-// Rutas de administración del contrato: sesión y listado de árboles para las placas.
+// Rutas de administración del contrato: comprobar la sesión y listar los árboles para las placas.
+// La sesión se abre en el panel del censo, no aquí.
 import { obtenerEntorno, type Entorno } from '@/config/entorno'
 import { ErrorApi, ErrorFormato, ErrorNoEncontrado, type OpcionesPeticion } from './cliente'
-import { esArbolesParaPlacas, esSesionDeAdmin, esTokenDeAdmin } from './formato'
+import { esArbolesParaPlacas, esSesionDeAdmin } from './formato'
 import type { components } from './schema'
 
-export type Credenciales = components['schemas']['Credenciales']
 export type TokenDeAdmin = components['schemas']['TokenDeAdmin']
 export type SesionDeAdmin = components['schemas']['SesionDeAdmin']
 export type ArbolParaPlaca = components['schemas']['ArbolParaPlaca']
@@ -31,28 +31,6 @@ async function pedirAdmin<Respuesta>(
   const cuerpo: unknown = await respuesta.json()
   if (!cumpleElFormato(cuerpo)) throw new ErrorFormato(ruta)
   return cuerpo as Respuesta
-}
-
-export async function iniciarSesionAdmin(
-  credenciales: Credenciales,
-  opciones: OpcionesPeticion = {},
-): Promise<TokenDeAdmin> {
-  const entorno = opciones.entorno ?? obtenerEntorno()
-  if (entorno.usarMocks) {
-    const { tokenDeAdminMock } = await import('@/mocks')
-    return tokenDeAdminMock()
-  }
-  return pedirAdmin<TokenDeAdmin>(
-    RUTA_SESION,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(credenciales),
-      signal: opciones.signal,
-    },
-    entorno,
-    esTokenDeAdmin,
-  )
 }
 
 export async function obtenerSesionAdmin(

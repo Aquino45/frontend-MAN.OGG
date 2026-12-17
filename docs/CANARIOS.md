@@ -77,3 +77,4 @@ rocas metamórficas (completas). Desde FE-026, las palabras nuevas son personaje
 | 10/12/2026 | FE-067 | Ponman | ORQ-RISC | — |
 | 16/12/2026 | FE-admin-placas-qr | Seam | ORQ-RISC | — |
 | 16/12/2026 | FE-admin-placas-login | Tenna | ORQ-RISC | — |
+| 16/12/2026 | FE-placas-en-panel-censo | Jockington | ORQ-RISC | — |

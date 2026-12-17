@@ -38,9 +38,12 @@ export const ESPERA_LIBERAR_DESCARGA_MS = 5000
 
 // La sesión de administración dura lo que la pestaña: solo sessionStorage
 export const CLAVE_SESION_ADMIN = 'censo.sesion-admin'
-// Largos máximos de las credenciales, los del contrato
-export const LARGO_MAXIMO_USUARIO = 150
-export const LARGO_MAXIMO_CLAVE = 128
+// El panel del censo entrega la sesión en el fragmento de la URL, con los nombres del contrato
+export const PARAMETROS_SESION_EN_ENLACE = {
+  token: 'token',
+  vence: 'expira_en',
+  usuario: 'usuario',
+} as const
 
 export const LARGO_MAXIMO_CODIGO = 40
 export const LARGO_MAXIMO_NOMBRE = 65
@@ -49,19 +52,13 @@ export const FILAS_LISTA_ARBOLES = 8
 export const TEXTOS_PLACAS = {
   titulo: 'Placas de madera',
   nota: 'Aparecen los árboles publicados y en revisión de cada sector, ubicados o no. No salen los muertos ni los de la papelera.',
-  acceso: 'Entra con tu cuenta del panel de administración.',
-  usuario: 'Usuario',
-  clave: 'Contraseña',
-  entrar: 'Entrar',
-  entrando: 'Entrando…',
+  sinSesion: 'Esta página se abre desde el panel del censo: entra al panel y elige «Placas QR».',
+  irAlPanel: 'Ir al panel del censo',
+  sinUrlPanel: 'Falta VITE_URL_PANEL (la dirección del panel, con http o https).',
   salir: 'Cerrar sesión',
   sesionDe: 'Sesión de',
-  credencialesIncorrectas: 'Usuario o contraseña incorrectos.',
-  sinAcceso: 'Esta cuenta no tiene acceso de administración.',
-  demasiadosIntentos: 'Demasiados intentos. Espera unos minutos y vuelve a probar.',
-  errorDeAcceso: 'No pudimos iniciar sesión. Vuelve a intentarlo.',
-  sesionVencida: 'La sesión venció. Vuelve a entrar.',
-  sesionRechazada: 'La sesión ya no es válida. Vuelve a entrar.',
+  sesionVencida: 'La sesión venció. Vuelve a entrar desde el panel.',
+  sesionRechazada: 'La sesión ya no es válida. Vuelve a entrar desde el panel.',
   faltaUrlSitio:
     'Falta VITE_URL_SITIO (la dirección pública del sitio, con http o https). Sin ella no se puede armar el QR.',
   cargando: 'Cargando los árboles…',

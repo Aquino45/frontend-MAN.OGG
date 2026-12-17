@@ -1,9 +1,9 @@
-// Generador de placas de madera (administración): primero la sesión, después el generador.
+// Generador de placas de madera (administración): la sesión llega del panel del censo.
 import '../estilos.css'
 import { useCallback } from 'react'
-import { obtenerUrlSitio } from '@/config/entorno'
+import { obtenerUrlPanel, obtenerUrlSitio } from '@/config/entorno'
 import { TEXTOS_PLACAS } from '@/config/placas'
-import { AccesoAdmin } from '../componentes/AccesoAdmin'
+import { SinSesion } from '../componentes/SinSesion'
 import { useSesionAdmin, type MotivoDeCierre } from '../hooks/useSesionAdmin'
 import { GeneradorPlacas } from './GeneradorPlacas'
 
@@ -15,10 +15,15 @@ const AVISOS_DE_CIERRE: Record<MotivoDeCierre, string> = {
 interface PropsVistaPlacas {
   // Dirección pública del sitio; por defecto sale del entorno. Se inyecta en los tests.
   urlSitio?: string | null
+  // Dirección del panel del censo; por defecto sale del entorno.
+  urlPanel?: string | null
 }
 
-export function VistaPlacas({ urlSitio = obtenerUrlSitio() }: PropsVistaPlacas) {
-  const { sesion, motivo, entrar, cerrar } = useSesionAdmin()
+export function VistaPlacas({
+  urlSitio = obtenerUrlSitio(),
+  urlPanel = obtenerUrlPanel(),
+}: PropsVistaPlacas) {
+  const { sesion, motivo, cerrar } = useSesionAdmin()
   const alPerderSesion = useCallback(() => cerrar('rechazada'), [cerrar])
 
   return (
@@ -27,7 +32,7 @@ export function VistaPlacas({ urlSitio = obtenerUrlSitio() }: PropsVistaPlacas) 
       {urlSitio === null ? (
         <p role="alert">{TEXTOS_PLACAS.faltaUrlSitio}</p>
       ) : !sesion ? (
-        <AccesoAdmin alEntrar={entrar} aviso={motivo ? AVISOS_DE_CIERRE[motivo] : undefined} />
+        <SinSesion urlPanel={urlPanel} aviso={motivo ? AVISOS_DE_CIERRE[motivo] : undefined} />
       ) : (
         <>
           <div className="placas__sesion">
