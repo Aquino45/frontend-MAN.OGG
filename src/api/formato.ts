@@ -51,10 +51,6 @@ export const esColeccionDeArboles = (cuerpo: unknown) =>
       typeof properties.sector === 'number',
   )
 
-export const esTokenDeAdmin = (cuerpo: unknown) =>
-  esObjeto(cuerpo) &&
-  ['token', 'expira_en', 'usuario'].every((campo) => typeof cuerpo[campo] === 'string')
-
 export const esSesionDeAdmin = (cuerpo: unknown) =>
   esObjeto(cuerpo) && typeof cuerpo.es_admin === 'boolean'
 

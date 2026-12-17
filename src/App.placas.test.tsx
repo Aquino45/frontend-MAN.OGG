@@ -43,6 +43,19 @@ describe('App: fichas y placas', () => {
     expect(screen.queryByRole('heading', { name: TEXTOS_PLACAS.titulo })).not.toBeInTheDocument()
   })
 
+  it('activado, llegando desde el panel con su sesión, abre el generador sin login', async () => {
+    vi.stubEnv('VITE_PLACAS_ACTIVAS', 'true')
+    const vence = new Date(Date.now() + 60 * 60 * 1000).toISOString()
+    const sesion = new URLSearchParams({ token: 't', expira_en: vence, usuario: 'admin-de-prueba' })
+    await abrir(`${RUTAS.placas}#${sesion}`)
+    expect(
+      await screen.findByText(`${TEXTOS_PLACAS.sesionDe} admin-de-prueba`, {}, { timeout: 8000 }),
+    ).toBeVisible()
+    expect(screen.queryByRole('link', { name: TEXTOS_PLACAS.irAlPanel })).not.toBeInTheDocument()
+    expect(window.location.hash).toBe('')
+    sessionStorage.clear()
+  })
+
   it('activado, el generador está en su ruta', async () => {
     vi.stubEnv('VITE_PLACAS_ACTIVAS', 'true')
     await abrir(RUTAS.placas)

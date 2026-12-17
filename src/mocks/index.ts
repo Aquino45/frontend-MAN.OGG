@@ -56,14 +56,7 @@ export const arbolesParaPlacasMock = placasAdminJson satisfies ComoJson<
   Esquemas['ArbolesParaPlacas']
 > as Esquemas['ArbolesParaPlacas']
 
-const DURACION_TOKEN_MOCK_MS = 60 * 60 * 1000
 const USUARIO_MOCK = 'admin-de-prueba'
-
-export const tokenDeAdminMock = (): Esquemas['TokenDeAdmin'] => ({
-  token: 'token-de-prueba',
-  expira_en: new Date(Date.now() + DURACION_TOKEN_MOCK_MS).toISOString(),
-  usuario: USUARIO_MOCK,
-})
 
 export const sesionDeAdminMock: Esquemas['SesionDeAdmin'] = {
   es_admin: true,

@@ -35,22 +35,28 @@ const guardarSesion = () =>
 const escribir = (etiqueta: string, value: string) =>
   fireEvent.change(screen.getByLabelText(etiqueta), { target: { value } })
 
-const pedirLogin = () => screen.findByRole('button', { name: TEXTOS_PLACAS.entrar })
+const URL_PANEL = 'https://panel.prueba.invalid/panel-censo/'
 
-function entrar() {
-  escribir(TEXTOS_PLACAS.usuario, 'admin-de-prueba')
-  escribir(TEXTOS_PLACAS.clave, 'clave de prueba')
-  fireEvent.click(screen.getByRole('button', { name: TEXTOS_PLACAS.entrar }))
+const pedirPanel = () => screen.findByRole('link', { name: TEXTOS_PLACAS.irAlPanel })
+const hayFormularioDeAcceso = () => document.querySelector('input[type="password"]') !== null
+
+// El panel manda la sesión en el fragmento de la URL
+function llegarDesdeElPanel(sesion = sesionNueva()) {
+  const fragmento = new URLSearchParams({
+    token: sesion.token,
+    expira_en: sesion.expira_en,
+    usuario: sesion.usuario,
+  })
+  window.history.replaceState(null, '', `/administracion/placas#${fragmento}`)
 }
 
 // API falsa por ruta, para los casos en que importa lo que responde el back
-function apiFalsa(respuestas: { login?: number; listado?: number; esAdmin?: boolean } = {}) {
-  const { login = 200, listado = 200, esAdmin = true } = respuestas
+function apiFalsa(respuestas: { listado?: number; esAdmin?: boolean } = {}) {
+  const { listado = 200, esAdmin = true } = respuestas
   const json = (cuerpo: unknown, status = 200) => new Response(JSON.stringify(cuerpo), { status })
-  const fetchFalso = vi.fn(async (url: string, peticion?: RequestInit) => {
+  const fetchFalso = vi.fn(async (url: string) => {
     if (url.endsWith('/sectores')) return json(sectoresMock)
     if (url.includes('/admin/sectores/')) return json(arbolesParaPlacasMock, listado)
-    if (peticion?.method === 'POST') return json(sesionNueva(), login)
     return json({ es_admin: esAdmin, usuario: esAdmin ? 'admin-de-prueba' : null })
   })
   vi.stubGlobal('fetch', fetchFalso)
@@ -60,7 +66,7 @@ function apiFalsa(respuestas: { login?: number; listado?: number; esAdmin?: bool
 
 async function abrirGenerador() {
   guardarSesion()
-  render(<VistaPlacas urlSitio={URL_SITIO} />)
+  render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={URL_PANEL} />)
   await screen.findByRole('heading', { name: TEXTOS_PLACAS.individual })
 }
 
@@ -76,59 +82,67 @@ afterEach(() => {
   vi.unstubAllGlobals()
   vi.clearAllMocks()
   sessionStorage.clear()
+  window.history.replaceState(null, '', '/')
 })
 
 describe('acceso', () => {
-  it('sin sesión solo muestra el login', async () => {
-    render(<VistaPlacas urlSitio={URL_SITIO} />)
-    expect(await pedirLogin()).toBeVisible()
+  it('sin sesión no hay formulario: solo manda al panel', async () => {
+    render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={URL_PANEL} />)
+    expect(await pedirPanel()).toHaveAttribute('href', URL_PANEL)
+    expect(hayFormularioDeAcceso()).toBe(false)
     expect(
       screen.queryByRole('heading', { name: TEXTOS_PLACAS.individual }),
     ).not.toBeInTheDocument()
   })
 
-  it('al entrar guarda el token solo en sessionStorage y puede salir', async () => {
-    apiFalsa()
-    render(<VistaPlacas urlSitio={URL_SITIO} />)
-    await pedirLogin()
-    entrar()
-    await screen.findByRole('heading', { name: TEXTOS_PLACAS.individual })
-    expect(sessionStorage.getItem(CLAVE_SESION_ADMIN)).toContain('token-de-prueba')
-    expect(sessionStorage.getItem(CLAVE_SESION_ADMIN)).not.toContain('clave de prueba')
-    expect(JSON.stringify(localStorage)).not.toContain('token-de-prueba')
+  it('sin la dirección del panel lo dice en vez de enlazar', async () => {
+    render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={null} />)
+    expect(await screen.findByText(TEXTOS_PLACAS.sinUrlPanel)).toBeVisible()
+    expect(screen.queryByRole('link', { name: TEXTOS_PLACAS.irAlPanel })).not.toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: TEXTOS_PLACAS.salir }))
-    expect(await pedirLogin()).toBeVisible()
+  it('con la sesión del panel abre el generador, borra el token de la URL y no lo manda a localStorage', async () => {
+    apiFalsa()
+    llegarDesdeElPanel()
+    render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={URL_PANEL} />)
+    await screen.findByRole('heading', { name: TEXTOS_PLACAS.individual })
+    expect(hayFormularioDeAcceso()).toBe(false)
+    expect(window.location.hash).toBe('')
+    expect(window.location.href).not.toContain('token')
+    expect(window.location.pathname).toBe('/administracion/placas')
+    expect(sessionStorage.getItem(CLAVE_SESION_ADMIN)).toContain('token-de-prueba')
+    expect(JSON.stringify(localStorage)).not.toContain('token-de-prueba')
+    expect(screen.getByText(`${TEXTOS_PLACAS.sesionDe} admin-de-prueba`)).toBeVisible()
+  })
+
+  it('un enlace con la sesión vencida o incompleta no abre nada y también se limpia', async () => {
+    llegarDesdeElPanel({ ...sesionNueva(), expira_en: new Date(Date.now() - 1000).toISOString() })
+    render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={URL_PANEL} />)
+    expect(await pedirPanel()).toBeVisible()
+    expect(window.location.hash).toBe('')
     expect(sessionStorage.getItem(CLAVE_SESION_ADMIN)).toBeNull()
   })
 
-  it.each([
-    [401, TEXTOS_PLACAS.credencialesIncorrectas],
-    [403, TEXTOS_PLACAS.sinAcceso],
-    [429, TEXTOS_PLACAS.demasiadosIntentos],
-    [500, TEXTOS_PLACAS.errorDeAcceso],
-  ])('un %s al entrar lo explica y no abre sesión', async (estado, mensaje) => {
-    apiFalsa({ login: estado })
-    render(<VistaPlacas urlSitio={URL_SITIO} />)
-    await pedirLogin()
-    entrar()
-    expect(await screen.findByRole('alert')).toHaveTextContent(mensaje)
+  it('puede cerrar la sesión y vuelve a pedir el panel', async () => {
+    await abrirGenerador()
+    fireEvent.click(screen.getByRole('button', { name: TEXTOS_PLACAS.salir }))
+    expect(await pedirPanel()).toBeVisible()
     expect(sessionStorage.getItem(CLAVE_SESION_ADMIN)).toBeNull()
   })
 
   it.each([401, 403])('un %s en el listado cierra la sesión', async (estado) => {
     apiFalsa({ listado: estado })
     guardarSesion()
-    render(<VistaPlacas urlSitio={URL_SITIO} />)
+    render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={URL_PANEL} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_PLACAS.sesionRechazada)
-    expect(await pedirLogin()).toBeVisible()
+    expect(await pedirPanel()).toBeVisible()
     expect(sessionStorage.getItem(CLAVE_SESION_ADMIN)).toBeNull()
   })
 
   it('una sesión guardada que el back ya no reconoce se cierra', async () => {
     apiFalsa({ esAdmin: false })
     guardarSesion()
-    render(<VistaPlacas urlSitio={URL_SITIO} />)
+    render(<VistaPlacas urlSitio={URL_SITIO} urlPanel={URL_PANEL} />)
     expect(await screen.findByRole('alert')).toHaveTextContent(TEXTOS_PLACAS.sesionRechazada)
   })
 
