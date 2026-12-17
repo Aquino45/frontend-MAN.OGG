@@ -14,19 +14,21 @@ interface PropsEsqueletoVistaMapa {
   fase: Exclude<FaseDeCarga, 'contenido'>
   // Frase de carga, visible
   etiqueta: string
+  // La vista que se verá al llegar los datos: el botón ya sale marcado
+  vista: VistaMapaTipo
   vistas: readonly VistaMapaTipo[]
   silueta: SiluetaMapa | null
   // La dirección ya trae un sector: al cargar habrá panel
   conPanel: boolean
 }
 
-const VISTA_INICIAL: VistaMapaTipo = 'ilustrado'
 const SIN_ACCION = () => {}
 const RENGLONES = Array.from({ length: MAPA_ESQUELETO_RENGLONES_PANEL }, (_, indice) => indice)
 
 export function EsqueletoVistaMapa({
   fase,
   etiqueta,
+  vista,
   vistas,
   silueta,
   conPanel,
@@ -43,12 +45,7 @@ export function EsqueletoVistaMapa({
       style={VARIABLES_DE_CARGA as CSSProperties}
     >
       <div className="vista-mapa__mapa">
-        <ControlVistaMapa
-          vista={VISTA_INICIAL}
-          vistas={vistas}
-          onCambiarVista={SIN_ACCION}
-          deshabilitado
-        />
+        <ControlVistaMapa vista={vista} vistas={vistas} onCambiarVista={SIN_ACCION} deshabilitado />
         <EsqueletoMapa etiqueta={etiqueta} silueta={silueta} fase={fase} />
       </div>
       {conPanel && (

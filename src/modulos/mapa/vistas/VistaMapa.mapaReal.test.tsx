@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { obtenerSectores } from '@/api/cliente'
 import { invalidarCacheCampus } from '@/compartido/cacheCampus'
@@ -72,15 +72,30 @@ describe('VistaMapa: calles y satélite', () => {
     expect(screen.getByRole('button', { name: TEXTOS_SATELITE.calles })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: TEXTOS_SATELITE.satelite })).toBeNull()
     expect(screen.queryByRole('alert')).toBeNull()
+    // Sin satélite el mapa abre en el ilustrado
+    expect(screen.getByRole('button', { name: TEXTOS_SATELITE.ilustrado })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(screen.queryByTestId('mapa-real')).toBeNull()
   })
 
-  it('con clave empieza en la vista ilustrada y hay tres vistas', async () => {
+  it('con clave abre en Satélite y los tres botones salen en el orden Satélite, Calles, Ilustrado', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} configMapaReal={CONFIG} />)
-    const ilustrado = await screen.findByRole('button', { name: TEXTOS_SATELITE.ilustrado })
-    expect(ilustrado).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: TEXTOS_SATELITE.calles })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: TEXTOS_SATELITE.satelite })).toBeInTheDocument()
-    expect(screen.queryByTestId('mapa-real')).toBeNull()
+    const satelite = await screen.findByRole('button', { name: TEXTOS_SATELITE.satelite })
+    await waitFor(() => expect(satelite).toBeEnabled())
+    expect(satelite).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: TEXTOS_SATELITE.ilustrado })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
+    const grupo = screen.getByRole('group', { name: TEXTOS_SATELITE.grupoVista })
+    expect(
+      within(grupo)
+        .getAllByRole('button')
+        .map((boton) => boton.textContent),
+    ).toEqual([TEXTOS_SATELITE.satelite, TEXTOS_SATELITE.calles, TEXTOS_SATELITE.ilustrado])
+    expect(await screen.findByTestId('mapa-real')).toHaveAttribute('data-base', 'satelite')
   })
 
   it.each(['calles', 'satelite'] as const)(

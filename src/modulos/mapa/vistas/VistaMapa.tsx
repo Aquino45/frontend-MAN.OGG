@@ -21,12 +21,7 @@ import {
   TEXTOS_PANEL,
 } from '@/config/constantes'
 import { obtenerConfigMapaReal, type ConfigMapaReal } from '@/config/entorno'
-import {
-  TEXTOS_SATELITE,
-  VISTAS_MAPA,
-  type EstadoMapaReal,
-  type VistaMapaTipo,
-} from '@/config/satelite'
+import { TEXTOS_SATELITE, VISTAS_MAPA, type VistaMapaTipo } from '@/config/satelite'
 import { elegirVariante } from '@/lib/elegirVariante'
 import { ControlVistaMapa } from '../componentes/ControlVistaMapa'
 import { EsqueletoMapa } from '../componentes/EsqueletoMapa'
@@ -39,6 +34,7 @@ import { PanelSector } from '../componentes/PanelSector'
 import type { EspecieDelSector } from '../lib/especiesDeSector'
 import { useArbolesDeSector } from '../hooks/useArbolesDeSector'
 import { useCargaSinParpadeo } from '../hooks/useCargaSinParpadeo'
+import { useVistaDelMapa } from '../hooks/useVistaDelMapa'
 import { useRetornoDeFoco } from '../hooks/useRetornoDeFoco'
 import { useHojaArrastrable } from '../hooks/useHojaArrastrable'
 import { useSeleccionEnUrl } from '../hooks/useSeleccionEnUrl'
@@ -69,8 +65,7 @@ export function VistaMapa({
     ? VISTAS_MAPA
     : VISTAS_MAPA.filter((vistaPosible) => vistaPosible !== 'satelite')
   const sectores = useSectoresDelCampus()
-  const [vista, setVista] = useState<VistaMapaTipo>('ilustrado')
-  const [estadoMapaReal, setEstadoMapaReal] = useState<EstadoMapaReal>('cargando')
+  const sectoresListos = sectores.estado === 'listo' ? sectores.sectores : null
   const seleccion = useSeleccionEnUrl()
   const recordarOrigen = useRetornoDeFoco(seleccion.arbolCodigo)
   const [sectorResaltado, setSectorResaltado] = useState<number | null>(null)
@@ -84,7 +79,6 @@ export function VistaMapa({
     clave: string
   } | null>(null)
   const [fraseCarga] = useState(() => FRASES_CARGA[elegirVariante(PESOS_FRASES_CARGA, aleatorio())])
-  const sectoresListos = sectores.estado === 'listo' ? sectores.sectores : null
   const cantidadSectores = sectoresListos?.length ?? 0
   const formasGlifos = useMemo<FormaGlifo[]>(
     () =>
@@ -96,6 +90,8 @@ export function VistaMapa({
 
   // Carga sin parpadeo: la de los sectores y la del mapa de calles o satelital (código y teselas)
   const faseSectores = useCargaSinParpadeo(sectores.estado === 'cargando')
+  const { vista, estadoMapaReal, satelitePerdido, cambiarVista, alCambiarEstadoMapaReal } =
+    useVistaDelMapa(vistasDisponibles, sectoresListos !== null && faseSectores !== 'esqueleto')
   const faseMapaReal = useCargaSinParpadeo(vista !== 'ilustrado' && estadoMapaReal === 'cargando')
   // La silueta del esqueleto sale de los sectores: los que ya llegaron o los de la visita anterior
   const [siluetaRecordada] = useState(() => leerSiluetaGuardada())
@@ -148,6 +144,7 @@ export function VistaMapa({
     <EsqueletoVistaMapa
       fase={fase}
       etiqueta={fraseCarga}
+      vista={vista}
       vistas={vistasDisponibles}
       silueta={siluetaRecordada}
       conPanel={seleccion.sectorId !== null}
@@ -211,16 +208,15 @@ export function VistaMapa({
     if (sectorId !== sectorAbierto?.id) seleccion.seleccionarSector(sectorId)
   }
 
-  // Cada vez que se cambia de vista, el mapa de calles o satelital empieza a cargar de nuevo
-  const cambiarVista = (nueva: VistaMapaTipo) => {
-    setEstadoMapaReal('cargando')
-    setVista(nueva)
-  }
-
   return (
     <section className={`vista-mapa${sectorAbierto ? ' vista-mapa--con-sector' : ''}`}>
       <div className="vista-mapa__mapa">
         <ControlVistaMapa vista={vista} vistas={vistasDisponibles} onCambiarVista={cambiarVista} />
+        {satelitePerdido && (
+          <p className="vista-mapa__aviso" role="status">
+            {TEXTOS_SATELITE.avisoCaidaSatelite}
+          </p>
+        )}
         {vista !== 'ilustrado' ? (
           <>
             <div className="vista-mapa__mapa-real">
@@ -236,7 +232,7 @@ export function VistaMapa({
                   onSeleccionar={alSeleccionarSector}
                   onAbrirArbol={abrirArbol}
                   onResaltarArbol={setArbolResaltado}
-                  onCambioDeEstado={setEstadoMapaReal}
+                  onCambioDeEstado={alCambiarEstadoMapaReal}
                   onVerIlustrado={() => cambiarVista('ilustrado')}
                 />
               </Suspense>
