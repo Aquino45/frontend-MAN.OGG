@@ -207,6 +207,14 @@ describe('VistaMapa: recorrido sector → árbol', () => {
     )
   })
 
+  it('al tocar un árbol concreto la cartilla muestra su código por ubicación bajo el nombre científico', async () => {
+    const { container } = render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
+    fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))
+    fireEvent.click(await screen.findByRole('button', { name: 'S01-A001, Molle' }))
+    await screen.findByRole('heading', { name: 'Molle' })
+    expect(container.querySelector('.encabezado-arbol__codigo')).toHaveTextContent('S01-A001')
+  })
+
   it('el panel tiene nombre accesible: el sector con la lista y el código con la cartilla', async () => {
     render(<VistaMapa aleatorio={SIEMPRE_CERO} />)
     fireEvent.click(await screen.findByRole('button', { name: /^Sector 1,/ }))

@@ -279,6 +279,16 @@ describe('co-marca', () => {
     )
   })
 
+  it('va en el mismo orden que la cabecera: primero la UPeU y luego el Censo Arbóreo', () => {
+    const { container } = render(<CoMarca />)
+    const primeraUpeu = screen.getAllByAltText(TEXTOS_MARCA.upeu)[0]
+    const wordmark = container.querySelector('.wordmark')
+    expect(wordmark).not.toBeNull()
+    expect(
+      primeraUpeu.compareDocumentPosition(wordmark as Element) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('el logo de la UPeU no se deforma ni se recolorea', () => {
     const bloque = marcaCss.slice(marcaCss.indexOf('.logo-upeu__imagen {'))
     const regla = bloque.slice(0, bloque.indexOf('}'))

@@ -139,6 +139,14 @@
   outline: none;
 }
 
+.encabezado-arbol__codigo {
+  margin: 0;
+  font-size: var(--texto-pequeno);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-texto-suave);
+  overflow-wrap: anywhere;
+}
+
 .encabezado-arbol__cientifico {
   margin: 0;
   font-size: var(--texto-subtitulo);

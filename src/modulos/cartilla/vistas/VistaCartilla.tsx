@@ -14,9 +14,11 @@ interface PropsVistaCartilla {
   codigo: string
   // Vuelve a la lista de árboles del sector
   onVolver: () => void
+  // Se abrió desde un árbol concreto (no desde la tarjeta de una especie): entonces se muestra su código
+  mostrarCodigo?: boolean
 }
 
-export function VistaCartilla({ codigo, onVolver }: PropsVistaCartilla) {
+export function VistaCartilla({ codigo, onVolver, mostrarCodigo = false }: PropsVistaCartilla) {
   const especie = useEspecie(codigo)
   const refTitulo = useRef<HTMLHeadingElement>(null)
   const listo = especie.estado === 'listo'
@@ -52,6 +54,7 @@ export function VistaCartilla({ codigo, onVolver }: PropsVistaCartilla) {
           conteos={especie.conteos}
           onReintentarConteos={especie.reintentarConteos}
           refTitulo={refTitulo}
+          codigoArbol={mostrarCodigo ? codigo : undefined}
         />
       )}
     </section>

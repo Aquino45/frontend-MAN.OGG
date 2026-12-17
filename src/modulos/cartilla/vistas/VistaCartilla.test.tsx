@@ -72,13 +72,21 @@ describe('VistaCartilla (por especie)', () => {
     expect(screen.getAllByRole('region', { name: TEXTOS_CARTILLA.fuentes })).toHaveLength(1)
   })
 
-  it('no trae nada específico del árbol: ni código, ni motivo de destacado, ni «Sobre este árbol»', async () => {
+  it('abierta desde una especie no trae nada del árbol: ni código, ni motivo de destacado, ni «Sobre este árbol»', async () => {
     const { container } = render(<VistaCartilla codigo="S01-A012" onVolver={() => {}} />)
     await screen.findByRole('heading', { name: 'Huarango' })
     expect(container).not.toHaveTextContent('S01-A012')
     expect(container).not.toHaveTextContent(arbolCompletoMock.motivo_destacado ?? 'no hay motivo')
     expect(screen.queryByText('Sobre este árbol')).toBeNull()
     expect(screen.queryByText('Destacado')).toBeNull()
+  })
+
+  it('abierta desde un árbol concreto muestra su código por ubicación', async () => {
+    const { container } = render(
+      <VistaCartilla codigo="S01-A012" onVolver={() => {}} mostrarCodigo />,
+    )
+    await screen.findByRole('heading', { name: 'Huarango' })
+    expect(container.querySelector('.encabezado-arbol__codigo')).toHaveTextContent('S01-A012')
   })
 
   it('un árbol sin detalle en la API sigue mostrando su especie, con textos provisionales', async () => {
