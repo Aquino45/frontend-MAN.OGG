@@ -14,8 +14,12 @@ export const SATELITE_ZOOM_MAXIMO = 19
 export const BASES_MAPA_REAL = ['calles', 'satelite'] as const
 export type BaseMapaReal = (typeof BASES_MAPA_REAL)[number]
 
-export const VISTAS_MAPA = ['ilustrado', ...BASES_MAPA_REAL] as const
+// Orden de los botones del selector: primero la foto satelital, al final el mapa ilustrado
+export const VISTAS_MAPA = ['satelite', 'calles', 'ilustrado'] as const
 export type VistaMapaTipo = (typeof VISTAS_MAPA)[number]
+// Con la clave de Esri el mapa abre en el satélite; sin ella no existe y abre en el ilustrado
+export const VISTA_MAPA_POR_DEFECTO: VistaMapaTipo = 'satelite'
+export const VISTA_MAPA_RESPALDO: VistaMapaTipo = 'ilustrado'
 
 // Atribución obligatoria de Esri y de los proveedores de cada capa (texto por confirmar con los
 // términos del servicio).
@@ -64,6 +68,9 @@ export const SATELITE_REINTENTOS_TESELAS = 3
 export const SATELITE_ESPERA_REINTENTO_MS = 1_000
 // Estados HTTP con los que el servicio dice que no acepta la clave: volver a pedir no lo arregla
 export const SATELITE_ESTADOS_CLAVE_RECHAZADA: readonly number[] = [401, 403]
+// Satélite: si en este tiempo no se ve ninguna tesela, el mapa cae al ilustrado con un aviso. Es más
+// corto que el plazo de arriba, que sigue valiendo para Calles.
+export const SATELITE_PLAZO_FALLBACK_MS = 6_000
 // Por qué el mapa no pudo cargar (cada causa tiene su texto en TEXTOS_SATELITE.fallos)
 export const FALLOS_MAPA_REAL = ['sin-webgl', 'clave', 'sin-conexion', 'lento', 'otro'] as const
 export type FalloMapaReal = (typeof FALLOS_MAPA_REAL)[number]
@@ -107,6 +114,8 @@ export const TEXTOS_SATELITE = {
       'Está tardando más de lo normal, quizá por una conexión lenta. Prueba de nuevo o usa el mapa ilustrado, que no necesita descargar imágenes.',
     otro: 'Prueba de nuevo o usa el mapa ilustrado.',
   },
+  // Aviso al caer del satélite al ilustrado (se anuncia sin quitar el foco de donde esté)
+  avisoCaidaSatelite: 'El satélite no está disponible, mostrando el mapa ilustrado',
   reintentar: 'Reintentar',
   verIlustrado: 'Ver el mapa ilustrado',
   atribucionEtiqueta: 'Mapa base',

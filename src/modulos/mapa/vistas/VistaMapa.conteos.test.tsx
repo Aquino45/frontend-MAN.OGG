@@ -23,6 +23,8 @@ describe('VistaMapa: conteos de /conteos', () => {
   beforeEach(() => {
     vi.stubEnv('VITE_API_URL', 'http://api.prueba.invalid/v1')
     vi.stubEnv('VITE_USAR_MOCKS', 'true')
+    // Sin clave de Esri no hay satélite y el mapa abre en el ilustrado, aunque el .env local tenga clave
+    vi.stubEnv('VITE_ESRI_CLAVE', '')
     invalidarCacheCampus()
     obtenerConteosFalso.mockResolvedValue(conteosMock)
     irA('/')

@@ -132,3 +132,14 @@
   justify-content: center;
   gap: var(--espacio-2);
 }
+
+/* Aviso de que el satélite no cargó y se pasó al mapa ilustrado */
+.vista-mapa__aviso {
+  margin: 0;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: var(--grosor-acento) solid var(--color-acento);
+  border-radius: var(--radio-tarjeta);
+  background: var(--color-superficie);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
