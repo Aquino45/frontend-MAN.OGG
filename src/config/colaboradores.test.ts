@@ -120,9 +120,9 @@ describe('datos de los colaboradores', () => {
     expect(GRUPOS_DEL_EQUIPO[2].titulo).toBe('Levantamiento de campo')
   })
 
-  it('la docente es «M.Sc. Nataly Carbo Bustinza», con cargo «Docente»', () => {
+  it('la docente es «M.Sc. Natalí Carbo Bustinza», con cargo «Docente»', () => {
     expect(GRUPOS_DEL_EQUIPO[0].personas).toEqual([
-      { nombre: 'M.Sc. Nataly Carbo Bustinza', cargo: 'Docente' },
+      { nombre: 'M.Sc. Natalí Carbo Bustinza', cargo: 'Docente' },
     ])
   })
 

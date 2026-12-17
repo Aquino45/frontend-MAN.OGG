@@ -1,5 +1,6 @@
 // Cartilla de una especie: nombre, foto, altura, CO₂, historia y datos curiosos (de la ficha de la API). No pide datos: recibe la
-// especie ya calculada. No muestra nada específico de un árbol (código, estado, DAP, ubicación…).
+// especie ya calculada. De un árbol solo muestra su código por ubicación (S01-A001), y únicamente cuando
+// se abre desde un árbol concreto; no muestra estado, DAP ni ubicación.
 import type { Ref } from 'react'
 import { totalDeArboles } from '@/compartido/conteos'
 import { SinDato } from '@/compartido/SinDato'
@@ -23,6 +24,8 @@ interface PropsCartillaEspecie {
   onReintentarConteos?: () => void
   // El foco va al título al abrir la cartilla
   refTitulo?: Ref<HTMLHeadingElement>
+  // Código por ubicación del árbol concreto que se abrió (el `codigo` de la API); sin él, no se muestra
+  codigoArbol?: string
 }
 
 export function CartillaEspecie({
@@ -30,6 +33,7 @@ export function CartillaEspecie({
   conteos = { estado: 'cargando' },
   onReintentarConteos,
   refTitulo,
+  codigoArbol,
 }: PropsCartillaEspecie) {
   const { nombreComun, nombreCientifico, estadisticas, ficha, sinIdentificar } = especie
   // «N árboles (N muertos)» de /conteos; mientras no lleguen (o si fallan) la franja solo dice el campus
@@ -64,6 +68,7 @@ export function CartillaEspecie({
         <p className="encabezado-arbol__cientifico">
           {nombreCientifico ? <em>{nombreCientifico}</em> : <SinDato />}
         </p>
+        {codigoArbol?.trim() && <p className="encabezado-arbol__codigo">{codigoArbol.trim()}</p>}
       </div>
       <ConteosEspecie conteos={conteos} onReintentar={onReintentarConteos} />
       <AlturasEspecie altura={estadisticas.altura} />

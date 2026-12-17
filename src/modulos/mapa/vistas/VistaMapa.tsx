@@ -74,6 +74,8 @@ export function VistaMapa({
   const seleccion = useSeleccionEnUrl()
   const recordarOrigen = useRetornoDeFoco(seleccion.arbolCodigo)
   const [sectorResaltado, setSectorResaltado] = useState<number | null>(null)
+  // Código del árbol que se abrió tocándolo (no desde la tarjeta de una especie): solo ahí se ve su código
+  const [arbolConcreto, setArbolConcreto] = useState<string | null>(null)
   const [arbolResaltado, setArbolResaltado] = useState<string | null>(null)
   // Especie elegida en el selector del panel, ligada al sector en que se eligió: al cambiar de sector (o
   // cerrarlo) se olvida. Vive aquí y no en la URL.
@@ -176,6 +178,7 @@ export function VistaMapa({
   // Abrir un árbol deja resaltada su especie, y sigue así al volver a la lista
   const abrirArbol = (codigo: string) => {
     recordarOrigen(codigo)
+    setArbolConcreto(codigo)
     const clave =
       arboles.estado === 'listo'
         ? claveDeEspecie(
@@ -199,6 +202,7 @@ export function VistaMapa({
       return
     }
     recordarOrigen(especie.codigoRepresentativo)
+    setArbolConcreto(null)
     setEspecieElegida({ sectorId: sectorAbierto.id, clave: especie.clave })
     seleccion.seleccionarArbol(especie.codigoRepresentativo)
   }
@@ -290,7 +294,11 @@ export function VistaMapa({
               onReintentarConteos={conteos.reintentar}
             />
           ) : (
-            <VistaCartilla codigo={arbolCodigo} onVolver={cerrarArbol} />
+            <VistaCartilla
+              codigo={arbolCodigo}
+              onVolver={cerrarArbol}
+              mostrarCodigo={arbolConcreto === arbolCodigo}
+            />
           )}
         </aside>
       )}
