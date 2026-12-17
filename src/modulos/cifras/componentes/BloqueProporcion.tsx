@@ -1,16 +1,22 @@
-// Vivos y muertos de todo el campus, de /conteos.
+// Vivos, muertos y en revisión de todo el campus, de /conteos.
 import type { Conteo } from '@/compartido/conteos'
 import { TEXTOS_BLOQUES_CIFRAS } from '@/config/tablero'
 import { porcentajesDeProporcion } from '../lib/graficos'
 import { formatearEntero } from '../lib/formatos'
-import { DonaProporcion, LeyendaVivosMuertos } from './DonaProporcion'
+import { DonaProporcion, LeyendaEstados } from './DonaProporcion'
 import { MarcoGrafico } from './MarcoGrafico'
 
 export function BloqueProporcion({ conteo }: { conteo: Conteo }) {
   const textos = TEXTOS_BLOQUES_CIFRAS.proporcion
-  const { vivos, muertos } = conteo
-  const parte = porcentajesDeProporcion(vivos, muertos)
-  const filas = (['vivos', 'muertos'] as const).map((estado) => ({
+  const { vivos, muertos, enRevision } = conteo
+  const parte = porcentajesDeProporcion(vivos, muertos, enRevision)
+  const nota =
+    enRevision === 0
+      ? undefined
+      : enRevision === 1
+        ? textos.notaRevisionUno
+        : textos.notaRevision.replace('{n}', formatearEntero(enRevision))
+  const filas = (['vivos', 'muertos', 'enRevision'] as const).map((estado) => ({
     clave: estado,
     etiqueta: textos[estado],
     celdas: [
@@ -29,11 +35,14 @@ export function BloqueProporcion({ conteo }: { conteo: Conteo }) {
         .replace('{vivos}', formatearEntero(vivos))
         .replace('{pctVivos}', String(parte.vivos))
         .replace('{muertos}', formatearEntero(muertos))
-        .replace('{pctMuertos}', String(parte.muertos))}
-      leyenda={<LeyendaVivosMuertos cifras={{ vivos, muertos }} />}
+        .replace('{pctMuertos}', String(parte.muertos))
+        .replace('{enRevision}', formatearEntero(enRevision))
+        .replace('{pctRevision}', String(parte.enRevision))}
+      leyenda={<LeyendaEstados cifras={{ vivos, muertos, enRevision }} />}
+      nota={nota}
     >
       <div className="cifras-proporcion">
-        <DonaProporcion vivos={vivos} muertos={muertos} />
+        <DonaProporcion vivos={vivos} muertos={muertos} enRevision={enRevision} />
       </div>
     </MarcoGrafico>
   )

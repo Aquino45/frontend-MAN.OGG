@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { TEXTOS_BLOQUES_CIFRAS as T } from '@/config/tablero'
 import { BarrasApiladas } from './BarrasApiladas'
 import { BarrasHorizontales } from './BarrasHorizontales'
-import { DonaProporcion, LeyendaVivosMuertos } from './DonaProporcion'
+import { DonaProporcion, LeyendaEstados } from './DonaProporcion'
 import { RangoAltura } from './RangoAltura'
 
 const estilos = (raiz: ParentNode, selector: string) =>
@@ -59,9 +59,28 @@ describe('DonaProporcion', () => {
   })
 
   it('la leyenda escribe cuántos y qué porcentaje de cada uno', () => {
-    const { container } = render(<LeyendaVivosMuertos cifras={{ vivos: 3, muertos: 1 }} />)
+    const { container } = render(<LeyendaEstados cifras={{ vivos: 3, muertos: 1 }} />)
     expect(container).toHaveTextContent(`${T.proporcion.vivos}: 3 (75 %)`)
     expect(container).toHaveTextContent(`${T.proporcion.muertos}: 1 (25 %)`)
+    expect(container).not.toHaveTextContent(T.proporcion.enRevision)
+  })
+
+  it('los en revisión son un tercer arco con su propia trama, a continuación de los otros', () => {
+    const { container } = render(<DonaProporcion vivos={2} muertos={1} enRevision={1} />)
+    const revision = container.querySelector('.cifras-dona__arco--revision')
+    expect(revision).toHaveAttribute('stroke-dasharray', '25 75')
+    expect(revision).toHaveAttribute('stroke-dashoffset', '-50')
+    const muertos = container.querySelector('.cifras-dona__arco--muertos')
+    expect(revision?.getAttribute('stroke')).toMatch(/^url\(#/)
+    expect(revision?.getAttribute('stroke')).not.toBe(muertos?.getAttribute('stroke'))
+    expect(container.querySelectorAll('pattern')).toHaveLength(2)
+  })
+
+  it('la leyenda incluye los en revisión cuando se le pasan, también si son 0', () => {
+    const { container } = render(
+      <LeyendaEstados cifras={{ vivos: 3, muertos: 1, enRevision: 0 }} />,
+    )
+    expect(container).toHaveTextContent(`${T.proporcion.enRevision}: 0 (0 %)`)
   })
 })
 

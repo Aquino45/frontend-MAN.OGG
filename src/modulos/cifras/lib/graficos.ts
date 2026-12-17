@@ -7,12 +7,25 @@ const COMPLETO = 100
 export const porcentajeDe = (valor: number, maximo: number): string =>
   `${maximo === 0 ? 0 : (valor / maximo) * COMPLETO}%`
 
-// Enteros que siempre suman 100 (o 0 y 0 si no hay árboles)
-export function porcentajesDeProporcion(vivos: number, muertos: number) {
-  const total = vivos + muertos
-  if (total === 0) return { vivos: 0, muertos: 0 }
-  const deVivos = Math.round((vivos / total) * COMPLETO)
-  return { vivos: deVivos, muertos: COMPLETO - deVivos }
+// Enteros que siempre suman 100 (o todos 0 si no hay árboles): se redondea hacia abajo y lo que falta
+// va a los restos más grandes; en un empate, al primero
+function porcentajesEnteros(valores: readonly number[]): number[] {
+  const total = valores.reduce((suma, valor) => suma + valor, 0)
+  if (total === 0) return valores.map(() => 0)
+  const enteros = valores.map((valor) => Math.floor((valor * COMPLETO) / total))
+  const resto = (indice: number) => (valores[indice] * COMPLETO) % total
+  const faltan = COMPLETO - enteros.reduce((suma, entero) => suma + entero, 0)
+  valores
+    .map((_, indice) => indice)
+    .sort((a, b) => resto(b) - resto(a))
+    .slice(0, faltan)
+    .forEach((indice) => (enteros[indice] += 1))
+  return enteros
+}
+
+export function porcentajesDeProporcion(vivos: number, muertos: number, enRevision = 0) {
+  const [deVivos, deMuertos, deRevision] = porcentajesEnteros([vivos, muertos, enRevision])
+  return { vivos: deVivos, muertos: deMuertos, enRevision: deRevision }
 }
 
 interface FilaDescrita {
